@@ -318,6 +318,10 @@ public final class SqlParser {
             if (current.isKeyword("LIMIT")) {
                 next();
                 query.limit(parseExpression(0));
+                if (dialect == Dialect.MYSQL_8_4 && consume(TokenType.COMMA)) {
+                    query.offset(query.limit().orElseThrow());
+                    query.limit(parseExpression(0));
+                }
             }
             if (current.isKeyword("OFFSET")) {
                 next();

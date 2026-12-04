@@ -1,5 +1,7 @@
 package com.parsejet.sql.ast;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public abstract class Expression {
@@ -26,34 +28,96 @@ public abstract class Expression {
         this.parent = parent;
     }
 
+    static String join(List<Expression> expressions) {
+        return String.join(", ", expressions.stream().map(Expression::generate).toList());
+    }
+
     public static Expression numericLiteral(String value) {
-        return new Literal(value);
+        return new Literal(value, Literal.Style.NUMERIC, null);
     }
 
     public static Expression stringLiteral(String value, QuoteStyle quote) {
         return new Literal(value, Literal.Style.STRING, quote);
     }
 
+    public static Expression booleanLiteral(boolean value) {
+        return new Literal(String.valueOf(value), Literal.Style.BOOLEAN, null);
+    }
+
+    public static Expression nullLiteral() {
+        return new Literal("NULL", Literal.Style.NULL, null);
+    }
+
     public static Expression identifier(String qualifier, String name) {
-        return new Identifier(qualifier, name);
+        return new Identifier(qualifier, name, null);
     }
 
     public static Expression quotedIdentifier(String name, char quote) {
         return new Identifier(null, name, quote);
     }
 
-    public static Expression comparison(Expression left, String operator, Expression right) {
-        return new BinaryExpression(left, operator, right);
+    public static Expression star(List<String> qualifiers) {
+        return new Identifier(String.join(".", qualifiers), "*", null);
+    }
+
+    public static Expression function(String name, List<Expression> arguments, WindowSpecification window) {
+        return new Function(name, arguments, window);
+    }
+
+    public static Expression cast(Expression operand, String typeName) {
+        return new Cast(operand, typeName);
+    }
+
+    public static Expression caseExpression(Expression operand, List<WhenClause> whenClauses, Expression defaultValue) {
+        return new Case(operand, whenClauses, defaultValue);
+    }
+
+    public static Expression subquery(Query query) {
+        return new Subquery(query);
+    }
+
+    public static Expression in(Expression operand, List<Expression> values, boolean negated) {
+        return new Predicate("IN", negated, operand, null, values, null, null, null);
+    }
+
+    public static Expression between(Expression operand, Expression low, Expression high, boolean negated) {
+        return new Predicate("BETWEEN", negated, operand, null, List.of(low, high), null, null, null);
+    }
+
+    public static Expression pattern(Expression operand, Expression pattern, boolean negated) {
+        return new Predicate("LIKE", negated, operand, null, List.of(pattern), null, null, null);
+    }
+
+    public static Expression unary(String operator, Expression operand) {
+        return new Unary(operator, operand);
+    }
+
+    public static Expression binary(Expression left, String operator, Expression right) {
+        return new Binary(left, operator, right);
+    }
+
+    public static Expression isNull(Expression operand, boolean negated) {
+        return new Predicate("IS NULL", negated, operand, null, List.of(), null, null, null);
+    }
+
+    public record WhenClause(Expression condition, Expression result) {
+    }
+
+    public enum QuoteStyle {
+        SINGLE('\''),
+        DOUBLE('"');
+
+        private final char character;
+
+        QuoteStyle(char character) {
+            this.character = character;
+        }
     }
 
     public static final class Literal extends Expression {
         private String value;
         private final Style style;
         private final QuoteStyle quote;
-
-        private Literal(String value) {
-            this(value, Style.NUMERIC, null);
-        }
 
         private Literal(String value, Style style, QuoteStyle quote) {
             this.value = value;
@@ -76,7 +140,7 @@ public abstract class Expression {
         @Override
         public String generate() {
             return switch (style) {
-                case NUMERIC -> value;
+                case NUMERIC, BOOLEAN, NULL -> value;
                 case STRING -> quote == null
                         ? value
                         : quote.character + escape(value, quote) + quote.character;
@@ -92,22 +156,9 @@ public abstract class Expression {
 
         private enum Style {
             NUMERIC,
-            STRING
-        }
-    }
-
-    public enum QuoteStyle {
-        SINGLE('\''),
-        DOUBLE('"');
-
-        private final char character;
-
-        QuoteStyle(char character) {
-            this.character = character;
-        }
-
-        char character() {
-            return character;
+            STRING,
+            BOOLEAN,
+            NULL
         }
     }
 
@@ -115,10 +166,6 @@ public abstract class Expression {
         private final Character quote;
         private final String qualifier;
         private String name;
-
-        private Identifier(String qualifier, String name) {
-            this(qualifier, name, null);
-        }
 
         private Identifier(String qualifier, String name, Character quote) {
             this.qualifier = qualifier;
@@ -138,8 +185,8 @@ public abstract class Expression {
             this.name = name;
         }
 
-        public java.util.Optional<Character> quote() {
-            return java.util.Optional.ofNullable(quote);
+        public Optional<Character> quote() {
+            return Optional.ofNullable(quote);
         }
 
         @Override
@@ -149,12 +196,186 @@ public abstract class Expression {
         }
     }
 
-    public static final class BinaryExpression extends Expression {
+    public static final class Function extends Expression {
+        private final String name;
+        private final List<Expression> arguments;
+        private final WindowSpecification window;
+
+        private Function(String name, List<Expression> arguments, WindowSpecification window) {
+            this.name = name;
+            this.arguments = arguments;
+            this.window = window;
+        }
+
+        public String name() {
+            return name;
+        }
+
+        public List<Expression> arguments() {
+            return arguments;
+        }
+
+        public Optional<WindowSpecification> window() {
+            return Optional.ofNullable(window);
+        }
+
+        @Override
+        public String generate() {
+            String sql = name + "(" + join(arguments) + ")";
+            if (window != null) {
+                sql += " OVER " + WindowText.render(window);
+            }
+            return sql;
+        }
+    }
+
+    public static final class Cast extends Expression {
+        private Expression operand;
+        private final String typeName;
+
+        private Cast(Expression operand, String typeName) {
+            this.operand = operand;
+            this.typeName = typeName;
+        }
+
+        public Expression operand() {
+            return operand;
+        }
+
+        public String typeName() {
+            return typeName;
+        }
+
+        public void operand(Expression operand) {
+            this.operand = operand;
+        }
+
+        @Override
+        protected void replaceChild(Expression child, Expression replacement) {
+            if (child == operand) {
+                operand = replacement;
+                replacement.attach(this);
+            } else {
+                throw new IllegalArgumentException("expression is not a direct child");
+            }
+        }
+
+        @Override
+        public String generate() {
+            return "CAST(" + operand.generate() + " AS " + typeName + ")";
+        }
+    }
+
+    public static final class Case extends Expression {
+        private Expression operand;
+        private final List<WhenClause> whenClauses;
+        private Expression defaultValue;
+
+        private Case(Expression operand, List<WhenClause> whenClauses, Expression defaultValue) {
+            this.operand = operand;
+            this.whenClauses = whenClauses;
+            this.defaultValue = defaultValue;
+        }
+
+        public Optional<Expression> operand() {
+            return Optional.ofNullable(operand);
+        }
+
+        public List<WhenClause> whenClauses() {
+            return whenClauses;
+        }
+
+        public Optional<Expression> defaultValue() {
+            return Optional.ofNullable(defaultValue);
+        }
+
+        public void operand(Expression operand) {
+            this.operand = operand;
+        }
+
+        public void defaultValue(Expression defaultValue) {
+            this.defaultValue = defaultValue;
+        }
+
+        @Override
+        public String generate() {
+            StringBuilder sql = new StringBuilder("CASE ");
+            if (operand != null) {
+                sql.append(operand.generate()).append(" ");
+            }
+            for (WhenClause clause : whenClauses) {
+                sql.append("WHEN ").append(clause.condition().generate())
+                        .append(" THEN ").append(clause.result().generate()).append(" ");
+            }
+            if (defaultValue != null) {
+                sql.append("ELSE ").append(defaultValue.generate()).append(" ");
+            }
+            return sql.append("END").toString();
+        }
+    }
+
+    public static final class Subquery extends Expression {
+        private final Query query;
+
+        private Subquery(Query query) {
+            this.query = query;
+        }
+
+        public Query query() {
+            return query;
+        }
+
+        @Override
+        public String generate() {
+            return "(" + query.generate() + ")";
+        }
+    }
+
+    public static final class Unary extends Expression {
+        private final String operator;
+        private Expression operand;
+
+        private Unary(String operator, Expression operand) {
+            this.operator = operator;
+            this.operand = operand;
+            operand.attach(this);
+        }
+
+        public String operator() {
+            return operator;
+        }
+
+        public Expression operand() {
+            return operand;
+        }
+
+        public void operand(Expression operand) {
+            this.operand = operand;
+            operand.attach(this);
+        }
+
+        @Override
+        protected void replaceChild(Expression child, Expression replacement) {
+            if (child == operand) {
+                operand = replacement;
+                replacement.attach(this);
+            } else {
+                throw new IllegalArgumentException("expression is not a direct child");
+            }
+        }
+
+        @Override
+        public String generate() {
+            return operator.equals("NOT") ? operator + " " + operand.generate() : operator + operand.generate();
+        }
+    }
+
+    public static final class Binary extends Expression {
         private Expression left;
-        private String operator;
+        private final String operator;
         private Expression right;
 
-        private BinaryExpression(Expression left, String operator, Expression right) {
+        private Binary(Expression left, String operator, Expression right) {
             this.left = left;
             this.operator = operator;
             this.right = right;
@@ -174,6 +395,16 @@ public abstract class Expression {
             return right;
         }
 
+        public void left(Expression left) {
+            this.left = left;
+            left.attach(this);
+        }
+
+        public void right(Expression right) {
+            this.right = right;
+            right.attach(this);
+        }
+
         @Override
         protected void replaceChild(Expression child, Expression replacement) {
             if (child == left) {
@@ -190,6 +421,42 @@ public abstract class Expression {
         @Override
         public String generate() {
             return left.generate() + " " + operator + " " + right.generate();
+        }
+    }
+
+    static final class Predicate extends Expression {
+        private final String kind;
+        private final boolean negated;
+        private Expression operand;
+        private final Expression right;
+        private final List<Expression> values;
+        private final String pattern;
+        private final Expression low;
+        private final Expression high;
+
+        private Predicate(String kind, boolean negated, Expression operand, Expression right,
+                          List<Expression> values, String pattern, Expression low, Expression high) {
+            this.kind = kind;
+            this.negated = negated;
+            this.operand = operand;
+            this.right = right;
+            this.values = values;
+            this.pattern = pattern;
+            this.low = low;
+            this.high = high;
+        }
+
+        @Override
+        public String generate() {
+            String not = negated ? " NOT" : "";
+            return switch (kind) {
+                case "IN" -> operand.generate() + not + " IN (" + join(values) + ")";
+                case "BETWEEN" -> operand.generate() + not + " BETWEEN " + values.get(0).generate()
+                        + " AND " + values.get(1).generate();
+                case "LIKE" -> operand.generate() + not + " LIKE " + values.get(0).generate();
+                case "IS NULL" -> operand.generate() + " IS " + (negated ? "NOT NULL" : "NULL");
+                default -> throw new IllegalStateException("unknown predicate: " + kind);
+            };
         }
     }
 }

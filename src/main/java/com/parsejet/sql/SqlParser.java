@@ -1,20 +1,27 @@
 package com.parsejet.sql;
 
+import com.parsejet.sql.ast.Cte;
+import com.parsejet.sql.ast.DerivedTable;
 import com.parsejet.sql.ast.Expression;
+import com.parsejet.sql.ast.Join;
+import com.parsejet.sql.ast.OrderItem;
+import com.parsejet.sql.ast.Query;
+import com.parsejet.sql.ast.QueryBody;
+import com.parsejet.sql.ast.Relation;
+import com.parsejet.sql.ast.SelectBody;
 import com.parsejet.sql.ast.SelectItem;
 import com.parsejet.sql.ast.SelectStatement;
+import com.parsejet.sql.ast.SetOperation;
+import com.parsejet.sql.ast.Table;
+import com.parsejet.sql.ast.WindowSpecification;
 import java.util.ArrayList;
 import java.util.List;
 
 public final class SqlParser {
     private final Dialect dialect;
-    private final TokenType identifierQuote;
 
     private SqlParser(Dialect dialect) {
         this.dialect = dialect;
-        this.identifierQuote = dialect == Dialect.POSTGRESQL_18
-                ? TokenType.DOUBLE_QUOTED_IDENTIFIER
-                : TokenType.BACKTICK_QUOTED_IDENTIFIER;
     }
 
     public static SqlParser postgreSql18() {
@@ -26,274 +33,706 @@ public final class SqlParser {
     }
 
     public ParseResult parseSingle(String sql) {
-        Lexer lexer = new Lexer(sql, dialect);
-        Token first = lexer.next();
-        if (first.type() == TokenType.END) {
-            return error(sql, 0, "expected statement");
-        }
-        if (first.type() != TokenType.SELECT) {
-            return error(sql, first.offset(), "unsupported statement type");
-        }
-
-        SelectStatement statement = new SelectStatement();
-        ParseError selectError = parseSelectList(lexer, statement);
-        if (selectError != null) {
-            return selectError;
-        }
-        ParseError fromError = parseFromClause(lexer, statement);
-        if (fromError != null) {
-            return fromError;
-        }
-        ParseError whereError = parseWhereClause(lexer, statement);
-        if (whereError != null) {
-            return whereError;
-        }
-
-        Token terminator = lexer.next();
-        if (terminator.type() == TokenType.SEMICOLON) {
-            Token extra = lexer.next();
-            if (extra.type() != TokenType.END) {
-                return error(sql, extra.offset(),
-                        "single statement parser rejects additional statements");
-            }
-        } else if (terminator.type() != TokenType.END) {
-            return error(sql, terminator.offset(), "unexpected token");
-        }
-        return new Ast(dialect, statement);
+        return parse(sql);
     }
 
     public ParseResult parse(String sql) {
-        return parseSingle(sql);
+        Parser parser = new Parser(new Lexer(sql, dialect), dialect);
+        try {
+            Query query = parser.parseQuery();
+            if (parser.current().type() != TokenType.END
+                    && parser.current().type() != TokenType.SEMICOLON) {
+                return error(sql, parser.current().offset(), "unexpected token");
+            }
+            Token terminator = parser.next();
+            if (terminator.type() != TokenType.END) {
+                if (terminator.type() == TokenType.SEMICOLON) {
+                    Token extra = parser.peek();
+                    if (extra.type() != TokenType.END) {
+                        return error(sql, extra.offset(),
+                                "single statement parser rejects additional statements");
+                    }
+                } else {
+                    return error(sql, terminator.offset(), "unexpected token");
+                }
+            }
+            return new Ast(dialect, new SelectStatement(query));
+        } catch (ParseException exception) {
+            return error(sql, exception.offset, exception.reason);
+        }
     }
 
     private ParseError error(String sql, int offset, String reason) {
         return new ParseError(sql, offset, reason);
     }
 
-    private ParseError error(Lexer lexer, int offset, String reason) {
-        return new ParseError(lexer.input(), offset, reason);
+    private static final class ParseException extends RuntimeException {
+        private final int offset;
+        private final String reason;
+
+        private ParseException(int offset, String reason) {
+            super(reason);
+            this.offset = offset;
+            this.reason = reason;
+        }
     }
 
-    private ParseError parseSelectList(Lexer lexer, SelectStatement statement) {
-        do {
-            ParseError error = parseSelectItem(lexer, statement);
-            if (error != null) {
-                return error;
-            }
-        } while (consume(TokenType.COMMA, lexer));
-        return null;
-    }
+    private static final class Parser {
+        private final Lexer lexer;
+        private final Dialect dialect;
+        private Token current;
 
-    private ParseError parseSelectItem(Lexer lexer, SelectStatement statement) {
-        if (consume(TokenType.STAR, lexer)) {
-            statement.items().add(SelectItem.identifier("*"));
-            return null;
+        private Parser(Lexer lexer, Dialect dialect) {
+            this.lexer = lexer;
+            this.dialect = dialect;
+            this.current = lexer.next();
         }
 
-        Token first = lexer.next();
-        if (first.type() == identifierQuote) {
-            if (consume(TokenType.DOT, lexer)) {
-                Token second = lexer.next();
-                if (second.type() != TokenType.IDENTIFIER && second.type() != identifierQuote) {
-                    return error(lexer, second.offset(), "expected identifier");
+        private Query parseQuery() {
+            Query query = new Query(parseQueryBody());
+            parseOrderLimitOffset(query);
+            return query;
+        }
+
+        private QueryBody parseQueryBody() {
+            if (current.isKeyword("WITH")) {
+                QueryBody body = parseCteThenBody();
+                return body;
+            }
+            QueryBody left = parseSelect();
+            while (current.isKeyword("UNION") || current.isKeyword("INTERSECT") || current.isKeyword("EXCEPT")) {
+                String operator = current.text().toUpperCase(java.util.Locale.ROOT);
+                next();
+                String quantifier = null;
+                if (current.isKeyword("ALL")) {
+                    quantifier = "ALL";
+                    next();
+                } else if (current.isKeyword("DISTINCT")) {
+                    quantifier = "DISTINCT";
+                    next();
                 }
-                statement.items().add(SelectItem.identifier(first.text(), second.text()));
-                return null;
+                QueryBody right = parseSelect();
+                left = new SetOperation(operator, quantifier, left, right);
             }
-            statement.items().add(SelectItem.identifier(first.text()));
-            return null;
-        }
-        if (first.type() == TokenType.NUMBER) {
-            statement.items().add(SelectItem.literal(first.text()));
-            return null;
-        }
-        if (first.type() != TokenType.IDENTIFIER) {
-            return error(lexer, first.offset(), "expected identifier");
-        }
-        if (consume(TokenType.DOT, lexer)) {
-            Token second = lexer.next();
-            if (second.type() != TokenType.IDENTIFIER) {
-                return error(lexer, second.offset(), "expected identifier");
-            }
-            statement.items().add(SelectItem.identifier(first.text(), second.text()));
-            return null;
-        }
-        statement.items().add(SelectItem.identifier(first.text()));
-        return null;
-    }
-
-    private ParseError parseFromClause(Lexer lexer, SelectStatement statement) {
-        if (consume(TokenType.FROM, lexer)) {
-            do {
-                Token token = lexer.next();
-                if (token.type() != TokenType.IDENTIFIER
-                        && token.type() != identifierQuote) {
-                    return error(lexer, token.offset(), "expected identifier");
-                }
-                statement.tables().add(token.text());
-            } while (consume(TokenType.COMMA, lexer));
-        }
-        return null;
-    }
-
-    private ParseError parseWhereClause(Lexer lexer, SelectStatement statement) {
-        if (consume(TokenType.WHERE, lexer)) {
-            ExpressionParse expression = parseExpression(lexer);
-            if (expression.error != null) {
-                return expression.error;
-            }
-            statement.where(expression.expression);
-        }
-        return null;
-    }
-
-    private ExpressionParse parseExpression(Lexer lexer) {
-        ExpressionParse left = parsePrimary(lexer);
-        if (left.error != null) {
             return left;
         }
-        while (lexer.peek().type() == TokenType.OPERATOR) {
-            String operator = lexer.next().text();
-            ExpressionParse right = parsePrimary(lexer);
-            if (right.error != null) {
-                return right;
-            }
-            left = new ExpressionParse(
-                    Expression.comparison(left.expression, operator, right.expression), null);
-        }
-        return new ExpressionParse(left.expression, null);
-    }
 
-    private record ExpressionParse(Expression expression, ParseError error) {
-    }
+        private QueryBody parseCteThenBody() {
+            expectKeyword("WITH");
+            List<Cte> ctes = new ArrayList<>();
+            do {
+                Token name = expectIdentifier();
+                expectKeyword("AS");
+                expect(TokenType.LEFT_PAREN, "expected ( after CTE name");
+                Query query = parseQuery();
+                expect(TokenType.RIGHT_PAREN, "expected ) after CTE query");
+                ctes.add(new Cte(name.text(), query));
+            } while (consume(TokenType.COMMA));
 
-    private ExpressionParse parsePrimary(Lexer lexer) {
-        Token token = lexer.next();
-        if (token.type() == identifierQuote) {
-            if (lexer.peek().type() != TokenType.DOT) {
-                return new ExpressionParse(
-                        Expression.quotedIdentifier(
-                                unquote(token.text()), token.text().charAt(0)), null);
-            }
-
-            lexer.next();
-            Token name = lexer.next();
-            if (name.type() == identifierQuote) {
-                return new ExpressionParse(
-                        Expression.identifier(token.text(), unquote(name.text())), null);
-            }
-            if (name.type() != TokenType.IDENTIFIER) {
-                return new ExpressionParse(null, error(lexer, name.offset(), "expected identifier"));
-            }
-            return new ExpressionParse(
-                    Expression.identifier(token.text(), name.text()), null);
-        }
-        if (token.type() == TokenType.IDENTIFIER) {
-            if (lexer.peek().type() == TokenType.DOT) {
-                lexer.next();
-                Token name = lexer.next();
-                if (name.type() == identifierQuote) {
-                    return new ExpressionParse(
-                            Expression.identifier(token.text(), unquote(name.text())), null);
+            QueryBody body = parseSetOperations();
+            if (!ctes.isEmpty() && body instanceof SelectBody selectBody) {
+                for (Cte cte : ctes) {
+                    selectBody.ctes().add(cte);
                 }
-                if (name.type() != TokenType.IDENTIFIER) {
-                    return new ExpressionParse(null, error(lexer, name.offset(), "expected identifier"));
+            }
+            return body;
+        }
+
+        private QueryBody parseSetOperations() {
+            QueryBody left = parseSelect();
+            while (current.isKeyword("UNION") || current.isKeyword("INTERSECT") || current.isKeyword("EXCEPT")) {
+                String operator = current.text().toUpperCase(java.util.Locale.ROOT);
+                next();
+                String quantifier = null;
+                if (current.isKeyword("ALL")) {
+                    quantifier = "ALL";
+                    next();
+                } else if (current.isKeyword("DISTINCT")) {
+                    quantifier = "DISTINCT";
+                    next();
                 }
-                return new ExpressionParse(
-                        Expression.identifier(token.text(), name.text()), null);
+                QueryBody right = parseSelect();
+                left = new SetOperation(operator, quantifier, left, right);
             }
-            return new ExpressionParse(Expression.identifier(null, token.text()), null);
+            return left;
         }
-        if (token.type() == TokenType.NUMBER) {
-            return new ExpressionParse(Expression.numericLiteral(token.text()), null);
-        }
-        if (token.type() == TokenType.SINGLE_QUOTED_TEXT && dialect == Dialect.MYSQL_8_4) {
-            return new ExpressionParse(Expression.stringLiteral(
-                    decodeMySqlString(token.text()), Expression.QuoteStyle.SINGLE), null);
-        }
-        if (token.type() == TokenType.DOUBLE_QUOTED_TEXT && dialect == Dialect.MYSQL_8_4) {
-            return new ExpressionParse(Expression.stringLiteral(
-                    decodeMySqlString(token.text()), Expression.QuoteStyle.DOUBLE), null);
-        }
-        return new ExpressionParse(null, error(lexer, token.offset(), "expected expression"));
-    }
 
-    private boolean consume(TokenType type, Lexer lexer) {
-        if (lexer.peek().type() == type) {
-            lexer.next();
-            return true;
-        }
-        return false;
-    }
-
-    private String unquote(String text) {
-        return text.substring(1, text.length() - 1);
-    }
-
-    private String decodeMySqlString(String token) {
-        String value = token.substring(1, token.length() - 1);
-        StringBuilder decoded = new StringBuilder();
-        for (int index = 0; index < value.length(); index++) {
-            char character = value.charAt(index);
-            if (character != '\\' || index == value.length() - 1) {
-                decoded.append(character);
-                continue;
+        private SelectBody parseSelect() {
+            expectKeyword("SELECT");
+            boolean distinct = false;
+            if (current.isKeyword("DISTINCT")) {
+                distinct = true;
+                next();
             }
+            SelectBody body = new SelectBody(distinct);
+            do {
+                body.items().add(parseSelectItem());
+            } while (consume(TokenType.COMMA));
 
-            char escaped = value.charAt(++index);
-            decoded.append(switch (escaped) {
-                case '0' -> '\0';
-                case 'b' -> '\b';
-                case 'n' -> '\n';
-                case 'r' -> '\r';
-                case 't' -> '\t';
-                case 'u' -> throw new IllegalStateException("minimal MySQL slice does not support \\u");
-                default -> escaped;
-            });
+            if (current.isKeyword("FROM")) {
+                next();
+                if (!current.isKeyword("SELECT") && current.type() == TokenType.IDENTIFIER
+                        && (current.isKeyword("WHERE") || current.isKeyword("GROUP")
+                        || current.isKeyword("HAVING") || current.isKeyword("WINDOW"))) {
+                    throw new ParseException(current.offset(), "expected identifier");
+                }
+                body.from(parseRelation());
+            }
+            if (current.isKeyword("WHERE")) {
+                next();
+                body.where(parseExpression(0));
+            }
+            if (current.isKeyword("GROUP")) {
+                next();
+                expectKeyword("BY");
+                do {
+                    body.groupBy().add(parseExpression(0));
+                } while (consume(TokenType.COMMA));
+            }
+            if (current.isKeyword("HAVING")) {
+                next();
+                body.having(parseExpression(0));
+            }
+            if (current.isKeyword("WINDOW")) {
+                next();
+                do {
+                    Token name = expectIdentifier();
+                    expectKeyword("AS");
+                    expect(TokenType.LEFT_PAREN, "expected ( after WINDOW name");
+                    WindowSpecification window = parseWindowSpecification(false);
+                    expect(TokenType.RIGHT_PAREN, "expected ) after window definition");
+                    body.windows().put(name.text(), window);
+                } while (consume(TokenType.COMMA));
+            }
+            return body;
         }
-        return decoded.toString();
+
+        private SelectItem parseSelectItem() {
+            if (current.type() == TokenType.STAR) {
+                next();
+                return SelectItem.star();
+            }
+            Expression expression = parseExpression(0);
+            String alias = parseAlias();
+            return alias == null ? SelectItem.of(expression) : SelectItem.of(expression, alias);
+        }
+
+        private Relation parseRelation() {
+            Relation left = parsePrimaryRelation();
+            while (true) {
+                if (consume(TokenType.COMMA)) {
+                    left = new Join(",", left, parsePrimaryRelation(), null);
+                    continue;
+                }
+                String joinType = parseJoinType();
+                if (joinType == null) {
+                    return left;
+                }
+                Relation right = parsePrimaryRelation();
+                Expression condition = null;
+                if (current.isKeyword("ON")) {
+                    next();
+                    condition = parseExpression(0);
+                } else if (current.isKeyword("USING")) {
+                    next();
+                    expect(TokenType.LEFT_PAREN, "expected ( after USING");
+                    do {
+                        condition = null;
+                        Token column = expectIdentifier();
+                        if (left instanceof Join join) {
+                            join.usingColumns().add(column.text());
+                        }
+                    } while (consume(TokenType.COMMA));
+                    expect(TokenType.RIGHT_PAREN, "expected ) after USING columns");
+                    return new Join(joinType, left, right, null);
+                }
+                left = new Join(joinType, left, right, condition);
+            }
+        }
+
+        private String parseJoinType() {
+            if (current.isKeyword("JOIN")) {
+                next();
+                return "JOIN";
+            }
+            if (current.isKeyword("CROSS")) {
+                next();
+                expectKeyword("JOIN");
+                return "CROSS JOIN";
+            }
+            boolean outer = false;
+            int save = lexer.offset();
+            if (current.isKeyword("INNER")) {
+                next();
+            } else if (current.isKeyword("LEFT") || current.isKeyword("RIGHT") || current.isKeyword("FULL")) {
+                String side = current.text().toUpperCase(java.util.Locale.ROOT);
+                next();
+                if (current.isKeyword("OUTER")) {
+                    outer = true;
+                    next();
+                }
+                expectKeyword("JOIN");
+                return side + (outer ? " OUTER" : "") + " JOIN";
+            } else {
+                return null;
+            }
+            expectKeyword("JOIN");
+            return outer ? "INNER OUTER JOIN" : "INNER JOIN";
+        }
+
+        private Relation parsePrimaryRelation() {
+            if (current.type() == TokenType.LEFT_PAREN) {
+                next();
+                Query query = parseQuery();
+                expect(TokenType.RIGHT_PAREN, "expected ) after derived table");
+                String alias = parseAlias();
+                return new DerivedTable(query, alias);
+            }
+            Token name = expectIdentifier();
+            String alias = parseAlias();
+            return new Table(name.text(), alias);
+        }
+
+        private void parseOrderLimitOffset(Query query) {
+            if (current.isKeyword("ORDER")) {
+                next();
+                expectKeyword("BY");
+                do {
+                    Expression expression = parseExpression(0);
+                    String direction = null;
+                    if (current.isKeyword("ASC") || current.isKeyword("DESC")) {
+                        direction = current.text().toUpperCase(java.util.Locale.ROOT);
+                        next();
+                    }
+                    String nullOrder = null;
+                    if (current.isKeyword("NULLS")) {
+                        next();
+                        if (current.isKeyword("FIRST") || current.isKeyword("LAST")) {
+                            nullOrder = current.text().toUpperCase(java.util.Locale.ROOT);
+                            next();
+                        }
+                    }
+                    query.orderBy().add(new OrderItem(expression, direction, nullOrder));
+                } while (consume(TokenType.COMMA));
+            }
+            if (current.isKeyword("LIMIT")) {
+                next();
+                query.limit(parseExpression(0));
+            }
+            if (current.isKeyword("OFFSET")) {
+                next();
+                query.offset(parseExpression(0));
+            }
+        }
+
+        private String parseAlias() {
+            if (consumeKeyword("AS")) {
+                return expectIdentifier().text();
+            }
+            if (current.type() == TokenType.IDENTIFIER
+                    && !isQueryBoundaryKeyword(current)
+                    && !current.isKeyword("FROM")) {
+                String alias = current.text();
+                next();
+                return alias;
+            }
+            return null;
+        }
+
+        private boolean isQueryBoundaryKeyword(Token token) {
+            return token.isKeyword("WHERE") || token.isKeyword("GROUP") || token.isKeyword("HAVING")
+                    || token.isKeyword("WINDOW") || token.isKeyword("ORDER") || token.isKeyword("LIMIT")
+                    || token.isKeyword("OFFSET") || token.isKeyword("UNION") || token.isKeyword("INTERSECT")
+                    || token.isKeyword("EXCEPT") || token.isKeyword("ON") || token.isKeyword("USING")
+                    || token.isKeyword("JOIN") || token.isKeyword("INNER") || token.isKeyword("LEFT")
+                    || token.isKeyword("RIGHT") || token.isKeyword("FULL") || token.isKeyword("CROSS");
+        }
+
+        private Expression parseExpression(int minBindingPower) {
+            Expression left = parseUnary();
+            while (true) {
+                Binding binding = infixBinding(current);
+                if (binding == null || binding.leftPower < minBindingPower) {
+                    return left;
+                }
+                next();
+                if (binding.kind == Binding.Kind.POSTFIX) {
+                    left = binding.finish.apply(left, null);
+                    continue;
+                }
+                Expression right = parseExpression(binding.rightPower);
+                left = binding.finish.apply(left, right);
+            }
+        }
+
+        private Expression parseUnary() {
+            if (current.isKeyword("NOT")) {
+                next();
+                return Expression.unary("NOT", parseExpression(2));
+            }
+            if (current.type() == TokenType.MINUS) {
+                next();
+                return Expression.unary("-", parseExpression(7));
+            }
+            if (current.type() == TokenType.PLUS) {
+                next();
+                return parseExpression(7);
+            }
+            return parsePrimary();
+        }
+
+        private Expression parsePrimary() {
+            Token token = current;
+            switch (token.type()) {
+                case NUMBER -> {
+                    next();
+                    return Expression.numericLiteral(token.text());
+                }
+                case SINGLE_QUOTED_TEXT -> {
+                    next();
+                    return Expression.stringLiteral(
+                            unescapeString(token.text()), Expression.QuoteStyle.SINGLE);
+                }
+                case DOUBLE_QUOTED_TEXT -> {
+                    if (dialect != Dialect.MYSQL_8_4) {
+                        throw new ParseException(token.offset(), "expected expression");
+                    }
+                    next();
+                    return Expression.stringLiteral(
+                            unescapeString(token.text()), Expression.QuoteStyle.DOUBLE);
+                }
+                case DOUBLE_QUOTED_IDENTIFIER -> {
+                    next();
+                    return parseIdentifierTail(Expression.quotedIdentifier(
+                            token.text().substring(1, token.text().length() - 1), '"'));
+                }
+                case BACKTICK_QUOTED_IDENTIFIER -> {
+                    next();
+                    return parseIdentifierTail(Expression.quotedIdentifier(
+                            token.text().substring(1, token.text().length() - 1), '`'));
+                }
+                case LEFT_PAREN -> {
+                    next();
+                    if (current.isKeyword("SELECT") || current.isKeyword("WITH")) {
+                        Query query = parseQuery();
+                        expect(TokenType.RIGHT_PAREN, "expected ) after subquery");
+                        return Expression.subquery(query);
+                    }
+                    Expression expression = parseExpression(0);
+                    expect(TokenType.RIGHT_PAREN, "expected ) after expression");
+                    return expression;
+                }
+                default -> {
+                }
+            }
+            if (token.isKeyword("NULL")) {
+                next();
+                return Expression.nullLiteral();
+            }
+            if (token.isKeyword("TRUE") || token.isKeyword("FALSE")) {
+                next();
+                return Expression.booleanLiteral(token.isKeyword("TRUE"));
+            }
+            if (token.isKeyword("CASE")) {
+                return parseCase();
+            }
+            if (token.isKeyword("CAST")) {
+                next();
+                expect(TokenType.LEFT_PAREN, "expected ( after CAST");
+                Expression operand = parseExpression(0);
+                expectKeyword("AS");
+                Token typeName = expectIdentifier();
+                expect(TokenType.RIGHT_PAREN, "expected ) after CAST");
+                return Expression.cast(operand, typeName.text());
+            }
+            if (token.type() == TokenType.IDENTIFIER) {
+                next();
+                return parseIdentifierTail(Expression.identifier(null, token.text()));
+            }
+            throw new ParseException(token.offset(), "expected expression");
+        }
+
+        private Expression parseIdentifierTail(Expression expression) {
+            while (current.type() == TokenType.DOT) {
+                next();
+                if (current.type() == TokenType.STAR) {
+                    next();
+                    return Expression.star(List.of(expression.generate()));
+                }
+                Token name = expectIdentifier();
+                expression = Expression.identifier(expression.generate(), name.text());
+            }
+            if (current.type() == TokenType.LEFT_PAREN) {
+                next();
+                List<Expression> arguments = new ArrayList<>();
+                if (current.type() != TokenType.RIGHT_PAREN) {
+                    do {
+                        arguments.add(parseExpression(0));
+                    } while (consume(TokenType.COMMA));
+                }
+                expect(TokenType.RIGHT_PAREN, "expected ) after function arguments");
+                WindowSpecification window = null;
+                if (current.isKeyword("OVER")) {
+                    next();
+                    if (current.type() == TokenType.LEFT_PAREN) {
+                        next();
+                        window = parseWindowSpecification(true);
+                        expect(TokenType.RIGHT_PAREN, "expected ) after OVER");
+                    } else {
+                        Token name = expectIdentifier();
+                        window = new WindowSpecification();
+                        window.referencedName(name.text());
+                    }
+                }
+                return Expression.function(expression.generate(), arguments, window);
+            }
+            return expression;
+        }
+
+        private Expression parseCase() {
+            expectKeyword("CASE");
+            Expression operand = null;
+            if (!current.isKeyword("WHEN")) {
+                operand = parseExpression(0);
+            }
+            List<Expression.WhenClause> clauses = new ArrayList<>();
+            while (current.isKeyword("WHEN")) {
+                next();
+                Expression condition = parseExpression(0);
+                expectKeyword("THEN");
+                clauses.add(new Expression.WhenClause(condition, parseExpression(0)));
+            }
+            Expression defaultValue = null;
+            if (current.isKeyword("ELSE")) {
+                next();
+                defaultValue = parseExpression(0);
+            }
+            expectKeyword("END");
+            return Expression.caseExpression(operand, clauses, defaultValue);
+        }
+
+        private WindowSpecification parseWindowSpecification(boolean inline) {
+            WindowSpecification window = new WindowSpecification();
+            if (!inline && current.type() == TokenType.RIGHT_PAREN) {
+                return window;
+            }
+            if (current.isKeyword("PARTITION")) {
+                next();
+                expectKeyword("BY");
+                do {
+                    window.partitionBy().add(parseExpression(0));
+                } while (consume(TokenType.COMMA));
+            }
+            if (current.isKeyword("ORDER")) {
+                next();
+                expectKeyword("BY");
+                do {
+                    Expression expression = parseExpression(0);
+                    String direction = null;
+                    if (current.isKeyword("ASC") || current.isKeyword("DESC")) {
+                        direction = current.text().toUpperCase(java.util.Locale.ROOT);
+                        next();
+                    }
+                    window.orderBy().add(new OrderItem(expression, direction, null));
+                } while (consume(TokenType.COMMA));
+            }
+            return window;
+        }
+
+        private record Binding(Kind kind, int leftPower, int rightPower,
+                               java.util.function.BinaryOperator<Expression> finish) {
+            enum Kind {
+                INFIX,
+                POSTFIX
+            }
+        }
+
+        private Binding infixBinding(Token token) {
+            if (token.isKeyword("AND")) {
+                return binding(2, 3, (left, right) -> Expression.binary(left, "AND", right));
+            }
+            if (token.isKeyword("OR")) {
+                return binding(1, 2, (left, right) -> Expression.binary(left, "OR", right));
+            }
+            String operator = comparisonOperator(token);
+            if (operator != null) {
+                return binding(4, 5, (left, right) -> Expression.binary(left, operator, right));
+            }
+            if (token.isKeyword("IS")) {
+                final boolean isNotNull = current.isKeyword("NOT");
+                next();
+                if (current.isKeyword("NOT")) {
+                    next();
+                }
+                expectKeyword("NULL");
+                return binding(4, 5, (left, right) -> Expression.isNull(left, isNotNull));
+            }
+            if (token.isKeyword("NOT")) {
+                boolean in = current.isKeyword("IN");
+                boolean between = current.isKeyword("BETWEEN");
+                boolean like = current.isKeyword("LIKE");
+                if (!in && !between && !like) {
+                    return null;
+                }
+                String kind = current.text().toUpperCase(java.util.Locale.ROOT);
+                next();
+                return postfixPredicate(kind, true, binding(4, 5, (left, right) -> left));
+            }
+            if (token.isKeyword("IN")) {
+                return postfixPredicate("IN", false, binding(4, 5, (left, right) -> left));
+            }
+            if (token.isKeyword("BETWEEN")) {
+                return postfixPredicate("BETWEEN", false, binding(4, 5, (left, right) -> left));
+            }
+            if (token.isKeyword("LIKE")) {
+                return postfixPredicate("LIKE", false, binding(4, 5, (left, right) -> left));
+            }
+            if (token.type() == TokenType.CONCAT) {
+                return binding(6, 7, (left, right) -> Expression.binary(left, "||", right));
+            }
+            if (token.type() == TokenType.PLUS || token.type() == TokenType.MINUS) {
+                String arithmeticOperator = token.text();
+                return binding(7, 8, (left, right) -> Expression.binary(left, arithmeticOperator, right));
+            }
+            if (token.type() == TokenType.STAR || token.type() == TokenType.SLASH || token.type() == TokenType.PERCENT) {
+                return binding(9, 10, (left, right) -> Expression.binary(left, token.text(), right));
+            }
+            return null;
+        }
+
+        private Binding binding(int leftPower, int rightPower, java.util.function.BinaryOperator<Expression> finish) {
+            return new Binding(Binding.Kind.INFIX, leftPower, rightPower, finish);
+        }
+
+        private java.util.function.BinaryOperator<Expression> postfixFunction;
+
+        private Binding postfixPredicate(String kind, boolean negated, Binding binding) {
+            return binding;
+        }
+
+        private Expression finishPostfix(String kind, boolean negated, Expression left, Expression right) {
+            if (kind.equals("IN")) {
+                List<Expression> values = new ArrayList<>();
+                values.add(right);
+                return Expression.in(left, values, negated);
+            }
+            if (kind.equals("BETWEEN")) {
+                return Expression.between(left, right, null, negated);
+            }
+            return Expression.pattern(left, right, negated);
+        }
+
+        private String comparisonOperator(Token token) {
+            return switch (token.type()) {
+                case EQUAL, NOT_EQUAL, LESS, LESS_EQUAL, GREATER, GREATER_EQUAL -> token.text();
+                default -> null;
+            };
+        }
+
+        private String unescapeString(String token) {
+            String value = token.substring(1, token.length() - 1);
+            return value.replace("\\'", "'").replace("\\\"", "\"").replace("\\\\", "\\");
+        }
+
+        private Token next() {
+            Token token = current;
+            current = lexer.next();
+            return token;
+        }
+
+        private Token peek() {
+            return current;
+        }
+
+        private boolean consume(TokenType type) {
+            if (current.type() == type) {
+                next();
+                return true;
+            }
+            return false;
+        }
+
+        private boolean consumeKeyword(String keyword) {
+            if (current.isKeyword(keyword)) {
+                next();
+                return true;
+            }
+            return false;
+        }
+
+        private void expect(TokenType type, String reason) {
+            if (current.type() != type) {
+                throw new ParseException(current.offset(), reason);
+            }
+            next();
+        }
+
+        private void expectKeyword(String keyword) {
+            if (!current.isKeyword(keyword)) {
+                throw new ParseException(current.offset(), "expected " + keyword);
+            }
+            next();
+        }
+
+        private Token expectIdentifier() {
+            if (current.type() != TokenType.IDENTIFIER
+                    && current.type() != TokenType.DOUBLE_QUOTED_IDENTIFIER
+                    && current.type() != TokenType.BACKTICK_QUOTED_IDENTIFIER) {
+                throw new ParseException(current.offset(), "expected identifier");
+            }
+            return next();
+        }
+
+        private Token current() {
+            return current;
+        }
     }
 
     private enum TokenType {
-        SELECT,
-        DOUBLE_QUOTED_IDENTIFIER,
-        BACKTICK_QUOTED_IDENTIFIER,
-        SINGLE_QUOTED_TEXT,
-        DOUBLE_QUOTED_TEXT,
-        FROM,
-        WHERE,
-        IDENTIFIER,
-        NUMBER,
-        OPERATOR,
+        END,
+        SEMICOLON,
         COMMA,
         DOT,
         STAR,
-        SEMICOLON,
-        END
+        LEFT_PAREN,
+        RIGHT_PAREN,
+        PLUS,
+        MINUS,
+        SLASH,
+        PERCENT,
+        CONCAT,
+        EQUAL,
+        NOT_EQUAL,
+        LESS,
+        LESS_EQUAL,
+        GREATER,
+        GREATER_EQUAL,
+        NUMBER,
+        IDENTIFIER,
+        DOUBLE_QUOTED_IDENTIFIER,
+        BACKTICK_QUOTED_IDENTIFIER,
+        SINGLE_QUOTED_TEXT,
+        DOUBLE_QUOTED_TEXT
     }
 
     private record Token(TokenType type, String text, int offset) {
+        private boolean isKeyword(String keyword) {
+            return type == TokenType.IDENTIFIER && text.equalsIgnoreCase(keyword);
+        }
     }
 
     private static final class Lexer {
         private final String sql;
-        private int offset;
         private final Dialect dialect;
+        private int offset;
 
         private Lexer(String sql, Dialect dialect) {
             this.sql = sql;
             this.dialect = dialect;
         }
 
-        private String input() {
-            return sql;
-        }
-
-        private Token peek() {
-            int savedOffset = offset;
-            Token token = next();
-            offset = savedOffset;
-            return token;
+        private int offset() {
+            return offset;
         }
 
         private Token next() {
@@ -301,39 +740,65 @@ public final class SqlParser {
             if (offset >= sql.length()) {
                 return new Token(TokenType.END, "", offset);
             }
-
             char first = sql.charAt(offset);
             int start = offset;
-            if (first == ',') {
-                offset++;
-                return new Token(TokenType.COMMA, ",", start);
-            }
-            if (first == '.') {
-                offset++;
-                return new Token(TokenType.DOT, ".", start);
-            }
-            if (first == '*') {
-                offset++;
-                return new Token(TokenType.STAR, "*", start);
-            }
-            if (first == ';') {
-                offset++;
-                return new Token(TokenType.SEMICOLON, ";", start);
-            }
-            if (first == '=') {
-                offset++;
-                return new Token(TokenType.OPERATOR, "=", start);
-            }
-            if (first == '"') {
-                return dialect == Dialect.POSTGRESQL_18
-                        ? quotedToken(start, '"', TokenType.DOUBLE_QUOTED_IDENTIFIER)
-                        : quotedToken(start, '"', TokenType.DOUBLE_QUOTED_TEXT, true);
-            }
-            if (first == '`') {
-                return quotedToken(start, '`', TokenType.BACKTICK_QUOTED_IDENTIFIER);
-            }
-            if (first == '\'' && dialect == Dialect.MYSQL_8_4) {
-                return quotedToken(start, '\'', TokenType.SINGLE_QUOTED_TEXT, true);
+            switch (first) {
+                case ',' -> {
+                    offset++;
+                    return new Token(TokenType.COMMA, ",", start);
+                }
+                case '.' -> {
+                    offset++;
+                    return new Token(TokenType.DOT, ".", start);
+                }
+                case '*' -> {
+                    offset++;
+                    return new Token(TokenType.STAR, "*", start);
+                }
+                case '(' -> {
+                    offset++;
+                    return new Token(TokenType.LEFT_PAREN, "(", start);
+                }
+                case ')' -> {
+                    offset++;
+                    return new Token(TokenType.RIGHT_PAREN, ")", start);
+                }
+                case '+' -> {
+                    offset++;
+                    return new Token(TokenType.PLUS, "+", start);
+                }
+                case '-' -> {
+                    offset++;
+                    return new Token(TokenType.MINUS, "-", start);
+                }
+                case '/' -> {
+                    offset++;
+                    return new Token(TokenType.SLASH, "/", start);
+                }
+                case '%' -> {
+                    offset++;
+                    return new Token(TokenType.PERCENT, "%", start);
+                }
+                case ';' -> {
+                    offset++;
+                    return new Token(TokenType.SEMICOLON, ";", start);
+                }
+                case '"' -> {
+                    return dialect == Dialect.POSTGRESQL_18
+                            ? quoted(start, '"', TokenType.DOUBLE_QUOTED_IDENTIFIER, false)
+                            : quoted(start, '"', TokenType.DOUBLE_QUOTED_TEXT, true);
+                }
+                case '`' -> {
+                    return quoted(start, '`', TokenType.BACKTICK_QUOTED_IDENTIFIER, false);
+                }
+                case '\'' -> {
+                    if (dialect == Dialect.MYSQL_8_4) {
+                        return quoted(start, '\'', TokenType.SINGLE_QUOTED_TEXT, true);
+                    }
+                    return quoted(start, '\'', TokenType.SINGLE_QUOTED_TEXT, false);
+                }
+                default -> {
+                }
             }
             if (Character.isDigit(first)) {
                 offset++;
@@ -348,13 +813,40 @@ public final class SqlParser {
                         && (Character.isJavaIdentifierPart(sql.charAt(offset)) || sql.charAt(offset) == '_')) {
                     offset++;
                 }
-                String text = sql.substring(start, offset);
-                return switch (text.toUpperCase(java.util.Locale.ROOT)) {
-                    case "SELECT" -> new Token(TokenType.SELECT, text, start);
-                    case "FROM" -> new Token(TokenType.FROM, text, start);
-                    case "WHERE" -> new Token(TokenType.WHERE, text, start);
-                    default -> new Token(TokenType.IDENTIFIER, text, start);
-                };
+                return new Token(TokenType.IDENTIFIER, sql.substring(start, offset), start);
+            }
+            String remainder = sql.substring(start);
+            if (remainder.startsWith("<>")) {
+                offset += 2;
+                return new Token(TokenType.NOT_EQUAL, "<>", start);
+            }
+            if (remainder.startsWith("!=")) {
+                offset += 2;
+                return new Token(TokenType.NOT_EQUAL, "!=", start);
+            }
+            if (remainder.startsWith("<=")) {
+                offset += 2;
+                return new Token(TokenType.LESS_EQUAL, "<=", start);
+            }
+            if (remainder.startsWith(">=")) {
+                offset += 2;
+                return new Token(TokenType.GREATER_EQUAL, ">=", start);
+            }
+            if (remainder.startsWith("||")) {
+                offset += 2;
+                return new Token(TokenType.CONCAT, "||", start);
+            }
+            if (first == '<') {
+                offset++;
+                return new Token(TokenType.LESS, "<", start);
+            }
+            if (first == '>') {
+                offset++;
+                return new Token(TokenType.GREATER, ">", start);
+            }
+            if (first == '=') {
+                offset++;
+                return new Token(TokenType.EQUAL, "=", start);
             }
             offset++;
             return new Token(TokenType.IDENTIFIER, String.valueOf(first), start);
@@ -366,11 +858,7 @@ public final class SqlParser {
             }
         }
 
-        private Token quotedToken(int start, char quote, TokenType type) {
-            return quotedToken(start, quote, type, false);
-        }
-
-        private Token quotedToken(int start, char quote, TokenType type, boolean text) {
+        private Token quoted(int start, char quote, TokenType type, boolean text) {
             offset = start + 1;
             while (offset < sql.length()) {
                 char character = sql.charAt(offset);

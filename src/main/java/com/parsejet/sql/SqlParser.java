@@ -8,9 +8,13 @@ import java.util.List;
 
 public final class SqlParser {
     private final Dialect dialect;
+    private final TokenType identifierQuote;
 
     private SqlParser(Dialect dialect) {
         this.dialect = dialect;
+        this.identifierQuote = dialect == Dialect.POSTGRESQL_18
+                ? TokenType.DOUBLE_QUOTED_IDENTIFIER
+                : TokenType.BACKTICK_QUOTED_IDENTIFIER;
     }
 
     public static SqlParser postgreSql18() {
@@ -22,7 +26,7 @@ public final class SqlParser {
     }
 
     public ParseResult parseSingle(String sql) {
-        Lexer lexer = new Lexer(sql);
+        Lexer lexer = new Lexer(sql, dialect);
         Token first = lexer.next();
         if (first.type() == TokenType.END) {
             return error(sql, 0, "expected statement");
@@ -87,11 +91,10 @@ public final class SqlParser {
         }
 
         Token first = lexer.next();
-        if (first.type() == TokenType.QUOTED_IDENTIFIER) {
+        if (first.type() == identifierQuote) {
             if (consume(TokenType.DOT, lexer)) {
                 Token second = lexer.next();
-                if (second.type() != TokenType.IDENTIFIER
-                        && second.type() != TokenType.QUOTED_IDENTIFIER) {
+                if (second.type() != TokenType.IDENTIFIER && second.type() != identifierQuote) {
                     return error(lexer, second.offset(), "expected identifier");
                 }
                 statement.items().add(SelectItem.identifier(first.text(), second.text()));
@@ -124,7 +127,7 @@ public final class SqlParser {
             do {
                 Token token = lexer.next();
                 if (token.type() != TokenType.IDENTIFIER
-                        && token.type() != TokenType.QUOTED_IDENTIFIER) {
+                        && token.type() != identifierQuote) {
                     return error(lexer, token.offset(), "expected identifier");
                 }
                 statement.tables().add(token.text());
@@ -166,7 +169,7 @@ public final class SqlParser {
 
     private ExpressionParse parsePrimary(Lexer lexer) {
         Token token = lexer.next();
-        if (token.type() == TokenType.QUOTED_IDENTIFIER) {
+        if (token.type() == identifierQuote) {
             if (lexer.peek().type() != TokenType.DOT) {
                 return new ExpressionParse(
                         Expression.quotedIdentifier(
@@ -175,7 +178,7 @@ public final class SqlParser {
 
             lexer.next();
             Token name = lexer.next();
-            if (name.type() == TokenType.QUOTED_IDENTIFIER) {
+            if (name.type() == identifierQuote) {
                 return new ExpressionParse(
                         Expression.identifier(token.text(), unquote(name.text())), null);
             }
@@ -189,7 +192,7 @@ public final class SqlParser {
             if (lexer.peek().type() == TokenType.DOT) {
                 lexer.next();
                 Token name = lexer.next();
-                if (name.type() == TokenType.QUOTED_IDENTIFIER) {
+                if (name.type() == identifierQuote) {
                     return new ExpressionParse(
                             Expression.identifier(token.text(), unquote(name.text())), null);
                 }
@@ -203,6 +206,14 @@ public final class SqlParser {
         }
         if (token.type() == TokenType.NUMBER) {
             return new ExpressionParse(Expression.numericLiteral(token.text()), null);
+        }
+        if (token.type() == TokenType.SINGLE_QUOTED_TEXT && dialect == Dialect.MYSQL_8_4) {
+            return new ExpressionParse(Expression.stringLiteral(
+                    decodeMySqlString(token.text()), Expression.QuoteStyle.SINGLE), null);
+        }
+        if (token.type() == TokenType.DOUBLE_QUOTED_TEXT && dialect == Dialect.MYSQL_8_4) {
+            return new ExpressionParse(Expression.stringLiteral(
+                    decodeMySqlString(token.text()), Expression.QuoteStyle.DOUBLE), null);
         }
         return new ExpressionParse(null, error(lexer, token.offset(), "expected expression"));
     }
@@ -219,9 +230,36 @@ public final class SqlParser {
         return text.substring(1, text.length() - 1);
     }
 
+    private String decodeMySqlString(String token) {
+        String value = token.substring(1, token.length() - 1);
+        StringBuilder decoded = new StringBuilder();
+        for (int index = 0; index < value.length(); index++) {
+            char character = value.charAt(index);
+            if (character != '\\' || index == value.length() - 1) {
+                decoded.append(character);
+                continue;
+            }
+
+            char escaped = value.charAt(++index);
+            decoded.append(switch (escaped) {
+                case '0' -> '\0';
+                case 'b' -> '\b';
+                case 'n' -> '\n';
+                case 'r' -> '\r';
+                case 't' -> '\t';
+                case 'u' -> throw new IllegalStateException("minimal MySQL slice does not support \\u");
+                default -> escaped;
+            });
+        }
+        return decoded.toString();
+    }
+
     private enum TokenType {
         SELECT,
-        QUOTED_IDENTIFIER,
+        DOUBLE_QUOTED_IDENTIFIER,
+        BACKTICK_QUOTED_IDENTIFIER,
+        SINGLE_QUOTED_TEXT,
+        DOUBLE_QUOTED_TEXT,
         FROM,
         WHERE,
         IDENTIFIER,
@@ -240,9 +278,11 @@ public final class SqlParser {
     private static final class Lexer {
         private final String sql;
         private int offset;
+        private final Dialect dialect;
 
-        private Lexer(String sql) {
+        private Lexer(String sql, Dialect dialect) {
             this.sql = sql;
+            this.dialect = dialect;
         }
 
         private String input() {
@@ -284,16 +324,16 @@ public final class SqlParser {
                 offset++;
                 return new Token(TokenType.OPERATOR, "=", start);
             }
-            if (first == '"' || first == '`') {
-                offset++;
-                while (offset < sql.length() && sql.charAt(offset) != first) {
-                    offset++;
-                }
-                if (offset >= sql.length()) {
-                    return new Token(TokenType.END, "", start);
-                }
-                offset++;
-                return new Token(TokenType.QUOTED_IDENTIFIER, sql.substring(start, offset), start);
+            if (first == '"') {
+                return dialect == Dialect.POSTGRESQL_18
+                        ? quotedToken(start, '"', TokenType.DOUBLE_QUOTED_IDENTIFIER)
+                        : quotedToken(start, '"', TokenType.DOUBLE_QUOTED_TEXT, true);
+            }
+            if (first == '`') {
+                return quotedToken(start, '`', TokenType.BACKTICK_QUOTED_IDENTIFIER);
+            }
+            if (first == '\'' && dialect == Dialect.MYSQL_8_4) {
+                return quotedToken(start, '\'', TokenType.SINGLE_QUOTED_TEXT, true);
             }
             if (Character.isDigit(first)) {
                 offset++;
@@ -324,6 +364,31 @@ public final class SqlParser {
             while (offset < sql.length() && Character.isWhitespace(sql.charAt(offset))) {
                 offset++;
             }
+        }
+
+        private Token quotedToken(int start, char quote, TokenType type) {
+            return quotedToken(start, quote, type, false);
+        }
+
+        private Token quotedToken(int start, char quote, TokenType type, boolean text) {
+            offset = start + 1;
+            while (offset < sql.length()) {
+                char character = sql.charAt(offset);
+                if (character == '\\' && text && offset + 1 < sql.length()) {
+                    offset += 2;
+                    continue;
+                }
+                if (character == quote) {
+                    if (text && offset + 1 < sql.length() && sql.charAt(offset + 1) == quote) {
+                        offset += 2;
+                        continue;
+                    }
+                    offset++;
+                    return new Token(type, sql.substring(start, offset), start);
+                }
+                offset++;
+            }
+            return new Token(TokenType.END, "", start);
         }
     }
 }

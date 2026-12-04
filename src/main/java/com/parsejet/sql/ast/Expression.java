@@ -30,6 +30,10 @@ public abstract class Expression {
         return new Literal(value);
     }
 
+    public static Expression stringLiteral(String value, QuoteStyle quote) {
+        return new Literal(value, Literal.Style.STRING, quote);
+    }
+
     public static Expression identifier(String qualifier, String name) {
         return new Identifier(qualifier, name);
     }
@@ -44,13 +48,25 @@ public abstract class Expression {
 
     public static final class Literal extends Expression {
         private String value;
+        private final Style style;
+        private final QuoteStyle quote;
 
         private Literal(String value) {
+            this(value, Style.NUMERIC, null);
+        }
+
+        private Literal(String value, Style style, QuoteStyle quote) {
             this.value = value;
+            this.style = style;
+            this.quote = quote;
         }
 
         public String value() {
             return value;
+        }
+
+        public QuoteStyle quote() {
+            return quote;
         }
 
         public void setValue(String value) {
@@ -59,7 +75,39 @@ public abstract class Expression {
 
         @Override
         public String generate() {
-            return value;
+            return switch (style) {
+                case NUMERIC -> value;
+                case STRING -> quote == null
+                        ? value
+                        : quote.character + escape(value, quote) + quote.character;
+            };
+        }
+
+        private String escape(String value, QuoteStyle quote) {
+            return switch (quote) {
+                case SINGLE -> value.replace("\\", "\\\\").replace("'", "\\'");
+                case DOUBLE -> value.replace("\\", "\\\\").replace("\"", "\\\"");
+            };
+        }
+
+        private enum Style {
+            NUMERIC,
+            STRING
+        }
+    }
+
+    public enum QuoteStyle {
+        SINGLE('\''),
+        DOUBLE('"');
+
+        private final char character;
+
+        QuoteStyle(char character) {
+            this.character = character;
+        }
+
+        char character() {
+            return character;
         }
     }
 

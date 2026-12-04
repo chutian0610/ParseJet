@@ -18,6 +18,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class SqlParser {
+    static final int MAX_NESTING_DEPTH = 100;
+    static final int MAX_INPUT_LENGTH = 1_000_000;
+
     private final Dialect dialect;
 
     private SqlParser(Dialect dialect) {
@@ -37,6 +40,9 @@ public final class SqlParser {
     }
 
     public ParseResult parse(String sql) {
+        if (sql.length() > MAX_INPUT_LENGTH) {
+            return error(sql, 0, "input exceeds maximum supported length");
+        }
         Parser parser = new Parser(new Lexer(sql, dialect), dialect);
         try {
             Query query = parser.parseQuery();
@@ -81,6 +87,7 @@ public final class SqlParser {
         private final Lexer lexer;
         private final Dialect dialect;
         private Token current;
+        private int depth;
 
         private Parser(Lexer lexer, Dialect dialect) {
             this.lexer = lexer;
@@ -89,9 +96,14 @@ public final class SqlParser {
         }
 
         private Query parseQuery() {
-            Query query = new Query(parseQueryBody());
-            parseOrderLimitOffset(query);
-            return query;
+            enter();
+            try {
+                Query query = new Query(parseQueryBody());
+                parseOrderLimitOffset(query);
+                return query;
+            } finally {
+                depth--;
+            }
         }
 
         private QueryBody parseQueryBody() {
@@ -353,19 +365,31 @@ public final class SqlParser {
         }
 
         private Expression parseExpression(int minBindingPower) {
-            Expression left = parseUnary();
-            while (true) {
-                Binding binding = infixBinding(current);
-                if (binding == null || binding.leftPower < minBindingPower) {
-                    return left;
+            enter();
+            try {
+                Expression left = parseUnary();
+                while (true) {
+                    Binding binding = infixBinding(current);
+                    if (binding == null || binding.leftPower < minBindingPower) {
+                        return left;
+                    }
+                    next();
+                    if (binding.kind == Binding.Kind.POSTFIX) {
+                        left = binding.finish.apply(left, null);
+                        continue;
+                    }
+                    Expression right = parseExpression(binding.rightPower);
+                    left = binding.finish.apply(left, right);
                 }
-                next();
-                if (binding.kind == Binding.Kind.POSTFIX) {
-                    left = binding.finish.apply(left, null);
-                    continue;
-                }
-                Expression right = parseExpression(binding.rightPower);
-                left = binding.finish.apply(left, right);
+            } finally {
+                depth--;
+            }
+        }
+
+        private void enter() {
+            depth++;
+            if (depth > MAX_NESTING_DEPTH) {
+                throw new ParseException(current.offset(), "maximum nesting depth exceeded");
             }
         }
 

@@ -3,7 +3,9 @@ package com.parsejet.sql;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.SelectItem;
+import com.parsejet.sql.ast.SelectBody;
 import com.parsejet.sql.ast.SelectStatement;
+import com.parsejet.sql.ast.Table;
 import org.junit.jupiter.api.Test;
 
 class PostgreSqlRoundTripTest {
@@ -12,8 +14,9 @@ class PostgreSqlRoundTripTest {
     void parsesRewritesAndGeneratesMinimalSelect() {
         SqlParser parser = SqlParser.postgreSql18();
         Ast ast = (Ast) parser.parseSingle("SELECT user.id, status FROM user WHERE user.id = 42");
-        ast.asSelectStatement().items().set(0, SelectItem.identifier("user", "account_id"));
-        ast.asSelectStatement().where(Expression.comparison(
+        SelectBody body = (SelectBody) ast.asSelectStatement().query().body();
+        body.items().set(0, SelectItem.of(Expression.identifier("user", "account_id")));
+        body.where(Expression.binary(
                 Expression.identifier("user", "account_id"),
                 "=",
                 Expression.numericLiteral("7")
@@ -29,7 +32,7 @@ class PostgreSqlRoundTripTest {
         ParseError error = (ParseError) parser.parseSingle("CREATE TABLE example (id bigint);");
 
         assertEquals(0, error.offset());
-        assertEquals("unsupported statement type", error.reason());
+        assertEquals("expected SELECT", error.reason());
     }
 
     @Test
@@ -57,9 +60,9 @@ class PostgreSqlRoundTripTest {
     void replacesWhereChildThroughParent() {
         SqlParser parser = SqlParser.postgreSql18();
         Ast ast = (Ast) parser.parseSingle("SELECT status FROM user WHERE status = 42");
-        Expression root = ast.asSelectStatement().where().orElseThrow();
+        Expression root = ((SelectBody) ast.asSelectStatement().query().body()).where().orElseThrow();
 
-        if (root instanceof Expression.BinaryExpression binary) {
+        if (root instanceof Expression.Binary binary) {
             binary.right().replaceWith(Expression.numericLiteral("7"));
         }
 
@@ -74,9 +77,12 @@ class PostgreSqlRoundTripTest {
                 "SELECT \"user\".account_id, status FROM \"user\" WHERE \"user\".account_id = 7");
 
         SelectStatement statement = ast.asSelectStatement();
-        assertEquals("\"user\"", statement.tables().get(0));
-        assertEquals("\"user\"", statement.items().get(0).qualifier().orElseThrow());
-        assertEquals("\"user\".account_id = 7", statement.where().orElseThrow().generate());
+        SelectBody selectBody = (SelectBody) statement.query().body();
+        Table table = (Table) selectBody.from().orElseThrow();
+        assertEquals("\"user\"", table.name());
+        Expression where = selectBody.items().get(0).expression();
+        assertEquals("\"user\"", ((Expression.Identifier) where).qualifier().orElseThrow());
+        assertEquals("\"user\".account_id = 7", selectBody.where().orElseThrow().generate());
     }
 
     @Test

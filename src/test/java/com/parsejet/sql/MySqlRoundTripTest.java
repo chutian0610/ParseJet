@@ -3,7 +3,9 @@ package com.parsejet.sql;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.parsejet.sql.ast.Expression;
+import com.parsejet.sql.ast.SelectBody;
 import com.parsejet.sql.ast.SelectItem;
+import com.parsejet.sql.ast.Table;
 import com.parsejet.sql.ast.SelectStatement;
 import org.junit.jupiter.api.Test;
 
@@ -13,8 +15,9 @@ class MySqlRoundTripTest {
     void parsesRewritesAndGeneratesMinimalSelect() {
         SqlParser parser = SqlParser.mySql84();
         Ast ast = (Ast) parser.parseSingle("SELECT `order`.id, status FROM `order` WHERE `order`.id = 42");
-        ast.asSelectStatement().items().set(0, SelectItem.identifier("`order`", "account_id"));
-        ast.asSelectStatement().where(Expression.comparison(
+        SelectBody body = (SelectBody) ast.asSelectStatement().query().body();
+        body.items().set(0, SelectItem.of(Expression.identifier("`order`", "account_id")));
+        body.where(Expression.binary(
                 Expression.identifier("`order`", "account_id"),
                 "=",
                 Expression.numericLiteral("7")
@@ -31,10 +34,13 @@ class MySqlRoundTripTest {
                 "SELECT `order`.name, status FROM `order` WHERE `order`.name = \"it's O'Neill\\\\t\"");
 
         SelectStatement statement = ast.asSelectStatement();
-        assertEquals("`order`", statement.tables().get(0));
-        assertEquals("`order`", statement.items().get(0).qualifier().orElseThrow());
+        SelectBody selectBody = (SelectBody) statement.query().body();
+        Table table = (Table) selectBody.from().orElseThrow();
+        assertEquals("`order`", table.name());
+        Expression where = selectBody.items().get(0).expression();
+        assertEquals("`order`", ((Expression.Identifier) where).qualifier().orElseThrow());
         assertEquals("`order`.name = \"it's O'Neill\\\\t\"",
-                statement.where().orElseThrow().generate());
+                selectBody.where().orElseThrow().generate());
     }
 
     @Test
@@ -42,7 +48,7 @@ class MySqlRoundTripTest {
         SqlParser parser = SqlParser.mySql84();
         ParseError error = (ParseError) parser.parseSingle("SELECT \"user\".account_id FROM example");
 
-        assertEquals(7, error.offset());
-        assertEquals("expected identifier", error.reason());
+        assertEquals(13, error.offset());
+        assertEquals("unexpected token", error.reason());
     }
 }

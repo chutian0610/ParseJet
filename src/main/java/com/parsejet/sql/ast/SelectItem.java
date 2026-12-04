@@ -1,41 +1,68 @@
 package com.parsejet.sql.ast;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 public final class SelectItem {
-    private final String qualifier;
-    private final String name;
-    private final boolean literal;
+    private final List<String> starQualifiers = new ArrayList<>();
+    private Expression expression;
+    private String alias;
 
-    private SelectItem(String qualifier, String name) {
-        this(qualifier, name, false);
+    private SelectItem() {
     }
 
-    private SelectItem(String qualifier, String name, boolean literal) {
-        this.qualifier = qualifier;
-        this.name = name;
-        this.literal = literal;
+    public static SelectItem star() {
+        return new SelectItem();
     }
 
-    public static SelectItem identifier(String qualifier, String name) {
-        return new SelectItem(qualifier, name);
+    public static SelectItem star(List<String> qualifiers) {
+        SelectItem item = new SelectItem();
+        item.starQualifiers.addAll(qualifiers);
+        return item;
     }
 
-    public static SelectItem identifier(String name) {
-        return new SelectItem(null, name);
+    public static SelectItem of(Expression expression) {
+        SelectItem item = new SelectItem();
+        item.expression = expression;
+        return item;
     }
 
-    public static SelectItem literal(String value) {
-        return new SelectItem(null, value, true);
+    public static SelectItem of(Expression expression, String alias) {
+        SelectItem item = of(expression);
+        item.alias = alias;
+        return item;
     }
 
-    public java.util.Optional<String> qualifier() {
-        return java.util.Optional.ofNullable(qualifier);
+    public boolean isStar() {
+        return expression == null;
     }
 
-    public String name() {
-        return name;
+    public List<String> starQualifiers() {
+        return starQualifiers;
     }
 
-    public boolean isLiteral() {
-        return literal;
+    public Expression expression() {
+        if (expression == null) {
+            throw new IllegalStateException("star select item has no expression");
+        }
+        return expression;
+    }
+
+    public Optional<String> alias() {
+        return Optional.ofNullable(alias);
+    }
+
+    public void alias(String alias) {
+        this.alias = alias;
+    }
+
+    public String generate() {
+        if (isStar()) {
+            String qualifierText = String.join(".", starQualifiers);
+            return starQualifiers.isEmpty() ? "*" : qualifierText + ".*";
+        }
+        String expressionText = expression.generate();
+        return alias == null ? expressionText : expressionText + " AS " + alias;
     }
 }

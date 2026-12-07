@@ -1,0 +1,8 @@
+{
+  "id": "mysql-short-select",
+  "category": "TYPICAL_SHORT",
+  "dialect": "MYSQL_8_4",
+  "sql": "SELECT `u`.`id` FROM `users` AS `u` WHERE `u`.`status` = 'active'",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "FIRST_PROJECTION"
+}

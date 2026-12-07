@@ -1,0 +1,8 @@
+{
+  "id": "postgresql-incomplete-where",
+  "category": "DIFFICULT_BOUNDARY",
+  "dialect": "POSTGRESQL_18",
+  "sql": "SELECT u.id FROM users WHERE",
+  "outcome": "PARSE_ERROR",
+  "expectedErrorCategory": "syntax"
+}

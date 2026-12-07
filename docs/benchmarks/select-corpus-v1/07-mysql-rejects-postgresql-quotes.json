@@ -1,0 +1,9 @@
+{
+  "id": "mysql-rejects-postgresql-quotes",
+  "category": "DIFFICULT_BOUNDARY",
+  "dialect": "MYSQL_8_4",
+  "sql": "SELECT \"user\".id FROM \"user\"",
+  "outcome": "PARSE_ERROR",
+  "expectedErrorCategory": "dialect",
+  "sqlFile": "07-mysql-rejects-postgresql-quotes.sql"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "mysql-incomplete-group-by",
+  "category": "DIFFICULT_BOUNDARY",
+  "dialect": "MYSQL_8_4",
+  "sql": "SELECT id FROM users GROUP BY HAVING 1",
+  "outcome": "PARSE_ERROR",
+  "expectedErrorCategory": "syntax"
+}

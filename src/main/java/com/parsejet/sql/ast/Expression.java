@@ -29,7 +29,15 @@ public abstract class Expression {
     }
 
     static String join(List<Expression> expressions) {
-        return String.join(", ", expressions.stream().map(Expression::generate).toList());
+        return String.join(", ", expressions.stream().map(Expression::renderArgument).toList());
+    }
+
+    private String renderArgument() {
+        return isStar() ? "*" : generate();
+    }
+
+    protected boolean isStar() {
+        return false;
     }
 
     public static Expression numericLiteral(String value) {
@@ -187,6 +195,11 @@ public abstract class Expression {
 
         public Optional<Character> quote() {
             return Optional.ofNullable(quote);
+        }
+
+        @Override
+        protected boolean isStar() {
+            return "*".equals(name);
         }
 
         @Override

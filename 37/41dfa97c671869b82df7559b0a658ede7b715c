@@ -1,0 +1,39 @@
+src/test/javacc/SelectBaseline.jj
+  s_cc44cef3118940::t_babdf1efead65c 50,332-341
+src/test/java/com/parsejet/sql/benchmark/SelectParseBenchmark.java
+  s_cc44cef3118940::t_babdf1efead65c 31-33,37-42,45-50
+  s_cc44cef3118940::t_d8140f9e9c87f5 5,54-55,59-60,64-72
+.github/workflows/select-jmh.yml
+  s_cc44cef3118940::t_d8140f9e9c87f5 19-22,47-50,54,61,68,75,82,97-98
+scripts/summarize-select-jmh.py
+  s_cc44cef3118940::t_d8140f9e9c87f5 5,20,22,29,31,39,43-44,56-68,79,87
+src/test/java/com/parsejet/sql/benchmark/SelectCorpusEquivalenceValidator.java
+  s_cc44cef3118940::t_babdf1efead65c 4,20,23,27-40,48,62-65
+docs/benchmarks/select-jmh.md
+  s_cc44cef3118940::t_cfd59e939bda92 8,18
+src/test/java/com/parsejet/baseline/antlr/AntlrAstBuilder.java
+  s_cc44cef3118940::t_babdf1efead65c 370-374
+src/test/java/com/parsejet/sql/benchmark/SelectCorpusAudit.java
+  s_cc44cef3118940::t_d8140f9e9c87f5 1-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3741dfa97c671869b82df7559b0a658ede7b715c",
+  "prompts": {},
+  "sessions": {
+    "s_cc44cef3118940": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e90-802a-7733-9cde-486a5b8d984c",
+        "model": "group/smart-split"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_babdf1efead65c": 8,
+    "t_cfd59e939bda92": 10,
+    "t_d8140f9e9c87f5": 10
+  }
+}

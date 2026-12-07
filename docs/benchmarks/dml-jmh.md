@@ -1,5 +1,15 @@
 # DML JMH 测量
 
+## 基线覆盖变化
+
+自本次扩展起，`DmlParseBenchmark` 同时计时 ParseJet、ANTLR4 和 JavaCC。
+三条路径先通过同一份 `dml-corpus-v1` 正反例、AST 遍历、改写和生成校验，
+再进入 JMH。因此新的 DML 运行可以直接比较三条端到端解析路径。
+
+下方 2026 年 12 月 7 日的测量结果只在 ParseJet 路径上取得。当时 ANTLR4 和
+JavaCC 仍是 SELECT-only，不能把这些 ParseJet 数字与后续或历史基线数字换算成
+DML 性能倍数；若要比较，必须使用本次扩展后的工作流在同一 runner 和提交上重跑。
+
 ## 2026 年 12 月 7 日测量结果
 
 测量提交为 `03ace3e`。GitHub Actions 的 Ubuntu 24.04 x86-64 托管 runner 提供
@@ -11,10 +21,9 @@ DML 语料判定 9/9 正例正确解析、3/3 反例正确拒绝。
 语料版本是 `dml-corpus-v1`。PostgreSQL 18 与 MySQL 8.4 默认模式各 6 条样本，
 覆盖 INSERT VALUES、INSERT SELECT、UPDATE、DELETE、PostgreSQL `RETURNING`、
 MySQL `LIMIT`、方言反例和语法反例；两个方言共用一条 10,000 行 INSERT。
-9 条成功样本进入计时，3 条预期拒绝样本只参加等价与拒绝判定。
-ANTLR4 和 JavaCC 参考基线当前是 SELECT-only，本工单明确排除其 DML 计时；
-扩展基线语法属于后续独立工作。因此不能从本报告推导 ParseJet 相对这两个
-基线的 DML 性能倍数。
+9 条成功样本进入计时，3 条预期拒绝样本只参加 ParseJet 等价与拒绝判定。
+本次记录的 ANTLR4 和 JavaCC 参考基线仍是 SELECT-only，DML 计时被明确排除；
+因此不能从本节推导 ParseJet 相对这两个基线的 DML 性能倍数。
 
 [dml-run]: https://github.com/chutian0610/ParseJet/actions/runs/47764736281
 [select-run]: https://github.com/chutian0610/ParseJet/actions/runs/47764736230

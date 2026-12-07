@@ -10,14 +10,18 @@
 
 ## 覆盖范围
 
-基线运行 `docs/benchmarks/select-corpus-v1` 的全部 12 个 PostgreSQL 18 / MySQL 8.4 样本，包括 8 个成功样本和 4 个反例。语法覆盖语料用到的投影、CTE、JOIN、表达式、窗口、排序、LIMIT/OFFSET、集合操作和 10,000 项投影列表。该语法不是两个方言的完整 SELECT 语法。
+基线运行 `docs/benchmarks/select-corpus-v1` 和 `docs/benchmarks/dml-corpus-v1`
+的全部正反例。SELECT 语料有 12 个样本；DML 语料有 12 个样本，包括 INSERT VALUES、
+INSERT SELECT、UPDATE、DELETE、PostgreSQL `RETURNING`、MySQL `LIMIT`、方言反例和
+不完整 DELETE。语法覆盖语料用到的投影、CTE、JOIN、表达式、`IN`、窗口、排序、
+LIMIT/OFFSET、集合操作、10,000 项投影列表和上述 DML 语句族。这不是两个方言的完整语法。
 
-MySQL 默认模式将双引号内容视为字符串；语料中的 `"user".id` 因字符串后接限定符而报错，`FROM "user"` 也不能把字符串作为表名。PostgreSQL 拒绝 `LIMIT offset, count`；未完成的 `WHERE` 和 `GROUP BY` 由生成 parser 返回语法错误。错误转换为带源码位置和原因的 `ParseError`。
+MySQL 默认模式将双引号内容视为字符串；语料中的 `"user".id` 因字符串后接限定符而报错，`FROM "user"` 也不能把字符串作为表名。PostgreSQL 拒绝 `LIMIT offset, count` 和 DML `LIMIT`；MySQL 默认模式拒绝 `RETURNING`。未完成的 `WHERE` 和 `GROUP BY`，以及缺少 WHERE 后表达式的 DELETE，由生成 parser 返回语法错误。错误转换为带源码位置和原因的 `ParseError`。
 
 ## 端到端成本与 AST
 
-一次 `parseSingle(sql)` 创建 JavaCC parser，按需由 token manager 分词，并由生成 parser 的语法动作直接构造 ParseJet 的 `Query`、`Expression` 等可改写 AST 节点。返回 `Ast` 之前不会调用 ParseJet 的解析器。测量必须包含创建 parser、分词、语法分析和所有 AST 构建动作，不能只测 token manager 或跳过 AST。
+一次 `parseSingle(sql)` 创建 JavaCC parser，按需由 token manager 分词，并由生成 parser 的语法动作直接构造 ParseJet 的 `Statement`、`Query`、`Expression` 等可改写 AST 节点。返回 `Ast` 之前不会调用 ParseJet 的解析器。测量必须包含创建 parser、分词、语法分析和所有 AST 构建动作，不能只测 token manager 或跳过 AST。
 
-JavaCC 默认不生成 ANTLR 风格的 parse tree；本基线选择在语法动作中直接构造生产 AST，因此不使用 JJTree。ANTLR4 基线先生成 parse tree，再转换为相同的生产 AST。两个入口最终都由 `SelectCorpusEquivalenceValidator` 校验成功/失败判定、规范化输出、遍历与改写；各自实际的构树成本均应计入 JMH 端到端测量。
+JavaCC 默认不生成 ANTLR 风格的 parse tree；本基线选择在语法动作中直接构造生产 AST，因此不使用 JJTree。ANTLR4 基线先生成 parse tree，再转换为相同的生产 AST。两个入口最终都由 SELECT 或 DML 对应的 corpus equivalence validator 校验成功/失败判定、规范化输出、遍历与改写；各自实际的构树成本均应计入 JMH 端到端测量。
 
 生成源码只属于测试基线。后续性能报告应分别披露两条生成器路径的构树方式，不把实现差异当成已经测得的速度结论。

@@ -1,9 +1,9 @@
 # DML benchmark corpus `dml-corpus-v1`
 
-固定 10 个样本：PostgreSQL 18 与 MySQL 8.4 各 5 个，覆盖 `TYPICAL_SHORT`、
+实际声明 12 个样本：PostgreSQL 18 与 MySQL 8.4 各 6 个，覆盖 `TYPICAL_SHORT`、
 `COMPLEX_LONG` 和 `DIFFICULT_BOUNDARY`。目录内 JSON 是唯一语料声明源；测试通过
 `DmlCorpusLoader` 读取全部样本，并校验数量、方言、类别、结果和改写期望。
-成功样本必须通过 ParseJet 遍历、改写和输出等价校验。
+成功样本必须通过 ParseJet、ANTLR4 和 JavaCC 三条路径的遍历、改写和输出等价校验。
 
 ## 等价判定
 
@@ -32,5 +32,6 @@
 - 两个方言共用一条 10,000 行 VALUES 的 INSERT SQL 文本。
 - 本版本只覆盖当前 DML 覆盖表中已声明的语句族，不包含 conflict clause、
   bulk UPDATE/DELETE、复合语句或生产语料。
-- ANTLR4 与 JavaCC 参考基线当前仍是 SELECT-only，因此 DML 不参与跨基线计时。
-  扩展两个基线属于后续独立工作。
+- 基线覆盖与本语料的声明范围一致：同一条 SQL 的成功/失败判定、AST 结构
+  改写和生成输出在三条路径上分别校验；基线错误原因文本不需要和 ParseJet
+  完全一致，偏移和行列信息必须可计算。

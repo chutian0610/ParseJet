@@ -2,6 +2,7 @@
 """Render the GitHub Actions JMH artifact into a reviewable Markdown report."""
 
 import json
+import math
 from pathlib import Path
 
 ROOT = Path("target/jmh-results")
@@ -16,18 +17,18 @@ GROUPS = (
 
 
 def metric(value):
-    if value is None:
+    if value is None or not math.isfinite(float(value)):
         return "—"
-    return f"{value:.3f}"
+    return f"{float(value):.3f}"
 
 
 def table(path):
     rows = json.loads((ROOT / path).read_text())
     sampled = path == "short-sample.json"
     lines = [
-        "| 样本 | 路径/操作 | 得分 | 误差 | 单位 | 分配 B/op | GC 次数 |"
+        "| 样本 | 路径/操作 | 得分 | 误差 | 单位 | 分配 B/op | GC 次数 | GC 时间 ms |"
         + (" P50 | P90 | P99 |" if sampled else ""),
-        "| --- | --- | ---: | ---: | --- | ---: | ---: |"
+        "| --- | --- | ---: | ---: | --- | ---: | ---: | ---: |"
         + (" ---: | ---: | ---: |" if sampled else ""),
     ]
     for row in sorted(rows, key=lambda r: (r["params"]["sampleId"], r["benchmark"])):
@@ -35,10 +36,12 @@ def table(path):
         secondary = row.get("secondaryMetrics", {})
         allocation = secondary.get("gc.alloc.rate.norm", {}).get("score")
         gc_count = secondary.get("gc.count", {}).get("score")
+        gc_time = secondary.get("gc.time", {}).get("score")
         line = (
             f"| {row['params']['sampleId']} | {row['benchmark'].rsplit('.', 1)[-1]} "
             f"| {metric(primary['score'])} | ±{metric(primary.get('scoreError'))} "
-            f"| {primary['scoreUnit']} | {metric(allocation)} | {metric(gc_count)} |"
+            f"| {primary['scoreUnit']} | {metric(allocation)} | {metric(gc_count)} "
+            f"| {metric(gc_time)} |"
         )
         if sampled:
             percentiles = primary.get("scorePercentiles", {})
@@ -47,6 +50,19 @@ def table(path):
                 for percentile in ("50.0", "90.0", "99.0")
             ) + " |"
         lines.append(line)
+    return "\n".join(lines)
+
+
+def outcome_table():
+    outcomes = (ROOT / "corpus-outcomes.tsv").read_text().splitlines()
+    lines = [
+        "| 路径 | 成功样本正确解析 | 拒绝样本正确报错 | 判定符合率 |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for outcome in outcomes:
+        name, parsed, rejected = outcome.split("\t")
+        total = int(parsed) + int(rejected)
+        lines.append(f"| {name} | {parsed}/{parsed} | {rejected}/{rejected} | {total}/{total} |")
     return "\n".join(lines)
 
 
@@ -60,11 +76,7 @@ def main():
         "8 条成功样本进入计时；4 条预期拒绝样本由三条路径的等价测试验证，"
         "不纳入成功解析耗时。`mvn clean verify` 通过才会启动计时。",
         "",
-        "| 路径 | 成功样本正确解析 | 拒绝样本正确报错 | 判定符合率 |",
-        "| --- | ---: | ---: | ---: |",
-        "| ParseJet | 8/8 | 4/4 | 12/12 |",
-        "| ANTLR4 | 8/8 | 4/4 | 12/12 |",
-        "| JavaCC | 8/8 | 4/4 | 12/12 |",
+        outcome_table(),
         "",
         "ParseJet 直接构造生产 AST；ANTLR4 包含 lexer、parse tree 与转为生产 AST；"
         "JavaCC 包含 token manager、parser 与语法动作直接构造生产 AST。"
@@ -72,7 +84,7 @@ def main():
         "",
         "JMH 1.37、ANTLR4 4.13.2、JavaCC 7.0.13；"
         "每组 2 个 fork、2 次 2 秒预热、4 次 2 秒测量；"
-        "单线程与四线程分别测量。采样和堆分配由 JMH `gc` profiler 记录。"
+        "单线程与四线程分别测量。JMH `sample` 模式记录延迟分布，`gc` profiler 记录堆分配与 GC。"
         "误差为 JMH `scoreError`，采样延迟的百分位见原始 JSON。",
         "",
     ]

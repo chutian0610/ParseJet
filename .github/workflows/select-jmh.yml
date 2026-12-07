@@ -16,6 +16,10 @@ jobs:
     defaults:
       run:
         shell: bash
+    env:
+      SELECT_JMH_SKIP_BUILD: '1'
+      SHORT_SAMPLES: postgres-short-select,mysql-short-select
+      LONG_AND_BOUNDARY_SAMPLES: postgres-complex-long,mysql-complex-long,postgres-set-operation,mysql-set-operation,postgresql-long-list,mysql-long-list
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -40,54 +44,47 @@ jobs:
             mvn -version
             sha256sum docs/benchmarks/select-corpus-v1/*
           } > target/jmh-results/environment.txt 2>&1
+      - name: Record corpus outcomes
+        run: |
+          java -cp "target/test-classes:target/classes:$(cat target/jmh-classpath.txt)" \
+            com.parsejet.sql.benchmark.SelectCorpusAudit > target/jmh-results/corpus-outcomes.tsv
       - name: Short SQL average time
-        env:
-          SELECT_JMH_SKIP_BUILD: '1'
         run: |
           bash scripts/run-select-jmh.sh -bm avgt \
-            -p sampleId=postgres-short-select,mysql-short-select \
+            -p "sampleId=$SHORT_SAMPLES" \
             -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu us -prof gc \
             -foe true -rf json -rff target/jmh-results/short-average.json \
             2>&1 | tee target/jmh-results/short-average.log
       - name: Short SQL sampled latency
-        env:
-          SELECT_JMH_SKIP_BUILD: '1'
         run: |
           bash scripts/run-select-jmh.sh -bm sample \
-            -p sampleId=postgres-short-select,mysql-short-select \
+            -p "sampleId=$SHORT_SAMPLES" \
             -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu us -prof gc \
             -foe true -rf json -rff target/jmh-results/short-sample.json \
             2>&1 | tee target/jmh-results/short-sample.log
       - name: Complex and boundary SQL average time
-        env:
-          SELECT_JMH_SKIP_BUILD: '1'
         run: |
           bash scripts/run-select-jmh.sh -bm avgt \
-            -p sampleId=postgres-complex-long,mysql-complex-long,postgres-set-operation,mysql-set-operation,postgresql-long-list,mysql-long-list \
+            -p "sampleId=$LONG_AND_BOUNDARY_SAMPLES" \
             -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu us -prof gc \
             -foe true -rf json -rff target/jmh-results/long-average.json \
             2>&1 | tee target/jmh-results/long-average.log
       - name: Complex and boundary SQL throughput, one thread
-        env:
-          SELECT_JMH_SKIP_BUILD: '1'
         run: |
           bash scripts/run-select-jmh.sh -bm thrpt \
-            -p sampleId=postgres-complex-long,mysql-complex-long,postgres-set-operation,mysql-set-operation,postgresql-long-list,mysql-long-list \
+            -p "sampleId=$LONG_AND_BOUNDARY_SAMPLES" \
             -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu s -prof gc \
             -foe true -rf json -rff target/jmh-results/long-throughput-1.json \
             2>&1 | tee target/jmh-results/long-throughput-1.log
       - name: Complex and boundary SQL throughput, four threads
-        env:
-          SELECT_JMH_SKIP_BUILD: '1'
         run: |
           bash scripts/run-select-jmh.sh -bm thrpt \
-            -p sampleId=postgres-complex-long,mysql-complex-long,postgres-set-operation,mysql-set-operation,postgresql-long-list,mysql-long-list \
+            -p "sampleId=$LONG_AND_BOUNDARY_SAMPLES" \
             -wi 2 -i 4 -w 2s -r 2s -f 2 -t 4 -tu s -prof gc \
             -foe true -rf json -rff target/jmh-results/long-throughput-4.json \
             2>&1 | tee target/jmh-results/long-throughput-4.log
       - name: AST traversal, rewrite and generation probes
         env:
-          SELECT_JMH_SKIP_BUILD: '1'
           SELECT_JMH_BENCHMARK: 'com.parsejet.sql.benchmark.SelectPhasesBenchmark.*'
         run: |
           bash scripts/run-select-jmh.sh -bm avgt \
@@ -95,12 +92,10 @@ jobs:
             -foe true -rf json -rff target/jmh-results/ast-phases.json \
             2>&1 | tee target/jmh-results/ast-phases.log
       - name: Parsing stack profile
-        env:
-          SELECT_JMH_SKIP_BUILD: '1'
         run: |
           bash scripts/run-select-jmh.sh -bm avgt \
-            -p sampleId=postgres-short-select,postgres-complex-long \
-            -wi 2 -i 3 -w 2s -r 2s -f 1 -t 1 -tu us -prof stack \
+            -p "sampleId=$SHORT_SAMPLES,postgres-complex-long,mysql-complex-long" \
+            -wi 2 -i 3 -w 2s -r 2s -f 1 -t 1 -tu us '-prof' 'stack:lines=8;top=15' \
             -foe true 2>&1 | tee target/jmh-results/parse-stacks.log
       - name: Generate report
         run: python3 scripts/summarize-select-jmh.py

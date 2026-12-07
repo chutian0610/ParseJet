@@ -2,11 +2,10 @@ package com.parsejet.sql.benchmark;
 
 import com.parsejet.baseline.antlr.AntlrBaselineParser;
 import com.parsejet.baseline.javacc.JavaCcBaselineParser;
+import com.parsejet.sql.Ast;
 import com.parsejet.sql.Dialect;
 import com.parsejet.sql.ParseResult;
 import com.parsejet.sql.SqlParser;
-import java.util.Map;
-import java.util.function.Function;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.Level;
 import org.openjdk.jmh.annotations.Param;
@@ -29,41 +28,47 @@ public class SelectParseBenchmark {
     public String sampleId;
 
     private String sql;
-    private Function<String, ParseResult> parsejet;
-    private Function<String, ParseResult> antlr;
-    private Function<String, ParseResult> javacc;
+    private SqlParser parsejet;
+    private AntlrBaselineParser antlr;
+    private JavaCcBaselineParser javacc;
 
     @Setup(Level.Trial)
     public void setup() {
-        Map<String, SelectCorpus> samples = SelectCorpusLoader.load().stream()
-                .collect(java.util.stream.Collectors.toMap(SelectCorpus::id, Function.identity()));
-        SelectCorpus sample = samples.get(sampleId);
-        if (sample == null || sample.outcome() != SelectCorpus.Outcome.SUCCESS) {
-            throw new IllegalArgumentException("benchmark requires a successful corpus sample: " + sampleId);
-        }
+        SelectCorpus sample = SelectCorpusLoader.load().stream()
+                .filter(candidate -> candidate.id().equals(sampleId))
+                .filter(candidate -> candidate.outcome() == SelectCorpus.Outcome.SUCCESS)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "benchmark requires a successful corpus sample: " + sampleId));
         sql = sample.sql();
         Dialect dialect = sample.dialect();
-        parsejet = (dialect == Dialect.POSTGRESQL_18
-                ? SqlParser.postgreSql18() : SqlParser.mySql84())::parseSingle;
-        antlr = AntlrBaselineParser.forDialect(dialect)::parseSingle;
-        javacc = JavaCcBaselineParser.forDialect(dialect)::parseSingle;
-        SelectCorpusEquivalenceValidator.validate(sample, parsejet::apply);
-        SelectCorpusEquivalenceValidator.validate(sample, antlr::apply);
-        SelectCorpusEquivalenceValidator.validate(sample, javacc::apply);
+        parsejet = dialect == Dialect.POSTGRESQL_18 ? SqlParser.postgreSql18() : SqlParser.mySql84();
+        antlr = AntlrBaselineParser.forDialect(dialect);
+        javacc = JavaCcBaselineParser.forDialect(dialect);
+        SelectCorpusEquivalenceValidator.validate(sample);
+        SelectCorpusEquivalenceValidator.validate(sample, antlr::parseSingle);
+        SelectCorpusEquivalenceValidator.validate(sample, javacc::parseSingle);
     }
 
     @Benchmark
-    public ParseResult parsejet() {
-        return parsejet.apply(sql);
+    public Ast parsejet() {
+        return requireAst(parsejet.parseSingle(sql));
     }
 
     @Benchmark
-    public ParseResult antlr() {
-        return antlr.apply(sql);
+    public Ast antlr() {
+        return requireAst(antlr.parseSingle(sql));
     }
 
     @Benchmark
-    public ParseResult javacc() {
-        return javacc.apply(sql);
+    public Ast javacc() {
+        return requireAst(javacc.parseSingle(sql));
+    }
+
+    private Ast requireAst(ParseResult result) {
+        if (result instanceof Ast ast) {
+            return ast;
+        }
+        throw new IllegalStateException("unexpected parse failure for " + sampleId + ": " + result);
     }
 }

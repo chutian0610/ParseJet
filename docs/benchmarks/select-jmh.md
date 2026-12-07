@@ -5,6 +5,7 @@
 工作流运行在一台 `ubuntu-24.04` 托管 runner 上，先执行 `mvn clean verify` 校验
 ParseJet、ANTLR4、JavaCC 对 12 个样本的结果，再测量其中 8 个成功样本。
 四个预期报错样本只参加等价与拒绝判定，不纳入成功解析的耗时。
+成功样本还会比对三条路径生成的规范化 SQL 和改写后的 SQL。
 
 完成后下载 `select-jmh-<commit>` artifact，包含：
 
@@ -14,6 +15,7 @@ ParseJet、ANTLR4、JavaCC 对 12 个样本的结果，再测量其中 8 个成�
 - `ast-phases.json`：在预构造 AST 上独立测量遍历、改写和 SQL 生成；
 - `parse-stacks.log`：解析时的调用栈采样，可检查词法和语法/构树热点；
 - `environment.txt`：commit、系统、CPU、JVM、Maven 和语料文件哈希。
+- `corpus-outcomes.tsv`：三条路径实际通过的正例和反例数。
 
 ANTLR4 一次 `parseSingle` 包含分词、parse tree 和转换为生产 AST；JavaCC
 包含分词、语法动作和直接构造生产 AST；ParseJet 包含分词、解析和构树。

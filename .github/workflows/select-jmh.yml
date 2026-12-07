@@ -3,8 +3,7 @@ name: SELECT JMH
 on:
   push:
     branches:
-      - codex/select-jmh-report
-      - codex/dml-benchmark
+      - 'codex/benchmarks/**'
   workflow_dispatch:
 
 permissions:
@@ -23,7 +22,7 @@ jobs:
       LONG_AND_BOUNDARY_SAMPLES: postgres-complex-long,mysql-complex-long,postgres-set-operation,mysql-set-operation,postgresql-long-list,mysql-long-list
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'

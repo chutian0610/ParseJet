@@ -1,0 +1,23 @@
+docs/benchmarks/antlr4-baseline.md
+  s_54cc155f0a137c::t_e1b31bb9a5323c 1-37
+pom.xml
+  s_54cc155f0a137c::t_2c3284ee5dc57b 16-17,20-22,32-37,42-86
+src/test/java/com/parsejet/baseline/antlr/AntlrAstBuilder.java
+  s_54cc155f0a137c::t_846d8d5a4dd615 1-410
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f840dbb3572f02986ef9906c721423a7a9f00753",
+  "prompts": {},
+  "sessions": {
+    "s_54cc155f0a137c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e5c-47cf-74f1-8571-c63743b5a01c",
+        "model": "codex/gpt-6-sol"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

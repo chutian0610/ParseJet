@@ -1,0 +1,8 @@
+{
+  "id": "postgres-short-select",
+  "category": "TYPICAL_SHORT",
+  "dialect": "POSTGRESQL_18",
+  "sql": "SELECT u.id FROM users AS u WHERE u.status = 'active'",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "FIRST_PROJECTION"
+}

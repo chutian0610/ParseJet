@@ -1,0 +1,8 @@
+{
+  "id": "postgresql-long-list",
+  "category": "DIFFICULT_BOUNDARY",
+  "dialect": "POSTGRESQL_18",
+  "sqlFile": "11-long-list-select.sql",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "COUNT_ALIAS"
+}

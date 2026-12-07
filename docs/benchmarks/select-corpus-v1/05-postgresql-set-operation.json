@@ -1,0 +1,8 @@
+{
+  "id": "postgres-set-operation",
+  "category": "DIFFICULT_BOUNDARY",
+  "dialect": "POSTGRESQL_18",
+  "sql": "SELECT id FROM users UNION ALL SELECT user_id FROM admins EXCEPT SELECT id FROM archived_users",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "NONE"
+}

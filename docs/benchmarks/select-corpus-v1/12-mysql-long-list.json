@@ -1,0 +1,8 @@
+{
+  "id": "mysql-long-list",
+  "category": "DIFFICULT_BOUNDARY",
+  "dialect": "MYSQL_8_4",
+  "sqlFile": "12-long-list-select.sql",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "COUNT_ALIAS"
+}

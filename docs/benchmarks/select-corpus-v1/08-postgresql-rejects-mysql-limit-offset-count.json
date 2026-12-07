@@ -1,0 +1,8 @@
+{
+  "id": "postgresql-rejects-mysql-limit-offset-count",
+  "category": "DIFFICULT_BOUNDARY",
+  "dialect": "POSTGRESQL_18",
+  "sql": "SELECT id FROM users LIMIT 10, 20",
+  "outcome": "PARSE_ERROR",
+  "expectedErrorCategory": "dialect"
+}

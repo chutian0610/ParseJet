@@ -1,0 +1,8 @@
+{
+  "id": "postgres-complex-long",
+  "category": "COMPLEX_LONG",
+  "dialect": "POSTGRESQL_18",
+  "sql": "WITH recent_orders AS (SELECT o.id, o.user_id, o.amount FROM orders AS o WHERE o.created_at >= '2026-01-01'), ranked AS (SELECT recent_orders.id, recent_orders.user_id, row_number() OVER (PARTITION BY recent_orders.user_id ORDER BY recent_orders.amount DESC, recent_orders.id) AS amount_rank FROM recent_orders) SELECT ranked.id, ranked.user_id, ranked.amount_rank, u.email, r.name FROM ranked JOIN users AS u ON u.id = ranked.user_id JOIN roles AS r ON r.id = u.role_id WHERE ranked.amount_rank <= 3 AND u.status = 'active' ORDER BY ranked.user_id, ranked.amount_rank LIMIT 100 OFFSET 10",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "FIRST_PROJECTION"
+}

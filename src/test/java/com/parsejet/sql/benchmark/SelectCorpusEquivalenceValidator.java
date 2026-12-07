@@ -1,6 +1,7 @@
 package com.parsejet.sql.benchmark;
 
 import com.parsejet.sql.Ast;
+import com.parsejet.sql.Dialect;
 import com.parsejet.sql.ParseError;
 import com.parsejet.sql.ParseResult;
 import com.parsejet.sql.SqlGenerator;
@@ -16,13 +17,27 @@ public final class SelectCorpusEquivalenceValidator {
     }
 
     public static void validate(SelectCorpus sample) {
-        SqlParser parser = sample.dialect() == com.parsejet.sql.Dialect.POSTGRESQL_18
+        SqlParser parser = sample.dialect() == Dialect.POSTGRESQL_18
                 ? SqlParser.postgreSql18()
                 : SqlParser.mySql84();
-        validate(sample, parser::parseSingle);
+        validateResult(sample, parser::parseSingle);
     }
 
     public static void validate(SelectCorpus sample, ParseFunction parser) {
+        Output output = validateResult(sample, parser);
+        if (sample.outcome() == SelectCorpus.Outcome.SUCCESS) {
+            SqlParser reference = sample.dialect() == Dialect.POSTGRESQL_18
+                    ? SqlParser.postgreSql18()
+                    : SqlParser.mySql84();
+            Output expected = validateResult(sample, reference::parseSingle);
+            if (!output.equals(expected)) {
+                throw new AssertionError(sample.id()
+                        + ": normalized or rewritten SQL differs from ParseJet output");
+            }
+        }
+    }
+
+    private static Output validateResult(SelectCorpus sample, ParseFunction parser) {
         ParseResult result = parser.parse(sample.sql());
 
         if (sample.outcome() == SelectCorpus.Outcome.PARSE_ERROR) {
@@ -30,7 +45,7 @@ public final class SelectCorpusEquivalenceValidator {
                     .orElseThrow(() -> new AssertionError(sample.id() + ": expected error for "
                             + sample.dialect() + " sql=" + sample.sql() + ", got " + result));
             assertErrorCategory(sample, error);
-            return;
+            return null;
         }
 
         Ast ast = Optional.ofNullable(asAst(result))
@@ -44,6 +59,10 @@ public final class SelectCorpusEquivalenceValidator {
         }
         String rewrittenSql = SqlGenerator.generate(ast);
         validateRewrittenSql(sample, rewrittenSql);
+        return new Output(normalizedSql, rewrittenSql);
+    }
+
+    private record Output(String normalizedSql, String rewrittenSql) {
     }
 
     private static Ast asAst(ParseResult result) {

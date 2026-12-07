@@ -1,0 +1,108 @@
+name: SELECT JMH
+
+on:
+  push:
+    branches:
+      - codex/select-jmh-report
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      SELECT_JMH_SKIP_BUILD: '1'
+      SHORT_SAMPLES: postgres-short-select,mysql-short-select
+      LONG_AND_BOUNDARY_SAMPLES: postgres-complex-long,mysql-complex-long,postgres-set-operation,mysql-set-operation,postgresql-long-list,mysql-long-list
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Verify equivalence and compile JMH
+        run: |
+          mvn -B -ntp clean verify
+          mvn -B -ntp dependency:build-classpath \
+            -DincludeScope=test -Dmdep.outputFile=target/jmh-classpath.txt
+      - name: Record runner and corpus
+        run: |
+          mkdir -p target/jmh-results
+          {
+            date -u
+            git rev-parse HEAD
+            uname -a
+            lscpu
+            java -version
+            mvn -version
+            sha256sum docs/benchmarks/select-corpus-v1/*
+          } > target/jmh-results/environment.txt 2>&1
+      - name: Record corpus outcomes
+        run: |
+          java -cp "target/test-classes:target/classes:$(cat target/jmh-classpath.txt)" \
+            com.parsejet.sql.benchmark.SelectCorpusAudit > target/jmh-results/corpus-outcomes.tsv
+      - name: Short SQL average time
+        run: |
+          bash scripts/run-select-jmh.sh -bm avgt \
+            -p "sampleId=$SHORT_SAMPLES" \
+            -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu us -prof gc \
+            -foe true -rf json -rff target/jmh-results/short-average.json \
+            2>&1 | tee target/jmh-results/short-average.log
+      - name: Short SQL sampled latency
+        run: |
+          bash scripts/run-select-jmh.sh -bm sample \
+            -p "sampleId=$SHORT_SAMPLES" \
+            -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu us -prof gc \
+            -foe true -rf json -rff target/jmh-results/short-sample.json \
+            2>&1 | tee target/jmh-results/short-sample.log
+      - name: Complex and boundary SQL average time
+        run: |
+          bash scripts/run-select-jmh.sh -bm avgt \
+            -p "sampleId=$LONG_AND_BOUNDARY_SAMPLES" \
+            -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu us -prof gc \
+            -foe true -rf json -rff target/jmh-results/long-average.json \
+            2>&1 | tee target/jmh-results/long-average.log
+      - name: Complex and boundary SQL throughput, one thread
+        run: |
+          bash scripts/run-select-jmh.sh -bm thrpt \
+            -p "sampleId=$LONG_AND_BOUNDARY_SAMPLES" \
+            -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu s -prof gc \
+            -foe true -rf json -rff target/jmh-results/long-throughput-1.json \
+            2>&1 | tee target/jmh-results/long-throughput-1.log
+      - name: Complex and boundary SQL throughput, four threads
+        run: |
+          bash scripts/run-select-jmh.sh -bm thrpt \
+            -p "sampleId=$LONG_AND_BOUNDARY_SAMPLES" \
+            -wi 2 -i 4 -w 2s -r 2s -f 2 -t 4 -tu s -prof gc \
+            -foe true -rf json -rff target/jmh-results/long-throughput-4.json \
+            2>&1 | tee target/jmh-results/long-throughput-4.log
+      - name: AST traversal, rewrite and generation probes
+        env:
+          SELECT_JMH_BENCHMARK: 'com.parsejet.sql.benchmark.SelectPhasesBenchmark.*'
+        run: |
+          bash scripts/run-select-jmh.sh -bm avgt \
+            -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu ns -prof gc \
+            -foe true -rf json -rff target/jmh-results/ast-phases.json \
+            2>&1 | tee target/jmh-results/ast-phases.log
+      - name: Parsing stack profile
+        run: |
+          bash scripts/run-select-jmh.sh -bm avgt \
+            -p "sampleId=$SHORT_SAMPLES,postgres-complex-long,mysql-complex-long" \
+            -wi 2 -i 3 -w 2s -r 2s -f 1 -t 1 -tu us '-prof' 'stack:lines=8;top=15' \
+            -foe true 2>&1 | tee target/jmh-results/parse-stacks.log
+      - name: Generate report
+        run: python3 scripts/summarize-select-jmh.py
+      - name: Publish raw measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: select-jmh-${{ github.sha }}
+          path: target/jmh-results/
+          if-no-files-found: warn

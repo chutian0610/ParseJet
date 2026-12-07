@@ -367,7 +367,11 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
     public Expression visitQualifiedName(SelectBaselineParser.QualifiedNameContext context) {
         List<String> qualifiers = qualifiers(context);
         if (qualifiers.size() == 1) {
-            return Expression.identifier(null, qualifiers.get(0));
+            String name = qualifiers.get(0);
+            if (name.startsWith("\"") || name.startsWith("`")) {
+                return Expression.quotedIdentifier(name.substring(1, name.length() - 1), name.charAt(0));
+            }
+            return Expression.identifier(null, name);
         }
         return Expression.identifier(String.join(".", qualifiers.subList(0, qualifiers.size() - 1)),
                 qualifiers.get(qualifiers.size() - 1));
@@ -388,17 +392,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
     }
 
     private String identifierText(SelectBaselineParser.IdentifierContext context) {
-        if (context.DOUBLE_QUOTED_IDENTIFIER() != null) {
-            return stripQuotes(context.DOUBLE_QUOTED_IDENTIFIER().getText());
-        }
-        if (context.BACKTICK_QUOTED_IDENTIFIER() != null) {
-            return stripQuotes(context.BACKTICK_QUOTED_IDENTIFIER().getText());
-        }
         return context.getText();
-    }
-
-    private String stripQuotes(String value) {
-        return value.substring(1, value.length() - 1);
     }
 
     private String unescape(String token, char quote) {

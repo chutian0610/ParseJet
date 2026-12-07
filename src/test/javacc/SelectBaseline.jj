@@ -47,7 +47,7 @@ public class SelectBaseline {
     if (token.kind == BQUOTED && dialect == Dialect.POSTGRESQL_18) {
       throw new DialectRejection(token, "unsupported backtick identifier");
     }
-    return token.kind == IDENT ? token.image : token.image.substring(1, token.image.length() - 1);
+    return token.image;
   }
 
   private String unescape(String token) {
@@ -329,10 +329,16 @@ Expression Primary() :
     {
       if (star) return Expression.star(name);
       if (function) return Expression.function(String.join(".", name), arguments, window);
-      return name.size() == 1
-          ? Expression.identifier(null, name.get(0))
-          : Expression.identifier(String.join(".", name.subList(0, name.size() - 1)),
-              name.get(name.size() - 1));
+      if (name.size() == 1) {
+        String identifier = name.get(0);
+        if (identifier.startsWith("\"") || identifier.startsWith("`")) {
+          return Expression.quotedIdentifier(
+              identifier.substring(1, identifier.length() - 1), identifier.charAt(0));
+        }
+        return Expression.identifier(null, identifier);
+      }
+      return Expression.identifier(String.join(".", name.subList(0, name.size() - 1)),
+          name.get(name.size() - 1));
     }
   )
 }

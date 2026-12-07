@@ -15,6 +15,8 @@
 - PostgreSQL 拒绝 MySQL `LIMIT offset,count`。
 - 未完成 `WHERE` / `GROUP BY` / `HAVING` 按 `ParseError` 返回。
 
+PostgreSQL `LIMIT` 方言检查复用本次解析生成的 parse tree，不额外解析一遍 SQL。
+
 ## 端到端成本
 
 可比路径包含完整链路：

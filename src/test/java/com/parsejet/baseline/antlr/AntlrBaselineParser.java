@@ -36,7 +36,7 @@ public final class AntlrBaselineParser {
             if (hasIncompleteSyntax(parseTree)) {
                 return new ParseError(sql, sql.length(), "incomplete syntax");
             }
-            ParseError dialectError = dialectError(sql, statement, listener);
+            ParseError dialectError = dialectError(sql, parseTree);
             if (dialectError != null) {
                 return dialectError;
             }
@@ -46,27 +46,17 @@ public final class AntlrBaselineParser {
         }
     }
 
-    private ParseError dialectError(
-            String sql,
-            SelectStatement statement,
-            RejectionListener listener
-    ) {
+    private ParseError dialectError(String sql, SelectBaselineParser.StatementContext parseTree) {
         if (dialect == Dialect.MYSQL_8_4 && usesPostgreSqlQuotedIdentifier(sql)) {
             return new ParseError(sql, 0, "unsupported double-quoted identifier");
         }
-        if (dialect == Dialect.POSTGRESQL_18 && usesMySqlLimitOffsetCount(sql)) {
+        if (dialect == Dialect.POSTGRESQL_18
+                && new AntlrAstBuilder().usesMySqlLimitOffsetCount(parseTree)) {
             int offset = sql.toUpperCase(java.util.Locale.ROOT).indexOf("LIMIT");
             return new ParseError(sql, Math.max(offset, 0),
                     "unsupported LIMIT offset, count syntax");
         }
         return null;
-    }
-
-    private boolean usesMySqlLimitOffsetCount(String sql) {
-        SelectBaselineLexer lexer = new SelectBaselineLexer(CharStreams.fromString(sql));
-        SelectBaselineParser parser = new SelectBaselineParser(new CommonTokenStream(lexer));
-        parser.removeErrorListeners();
-        return new AntlrAstBuilder().usesMySqlLimitOffsetCount(parser.statement());
     }
 
     private boolean usesPostgreSqlQuotedIdentifier(String sql) {

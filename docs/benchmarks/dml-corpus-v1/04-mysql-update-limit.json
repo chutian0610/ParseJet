@@ -1,0 +1,8 @@
+{
+  "id": "mysql-dml-update-limit",
+  "category": "COMPLEX_LONG",
+  "dialect": "MYSQL_8_4",
+  "sql": "UPDATE `order` SET status = 'archived', note = NULL WHERE user_id IN (1, 2, 3) LIMIT 500",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "FIRST_ASSIGNMENT"
+}

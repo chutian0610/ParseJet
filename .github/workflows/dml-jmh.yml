@@ -1,0 +1,116 @@
+name: DML JMH
+
+on:
+  push:
+    branches:
+      - codex/dml-benchmark
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      DML_JMH_SKIP_BUILD: '1'
+      DML_SHORT_SAMPLES: postgres-dml-insert-values,mysql-dml-insert-values
+      DML_LONG_SAMPLES: postgres-dml-insert-select,mysql-dml-update-limit,mysql-dml-delete-limit,postgres-dml-update-returning,postgres-dml-delete-returning
+      DML_LONG_LIST_SAMPLES: postgresql-dml-long-list,mysql-dml-long-list
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Verify equivalence and compile JMH
+        run: |
+          mvn -B -ntp clean verify
+          mvn -B -ntp dependency:build-classpath \
+            -DincludeScope=test -Dmdep.outputFile=target/jmh-classpath.txt
+      - name: Record runner and corpus
+        run: |
+          mkdir -p target/jmh-results
+          {
+            date -u
+            git rev-parse HEAD
+            uname -a
+            lscpu
+            java -version
+            mvn -version
+            sha256sum docs/benchmarks/select-corpus-v1/* docs/benchmarks/dml-corpus-v1/*
+          } > target/jmh-results/environment.txt 2>&1
+      - name: Record corpus outcomes
+        run: |
+          java -cp "target/test-classes:target/classes:$(cat target/jmh-classpath.txt)" \
+            com.parsejet.sql.benchmark.DmlCorpusAudit > target/jmh-results/corpus-outcomes.tsv
+      - name: Short DML average time
+        run: |
+          bash scripts/run-dml-jmh.sh -bm avgt \
+            -p "sampleId=$DML_SHORT_SAMPLES" \
+            -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu us -prof gc \
+            -foe true -rf json -rff target/jmh-results/short-average.json \
+            2>&1 | tee target/jmh-results/short-average.log
+      - name: Short DML sampled latency
+        run: |
+          bash scripts/run-dml-jmh.sh -bm sample \
+            -p "sampleId=$DML_SHORT_SAMPLES" \
+            -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu us -prof gc \
+            -foe true -rf json -rff target/jmh-results/short-sample.json \
+            2>&1 | tee target/jmh-results/short-sample.log
+      - name: Complex DML average time
+        run: |
+          bash scripts/run-dml-jmh.sh -bm avgt \
+            -p "sampleId=$DML_LONG_SAMPLES" \
+            -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu us -prof gc \
+            -foe true -rf json -rff target/jmh-results/long-average.json \
+            2>&1 | tee target/jmh-results/long-average.log
+      - name: Complex DML throughput, one thread
+        run: |
+          bash scripts/run-dml-jmh.sh -bm thrpt \
+            -p "sampleId=$DML_LONG_SAMPLES" \
+            -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu s -prof gc \
+            -foe true -rf json -rff target/jmh-results/long-throughput-1.json \
+            2>&1 | tee target/jmh-results/long-throughput-1.log
+      - name: Complex DML throughput, four threads
+        run: |
+          bash scripts/run-dml-jmh.sh -bm thrpt \
+            -p "sampleId=$DML_LONG_SAMPLES" \
+            -wi 2 -i 4 -w 2s -r 2s -f 2 -t 4 -tu s -prof gc \
+            -foe true -rf json -rff target/jmh-results/long-throughput-4.json \
+            2>&1 | tee target/jmh-results/long-throughput-4.log
+      - name: Long-list INSERT average time
+        run: |
+          bash scripts/run-dml-jmh.sh -bm avgt \
+            -p "sampleId=$DML_LONG_LIST_SAMPLES" \
+            -wi 2 -i 3 -w 2s -r 2s -f 2 -t 1 -tu ms -prof gc \
+            -foe true -rf json -rff target/jmh-results/long-list-average.json \
+            2>&1 | tee target/jmh-results/long-list-average.log
+      - name: DML SQL generation probe
+        env:
+          DML_JMH_BENCHMARK: 'com.parsejet.sql.benchmark.DmlPhasesBenchmark.*'
+        run: |
+          bash scripts/run-dml-jmh.sh -bm avgt \
+            -wi 2 -i 4 -w 2s -r 2s -f 2 -t 1 -tu ns -prof gc \
+            -foe true -rf json -rff target/jmh-results/ast-phases.json \
+            2>&1 | tee target/jmh-results/ast-phases.log
+      - name: Parsing stack profile
+        run: |
+          bash scripts/run-dml-jmh.sh -bm avgt \
+            -p "sampleId=$DML_SHORT_SAMPLES,postgres-dml-insert-select,mysql-dml-update-limit" \
+            -wi 2 -i 3 -w 2s -r 2s -f 1 -t 1 -tu us '-prof' 'stack:lines=8;top=15' \
+            -foe true 2>&1 | tee target/jmh-results/parse-stacks.log
+      - name: Generate report
+        run: python3 scripts/summarize-dml-jmh.py
+      - name: Publish raw measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dml-jmh-${{ github.sha }}
+          path: target/jmh-results/
+          if-no-files-found: warn

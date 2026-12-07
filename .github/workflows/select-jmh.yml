@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - codex/select-jmh-report
+      - codex/dml-benchmark
   workflow_dispatch:
 
 permissions:

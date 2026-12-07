@@ -1,0 +1,8 @@
+{
+  "id": "postgres-dml-rejects-update-limit",
+  "category": "DIFFICULT_BOUNDARY",
+  "dialect": "POSTGRESQL_18",
+  "sql": "UPDATE account SET status = 'open' WHERE id = 7 LIMIT 1",
+  "outcome": "PARSE_ERROR",
+  "expectedErrorCategory": "dialect"
+}

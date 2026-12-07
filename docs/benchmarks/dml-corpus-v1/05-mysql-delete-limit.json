@@ -1,0 +1,8 @@
+{
+  "id": "mysql-dml-delete-limit",
+  "category": "COMPLEX_LONG",
+  "dialect": "MYSQL_8_4",
+  "sql": "DELETE FROM `order` WHERE status = 'closed' LIMIT 500",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "DELETE_WHERE"
+}

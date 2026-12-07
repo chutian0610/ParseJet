@@ -1,0 +1,22 @@
+docs/benchmarks/select-jmh.md
+  s_cc44cef3118940::t_803c5a8a1121a0 3-60,74,79-80,96-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2569a833a7a0b4d84650bbd73c99d458448d032b",
+  "prompts": {},
+  "sessions": {
+    "s_cc44cef3118940": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e90-802a-7733-9cde-486a5b8d984c",
+        "model": "group/smart-split"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_803c5a8a1121a0": 10
+  }
+}

@@ -1,0 +1,22 @@
+.github/workflows/dml-jmh.yml
+  s_cc44cef3118940::t_e3cb7f7c995c91 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "45ecc97ef0bfc7e7eaf448a8c75539dc53183463",
+  "prompts": {},
+  "sessions": {
+    "s_cc44cef3118940": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e90-802a-7733-9cde-486a5b8d984c",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_e3cb7f7c995c91": 39
+  }
+}

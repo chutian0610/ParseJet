@@ -1,0 +1,8 @@
+{
+  "id": "postgres-dml-insert-values",
+  "category": "TYPICAL_SHORT",
+  "dialect": "POSTGRESQL_18",
+  "sql": "INSERT INTO account (id, name, status) VALUES (1, 'Ada', 'active'), (2, NULL, 'closed')",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "FIRST_INSERT_VALUE"
+}

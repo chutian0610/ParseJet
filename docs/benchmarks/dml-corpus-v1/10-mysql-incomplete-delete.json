@@ -1,0 +1,8 @@
+{
+  "id": "mysql-dml-incomplete-delete",
+  "category": "DIFFICULT_BOUNDARY",
+  "dialect": "MYSQL_8_4",
+  "sql": "DELETE FROM `order` WHERE",
+  "outcome": "PARSE_ERROR",
+  "expectedErrorCategory": "syntax"
+}

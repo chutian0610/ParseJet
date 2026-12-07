@@ -1,0 +1,8 @@
+{
+  "id": "mysql-dml-rejects-returning",
+  "category": "DIFFICULT_BOUNDARY",
+  "dialect": "MYSQL_8_4",
+  "sql": "UPDATE account SET status = 'open' WHERE id = 7 RETURNING id",
+  "outcome": "PARSE_ERROR",
+  "expectedErrorCategory": "dialect"
+}

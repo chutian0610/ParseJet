@@ -1,0 +1,8 @@
+{
+  "id": "mysql-dml-insert-values",
+  "category": "TYPICAL_SHORT",
+  "dialect": "MYSQL_8_4",
+  "sql": "INSERT INTO `order` (id, name, status) VALUES (1, 'Ada', 'open')",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "FIRST_INSERT_VALUE"
+}

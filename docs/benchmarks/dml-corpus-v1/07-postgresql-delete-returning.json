@@ -1,0 +1,8 @@
+{
+  "id": "postgres-dml-delete-returning",
+  "category": "COMPLEX_LONG",
+  "dialect": "POSTGRESQL_18",
+  "sql": "DELETE FROM account WHERE status = 'closed' RETURNING id",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "DELETE_WHERE"
+}

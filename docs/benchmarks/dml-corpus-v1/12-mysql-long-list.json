@@ -1,0 +1,8 @@
+{
+  "id": "mysql-dml-long-list",
+  "category": "DIFFICULT_BOUNDARY",
+  "dialect": "MYSQL_8_4",
+  "sqlFile": "11-long-list-insert.sql",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "FIRST_INSERT_VALUE"
+}

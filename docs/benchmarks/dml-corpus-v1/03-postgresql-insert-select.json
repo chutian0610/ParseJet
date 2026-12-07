@@ -1,0 +1,8 @@
+{
+  "id": "postgres-dml-insert-select",
+  "category": "COMPLEX_LONG",
+  "dialect": "POSTGRESQL_18",
+  "sql": "INSERT INTO audit (id, name, source) SELECT u.id, u.name, 'legacy' FROM users AS u JOIN roles AS r ON r.id = u.role_id WHERE u.status = 'active' ORDER BY u.id LIMIT 500",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "NONE"
+}

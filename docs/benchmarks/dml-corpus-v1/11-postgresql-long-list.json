@@ -1,0 +1,8 @@
+{
+  "id": "postgresql-dml-long-list",
+  "category": "DIFFICULT_BOUNDARY",
+  "dialect": "POSTGRESQL_18",
+  "sqlFile": "11-long-list-insert.sql",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "FIRST_INSERT_VALUE"
+}

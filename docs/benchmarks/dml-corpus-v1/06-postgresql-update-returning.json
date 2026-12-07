@@ -1,0 +1,8 @@
+{
+  "id": "postgres-dml-update-returning",
+  "category": "COMPLEX_LONG",
+  "dialect": "POSTGRESQL_18",
+  "sql": "UPDATE account SET status = 'active' WHERE id = 7 RETURNING id",
+  "outcome": "SUCCESS",
+  "expectedRewrite": "FIRST_ASSIGNMENT"
+}

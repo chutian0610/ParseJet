@@ -31,7 +31,7 @@ jobs:
       - name: Verify equivalence and compile JMH
         run: |
           mvn -B -ntp clean verify
-          mvn -B -ntp dependency:build-classpath \
+          mvn -B -ntp org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath \
             -DincludeScope=test -Dmdep.outputFile=target/jmh-classpath.txt
       - name: Record runner and corpus
         run: |

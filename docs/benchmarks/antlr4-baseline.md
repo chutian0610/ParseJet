@@ -9,10 +9,13 @@
 
 ## 覆盖范围
 
-基线覆盖 `docs/benchmarks/select-corpus-v1` 中的 12 个样本。PostgreSQL 与 MySQL 共用语法；语法外的方言差异由 `AntlrBaselineParser` 拒绝：
+基线覆盖 `docs/benchmarks/select-corpus-v1` 中的 12 个样本和
+`docs/benchmarks/dml-corpus-v1` 中的 12 个正反例。PostgreSQL 与 MySQL 共用语法；
+语法外的方言差异由 `AntlrBaselineParser` 拒绝：
 
 - MySQL 默认模式拒绝 PostgreSQL 双引号标识符。
 - PostgreSQL 拒绝 MySQL `LIMIT offset,count`。
+- PostgreSQL 拒绝 DML `LIMIT`；MySQL 默认模式拒绝 `RETURNING`。
 - 未完成 `WHERE` / `GROUP BY` / `HAVING` 按 `ParseError` 返回。
 
 PostgreSQL `LIMIT` 方言检查复用本次解析生成的 parse tree，不额外解析一遍 SQL。
@@ -30,7 +33,7 @@ PostgreSQL `LIMIT` 方言检查复用本次解析生成的 parse tree，不额�
 
 ## AST 差异处理
 
-ANTLR 自带 `ParserRuleContext` 不支持生产路径要求的遍历和改写接口。`AntlrAstBuilder` 将 parse tree 一次性转换成 ParseJet `Ast`，再复用 `SqlGenerator.generate()` 与 `SelectCorpusEquivalenceValidator` 执行规范化输出、AST 改写和等价校验。该转换成本计入基线，不作为可省略步骤。
+ANTLR 自带 `ParserRuleContext` 不支持生产路径要求的遍历和改写接口。`AntlrAstBuilder` 将 parse tree 一次性转换成 ParseJet `Ast`，再复用 `SqlGenerator.generate()` 与 SELECT 或 DML 对应的 corpus equivalence validator 执行规范化输出、AST 改写和等价校验。该转换成本计入基线，不作为可省略步骤。
 
 ## 已知差异
 

@@ -4,7 +4,7 @@ import com.parsejet.sql.Ast;
 import com.parsejet.sql.Dialect;
 import com.parsejet.sql.ParseError;
 import com.parsejet.sql.ParseResult;
-import com.parsejet.sql.ast.SelectStatement;
+import com.parsejet.sql.ast.Statement;
 import java.io.StringReader;
 
 public final class JavaCcBaselineParser {
@@ -22,12 +22,14 @@ public final class JavaCcBaselineParser {
         SelectBaseline parser = new SelectBaseline(new StringReader(sql));
         parser.dialect(dialect);
         try {
-            return new Ast(dialect, new SelectStatement(parser.Statement()));
+            return new Ast(dialect, parser.Statement());
         } catch (SelectBaseline.DialectRejection rejection) {
             return new ParseError(sql, offset(sql, rejection.token), rejection.getMessage());
         } catch (ParseException exception) {
-            Token offending = exception.currentToken.next;
-            return new ParseError(sql, offset(sql, offending), "syntax error");
+            Token offending = exception.currentToken == null ? null : exception.currentToken.next;
+            return offending == null
+                    ? new ParseError(sql, sql.length(), "syntax error")
+                    : new ParseError(sql, offset(sql, offending), "syntax error");
         } catch (TokenMgrError error) {
             return new ParseError(sql, 0, "lexical error");
         }

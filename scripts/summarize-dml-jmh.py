@@ -55,13 +55,18 @@ def table(path):
 
 
 def outcome_table():
-    parsed, rejected = (ROOT / "corpus-outcomes.tsv").read_text().strip().split("\t")[1:]
-    return "\n".join([
+    outcomes = (ROOT / "corpus-outcomes.tsv").read_text().splitlines()
+    lines = [
         "| 路径 | 成功样本正确解析 | 拒绝样本正确报错 | 判定符合率 |",
         "| --- | ---: | ---: | ---: |",
-        f"| ParseJet | {parsed}/{parsed} | {rejected}/{rejected} | "
-        f"{int(parsed) + int(rejected)}/{int(parsed) + int(rejected)} |",
-    ])
+    ]
+    for outcome in outcomes:
+        name, parsed, rejected = outcome.split("\t")
+        total = int(parsed) + int(rejected)
+        lines.append(
+            f"| {name} | {parsed}/{parsed} | {rejected}/{rejected} | {total}/{total} |"
+        )
+    return "\n".join(lines)
 
 
 def main():
@@ -71,15 +76,17 @@ def main():
         "## 测量范围",
         "",
         "语料：`dml-corpus-v1`，PostgreSQL 18 / MySQL 8.4 默认模式。"
-        "9 条成功 DML 样本进入计时；3 条预期拒绝样本由等价测试验证，"
-        "不纳入成功解析耗时。ANTLR4 与 JavaCC 基线当前是 SELECT-only，"
-        "已明确排除，不做不可比的同名基线测量。`mvn clean verify` 通过才会启动计时。",
+        "9 条成功 DML 样本进入计时；3 条预期拒绝样本由三条路径的等价测试验证，"
+        "不纳入成功解析耗时。`mvn clean verify` 通过才会启动计时。",
         "",
         outcome_table(),
         "",
-        "DML 覆盖 INSERT VALUES、INSERT SELECT、UPDATE、DELETE、PostgreSQL "
-        "RETURNING 和 MySQL LIMIT；长列表样本复用 10,000 行 INSERT 文本。"
-        "结果区分语句类型、方言和短/复杂/长列表输入，但不与 SELECT 报告合并平均。",
+        "ParseJet 直接构造生产 AST；ANTLR4 包含 lexer、parse tree 与转为生产 AST；"
+        "JavaCC 包含 token manager、parser 与语法动作直接构造生产 AST。三条路径"
+        "共用 DML 输入、方言和可改写 AST 等价校验。覆盖 INSERT VALUES、"
+        "INSERT SELECT、UPDATE、DELETE、PostgreSQL RETURNING 和 MySQL LIMIT；"
+        "长列表样本复用 10,000 行 INSERT 文本。结果区分语句类型、方言和"
+        "短/复杂/长列表输入，但不与 SELECT 报告合并平均。",
         "",
         "JMH 1.37；每组 2 个 fork、2 次 2 秒预热、4 次 2 秒测量；"
         "长列表使用 3 次测量。单线程与四线程分别测量。"
@@ -92,8 +99,8 @@ def main():
     sections += [
         "## 分阶段剖析与解释边界",
         "",
-        "`parse-stacks.log` 采样 ParseJet 词法（`Lexer`）、语法及 AST 构建"
-        "（`Parser`）调用栈。DML SQL 生成探针基于预先解析的 AST。"
+        "`parse-stacks.log` 同时采样 ParseJet、ANTLR4 和 JavaCC 的解析调用栈。"
+        "DML SQL 生成探针基于预先解析的 ParseJet AST。"
         "调用栈不能精确拆分每次解析的阶段耗时；探针不能与解析时间相加或相减。",
         "",
         "结果来自共享的 GitHub 托管 runner；同次运行的相对比较比跨机器绝对值更有意义。"

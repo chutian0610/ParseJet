@@ -1,6 +1,7 @@
 package com.parsejet.sql.benchmark;
 
 import com.parsejet.sql.Ast;
+import com.parsejet.sql.Dialect;
 import com.parsejet.sql.ParseError;
 import com.parsejet.sql.ParseResult;
 import com.parsejet.sql.SqlGenerator;
@@ -17,10 +18,24 @@ public final class DmlCorpusEquivalenceValidator {
     }
 
     public static void validate(DmlCorpus sample) {
-        SqlParser parser = sample.dialect() == com.parsejet.sql.Dialect.POSTGRESQL_18
+        validateResult(sample, parseJetParser(sample.dialect())::parseSingle);
+    }
+
+    public static void validate(DmlCorpus sample, ParseFunction parser) {
+        Output output = validateResult(sample, parser);
+        if (sample.outcome() == DmlCorpus.Outcome.SUCCESS) {
+            Output expected = validateResult(sample, parseJetParser(sample.dialect())::parseSingle);
+            if (!output.equals(expected)) {
+                throw new AssertionError(sample.id()
+                        + ": normalized or rewritten SQL differs from ParseJet output");
+            }
+        }
+    }
+
+    public static SqlParser parseJetParser(Dialect dialect) {
+        return dialect == Dialect.POSTGRESQL_18
                 ? SqlParser.postgreSql18()
                 : SqlParser.mySql84();
-        validateResult(sample, parser::parseSingle);
     }
 
     private static Output validateResult(DmlCorpus sample, ParseFunction parser) {

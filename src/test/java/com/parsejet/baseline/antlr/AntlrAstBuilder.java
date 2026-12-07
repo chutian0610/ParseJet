@@ -1,7 +1,9 @@
 package com.parsejet.baseline.antlr;
 
 import com.parsejet.sql.ast.Cte;
+import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.DerivedTable;
+import com.parsejet.sql.ast.InsertStatement;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.Join;
 import com.parsejet.sql.ast.OrderItem;
@@ -12,7 +14,9 @@ import com.parsejet.sql.ast.SelectBody;
 import com.parsejet.sql.ast.SelectItem;
 import com.parsejet.sql.ast.SelectStatement;
 import com.parsejet.sql.ast.SetOperation;
+import com.parsejet.sql.ast.Statement;
 import com.parsejet.sql.ast.Table;
+import com.parsejet.sql.ast.UpdateStatement;
 import com.parsejet.sql.ast.WindowSpecification;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,14 +24,105 @@ import java.util.List;
 public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
     private Query query;
 
-    public SelectStatement build(SelectBaselineParser.StatementContext context) {
+    public Statement build(SelectBaselineParser.StatementContext context) {
+        if (context.statementBody().insertStatement() != null) {
+            return buildInsert(context.statementBody().insertStatement());
+        }
+        if (context.statementBody().updateStatement() != null) {
+            return buildUpdate(context.statementBody().updateStatement());
+        }
+        if (context.statementBody().deleteStatement() != null) {
+            return buildDelete(context.statementBody().deleteStatement());
+        }
         Query builtQuery = visitStatementBody(context.statementBody());
         return new SelectStatement(builtQuery);
     }
 
+    private Statement buildInsert(SelectBaselineParser.InsertStatementContext context) {
+        InsertStatement statement = new InsertStatement(
+                new Table(identifierText(context.identifier()), aliasText(context.alias())));
+        if (context.insertColumns() != null) {
+            for (var identifier : context.insertColumns().identifier()) {
+                statement.columns().add(identifierText(identifier));
+            }
+        }
+        if (context.insertSource().VALUES() != null) {
+            statement.values().add(expressions(
+                    context.insertSource().insertValuesRow(0).expression()));
+            for (int index = 1; index < context.insertSource().insertValuesRow().size(); index++) {
+                statement.values().add(expressions(
+                        context.insertSource().insertValuesRow(index).expression()));
+            }
+        } else {
+            statement.query(queryFromTerm(context.insertSource().queryTerm()));
+        }
+        expressions(context.returningClause()).forEach(statement.returning()::add);
+        return statement;
+    }
+
+    private Statement buildUpdate(SelectBaselineParser.UpdateStatementContext context) {
+        UpdateStatement statement = new UpdateStatement(
+                new Table(identifierText(context.identifier()), aliasText(context.alias())));
+        statement.assignments().add(assignment(context.updateAssignment(0)));
+        for (int index = 1; index < context.updateAssignment().size(); index++) {
+            statement.assignments().add(assignment(context.updateAssignment(index)));
+        }
+        if (context.whereClause() != null) {
+            statement.where(visitExpression(context.whereClause().expression()));
+        }
+        if (context.updateTail().updateLimit() != null) {
+            statement.limit(visitExpression(context.updateTail().updateLimit().expression()));
+        }
+        expressions(context.updateTail().returningClause()).forEach(statement.returning()::add);
+        return statement;
+    }
+
+    private Statement buildDelete(SelectBaselineParser.DeleteStatementContext context) {
+        DeleteStatement statement = new DeleteStatement(
+                new Table(identifierText(context.identifier()), aliasText(context.alias())));
+        if (context.whereClause() != null) {
+            statement.where(visitExpression(context.whereClause().expression()));
+        }
+        if (context.deleteTail().deleteLimit() != null) {
+            statement.limit(visitExpression(context.deleteTail().deleteLimit().expression()));
+        }
+        expressions(context.deleteTail().returningClause()).forEach(statement.returning()::add);
+        return statement;
+    }
+
+    private UpdateStatement.Assignment assignment(SelectBaselineParser.UpdateAssignmentContext context) {
+        return new UpdateStatement.Assignment(
+                identifierText(context.identifier()), visitExpression(context.expression()));
+    }
+
+    private List<Expression> expressions(SelectBaselineParser.ReturningClauseContext context) {
+        return context == null
+                ? List.of()
+                : new ArrayList<>(context.expression().stream()
+                .map(this::visitExpression).toList());
+    }
+
+    private List<Expression> expressions(List<SelectBaselineParser.ExpressionContext> contexts) {
+        return new ArrayList<>(contexts.stream().map(this::visitExpression).toList());
+    }
+
+    private String aliasText(SelectBaselineParser.AliasContext context) {
+        return context == null ? null : identifierText(context.identifier());
+    }
+
+    private Query queryFromTerm(SelectBaselineParser.QueryTermContext context) {
+        QueryBody body = visitQueryTerm(context);
+        Query query = new Query(body);
+        applyQueryTermTail(query, context);
+        return query;
+    }
+
     public boolean usesMySqlLimitOffsetCount(SelectBaselineParser.StatementContext context) {
-        return context.statementBody().queryExpression().queryTerm(0).limitClause() != null
-                && context.statementBody().queryExpression().queryTerm(0).limitClause().OFFSET() == null;
+        if (context.statementBody().queryExpression() == null) {
+            return false;
+        }
+        var queryTerm = context.statementBody().queryExpression().queryTerm(0);
+        return queryTerm.limitClause() != null && queryTerm.limitClause().COMMA() != null;
     }
 
     @Override
@@ -97,21 +192,26 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
     }
 
     private void applyQueryTail(Query target, SelectBaselineParser.QueryExpressionContext context) {
-        SelectBaselineParser.QueryTermContext queryTerm = context.queryTerm(context.queryTerm().size() - 1);
-        if (queryTerm.orderClause() != null) {
-            for (var item : queryTerm.orderClause().orderItem()) {
+        applyQueryTermTail(target, context.queryTerm(context.queryTerm().size() - 1));
+    }
+
+    private void applyQueryTermTail(Query target, SelectBaselineParser.QueryTermContext context) {
+        if (context.orderClause() != null) {
+            for (var item : context.orderClause().orderItem()) {
                 target.orderBy().add(visitOrderItem(item));
             }
         }
-        if (queryTerm.limitClause() == null) {
+        if (context.limitClause() == null) {
             return;
         }
-        target.limit((Expression) visit(queryTerm.limitClause().expression(0)));
-        if (queryTerm.limitClause().OFFSET() != null) {
-            target.offset((Expression) visit(queryTerm.limitClause().expression(1)));
+        target.limit((Expression) visit(context.limitClause().expression(0)));
+        if (context.limitClause().OFFSET() != null) {
+            target.offset((Expression) visit(context.limitClause().expression(1)));
+        } else if (context.limitClause().COMMA() != null) {
+            target.offset((Expression) visit(context.limitClause().expression(0)));
+            target.limit((Expression) visit(context.limitClause().expression(1)));
         } else {
-            target.limit((Expression) visit(queryTerm.limitClause().expression(1)));
-            target.offset((Expression) visit(queryTerm.limitClause().expression(0)));
+            target.limit((Expression) visit(context.limitClause().expression(0)));
         }
     }
 
@@ -279,7 +379,12 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
         if (context.literal() != null) {
             return visitLiteral(context.literal());
         }
-        return visitQualifiedName(context.qualifiedName());
+        Expression expression = visitQualifiedName(context.qualifiedName());
+        if (context.inList() != null) {
+            expression = Expression.in(expression, context.inList().expression().stream()
+                    .map(this::visitExpression).toList(), false);
+        }
+        return expression;
     }
 
     @Override

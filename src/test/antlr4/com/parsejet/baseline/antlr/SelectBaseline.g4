@@ -5,7 +5,52 @@ statement: statementBody EOF;
 statementBody
     : WITH cte (COMMA cte)* queryExpression
     | queryExpression
+    | insertStatement
+    | updateStatement
+    | deleteStatement
     ;
+
+insertStatement
+    : INSERT INTO identifier alias? insertColumns? insertSource returningClause?
+    ;
+
+insertColumns: LEFT_PAREN identifier (COMMA identifier)* RIGHT_PAREN;
+
+insertSource
+    : VALUES insertValuesRow (COMMA insertValuesRow)*
+    | queryTerm
+    ;
+
+insertValuesRow: LEFT_PAREN expression (COMMA expression)* RIGHT_PAREN;
+
+updateStatement
+    : UPDATE identifier alias? SET updateAssignment (COMMA updateAssignment)*
+      whereClause? updateTail
+    ;
+
+updateAssignment: identifier EQ expression;
+
+inList: IN LEFT_PAREN expression (COMMA expression)* RIGHT_PAREN;
+
+updateTail
+    : updateLimit returningClause?
+    | returningClause
+    ;
+
+updateLimit: LIMIT expression;
+
+deleteStatement
+    : DELETE FROM identifier alias? whereClause? deleteTail
+    ;
+
+deleteTail
+    : deleteLimit returningClause?
+    | returningClause
+    ;
+
+deleteLimit: LIMIT expression;
+
+returningClause: RETURNING expression (COMMA expression)*;
 
 cte: identifier AS LEFT_PAREN statementBody RIGHT_PAREN;
 
@@ -90,7 +135,7 @@ primaryExpression
     | castExpression
     | caseExpression
     | literal
-    | qualifiedName
+    | qualifiedName inList?
     ;
 
 subqueryExpression
@@ -117,6 +162,7 @@ orderClause: ORDER BY orderItem (COMMA orderItem)*;
 limitClause
     : LIMIT expression OFFSET expression
     | LIMIT expression COMMA expression
+    | LIMIT expression
     ;
 
 castExpression: CAST LEFT_PAREN expression AS identifier RIGHT_PAREN;
@@ -204,6 +250,7 @@ THEN: T H E N;
 ELSE: E L S E;
 END: E N D;
 CAST: C A S T;
+IN: I N;
 NULL: N U L L;
 TRUE: T R U E;
 FALSE: F A L S E;
@@ -212,6 +259,13 @@ OR: O R;
 AND: A N D;
 NOT: N O T;
 WINDOW: W I N D O W;
+INSERT: I N S E R T;
+INTO: I N T O;
+VALUES: V A L U E S;
+UPDATE: U P D A T E;
+SET: S E T;
+DELETE: D E L E T E;
+RETURNING: R E T U R N I N G;
 
 EQ: '=';
 NOT_EQ: '<>' | '!=';

@@ -1,5 +1,55 @@
 # DML JMH 测量
 
+## 基线覆盖变化
+
+自本次扩展起，`DmlParseBenchmark` 同时计时 ParseJet、ANTLR4 和 JavaCC。
+三条路径先通过同一份 `dml-corpus-v1` 正反例、AST 遍历、改写和生成校验，
+再进入 JMH。因此新的 DML 运行可以直接比较三条端到端解析路径。
+
+下方 2026 年 12 月 7 日的测量结果只在 ParseJet 路径上取得。当时 ANTLR4 和
+JavaCC 仍是 SELECT-only，不能把这些 ParseJet 数字与后续或历史基线数字换算成
+DML 性能倍数；若要比较，必须使用本次扩展后的工作流在同一 runner 和提交上重跑。
+
+## 2026 年 12 月 7 日三路径重测
+
+测量提交为 `45ecc97`。[DML JMH 运行][dml-baseline-run] 在 GitHub Actions 的
+Ubuntu 24.04 x86-64 托管 runner 上成功完成，runner 提供 4 个逻辑 CPU，处理器为
+AMD EPYC 9V45，使用 Temurin 17.0.21.1+2 和 Maven 3.10.2。三条路径都先通过
+`mvn clean verify`，随后完成 JMH。语料判定均为 9 条正例正确解析、3 条反例
+正确拒绝，因此每条路径的判定符合率都是 12/12。
+
+### 端到端平均耗时
+
+| 样本 | ParseJet µs/op | ANTLR4 µs/op | JavaCC µs/op |
+| --- | ---: | ---: | ---: |
+| PostgreSQL `INSERT VALUES`，3 行 | 0.393 ± 0.012 | 12.224 ± 0.242 | 4.557 ± 0.160 |
+| MySQL `INSERT VALUES`，1 行 | 0.289 ± 0.014 | 3.511 ± 0.105 | 3.861 ± 0.121 |
+| PostgreSQL `INSERT SELECT` | 1.134 ± 0.016 | 11.338 ± 0.407 | 8.775 ± 0.209 |
+| MySQL `UPDATE LIMIT` | 0.511 ± 0.015 | 14.320 ± 0.500 | 5.735 ± 0.113 |
+| MySQL `DELETE LIMIT` | 0.229 ± 0.009 | 2.788 ± 0.054 | 4.855 ± 0.133 |
+| PostgreSQL `UPDATE RETURNING` | 0.321 ± 0.012 | 3.618 ± 0.094 | 4.977 ± 0.104 |
+| PostgreSQL `DELETE RETURNING` | 0.231 ± 0.013 | 2.853 ± 0.059 | 5.135 ± 0.202 |
+
+10,000 行 INSERT 的平均耗时分别为：ParseJet 0.006 ms/op，ANTLR4 0.120 ms/op，
+JavaCC 0.038–0.041 ms/op。每组都是 2 个 fork；长列表使用 3 次测量。
+同次运行中的 ParseJet 最快；ANTLR4 与 JavaCC 的相对名次随语句族和方言变化，
+不能合并成单一基线倍数。
+
+### 分配量与生成探针
+
+短 INSERT 的 ParseJet 分配量保持 1.5–2.1 KiB/op；ANTLR4 为 11.3–34.7 KiB/op，
+JavaCC 为 45.7–46.5 KiB/op。复杂 DML 中，ParseJet 分配 1.1–4.7 KiB/op，
+ANTLR4 分配 8.7–37.2 KiB/op，JavaCC 分配 46.2–52.5 KiB/op。差异来自各自
+必须构建的中间结构和生产 AST 转换路径。
+
+预构造 ParseJet AST 的 SQL 生成探针为：MySQL 短 INSERT 178.7 ± 2.9 ns/op，
+PostgreSQL 短 INSERT 303.5 ± 12.2 ns/op，PostgreSQL `INSERT SELECT`
+506.9 ± 23.0 ns/op，10,000 行 INSERT 5.4–5.5 µs/op。探针不能与端到端解析
+时间相加或相减。
+
+完整逐样本表、采样延迟、单线程/四线程吞吐、GC 数据、调用栈和语料哈希见
+[DML 基线 artifact][dml-baseline-artifact] 内的 `report.md` 和原始 JSON。
+
 ## 2026 年 12 月 7 日测量结果
 
 测量提交为 `03ace3e`。GitHub Actions 的 Ubuntu 24.04 x86-64 托管 runner 提供
@@ -11,13 +61,14 @@ DML 语料判定 9/9 正例正确解析、3/3 反例正确拒绝。
 语料版本是 `dml-corpus-v1`。PostgreSQL 18 与 MySQL 8.4 默认模式各 6 条样本，
 覆盖 INSERT VALUES、INSERT SELECT、UPDATE、DELETE、PostgreSQL `RETURNING`、
 MySQL `LIMIT`、方言反例和语法反例；两个方言共用一条 10,000 行 INSERT。
-9 条成功样本进入计时，3 条预期拒绝样本只参加等价与拒绝判定。
-ANTLR4 和 JavaCC 参考基线当前是 SELECT-only，本工单明确排除其 DML 计时；
-扩展基线语法属于后续独立工作。因此不能从本报告推导 ParseJet 相对这两个
-基线的 DML 性能倍数。
+9 条成功样本进入计时，3 条预期拒绝样本只参加 ParseJet 等价与拒绝判定。
+本次记录的 ANTLR4 和 JavaCC 参考基线仍是 SELECT-only，DML 计时被明确排除；
+因此不能从本节推导 ParseJet 相对这两个基线的 DML 性能倍数。
 
 [dml-run]: https://github.com/chutian0610/ParseJet/actions/runs/47764736281
 [select-run]: https://github.com/chutian0610/ParseJet/actions/runs/47764736230
+[dml-baseline-run]: https://github.com/chutian0610/ParseJet/actions/runs/47794755714
+[dml-baseline-artifact]: https://github.com/chutian0610/ParseJet/actions/runs/47794755714/artifacts/16051280098
 
 ### 短 INSERT
 

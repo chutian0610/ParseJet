@@ -8,17 +8,22 @@ package com.parsejet.baseline.javacc;
 
 import com.parsejet.sql.Dialect;
 import com.parsejet.sql.ast.Cte;
+import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.DerivedTable;
 import com.parsejet.sql.ast.Expression;
+import com.parsejet.sql.ast.InsertStatement;
 import com.parsejet.sql.ast.Join;
 import com.parsejet.sql.ast.OrderItem;
 import com.parsejet.sql.ast.Query;
 import com.parsejet.sql.ast.QueryBody;
 import com.parsejet.sql.ast.Relation;
 import com.parsejet.sql.ast.SelectBody;
+import com.parsejet.sql.ast.SelectStatement;
 import com.parsejet.sql.ast.SelectItem;
 import com.parsejet.sql.ast.SetOperation;
+import com.parsejet.sql.ast.Statement;
 import com.parsejet.sql.ast.Table;
+import com.parsejet.sql.ast.UpdateStatement;
 import com.parsejet.sql.ast.WindowSpecification;
 import java.util.ArrayList;
 import java.util.List;
@@ -74,6 +79,9 @@ TOKEN : {
 | < ELSE: "ELSE" > | < END: "END" > | < CAST: "CAST" >
 | < NULL: "NULL" > | < TRUE: "TRUE" > | < FALSE: "FALSE" >
 | < WITH: "WITH" > | < OR: "OR" > | < AND: "AND" > | < NOT: "NOT" >
+| < INSERT: "INSERT" > | < INTO: "INTO" > | < VALUES: "VALUES" >
+| < UPDATE: "UPDATE" > | < SET: "SET" > | < DELETE: "DELETE" >
+| < RETURNING: "RETURNING" > | < IN: "IN" >
 | < EQ: "=" > | < NE: "<>" | "!=" > | < LE: "<=" > | < GE: ">=" >
 | < LT: "<" > | < GT: ">" > | < PLUS: "+" > | < MINUS: "-" >
 | < STAR: "*" > | < SLASH: "/" > | < PERCENT: "%" >
@@ -85,10 +93,137 @@ TOKEN : {
 | < IDENT: (["a"-"z","_"]) (["a"-"z","0"-"9","_"])* >
 }
 
-Query Statement() :
-{ Query query; }
+Statement Statement() :
+{ Statement statement; Query query; }
 {
-  query = QueryExpression() <EOF> { return query; }
+  (
+    LOOKAHEAD(2)
+    statement = DmlStatement() <EOF> { return statement; }
+  | query = QueryExpression() <EOF> { return new SelectStatement(query); }
+  )
+}
+
+Statement DmlStatement() :
+{ Statement statement; }
+{
+  ( statement = InsertStatement()
+  | statement = UpdateStatement()
+  | statement = DeleteStatement()
+  )
+  { return statement; }
+}
+
+InsertStatement InsertStatement() :
+{
+  InsertStatement statement;
+  List<String> name;
+  String alias = null;
+  List<String> columns = new ArrayList<>();
+  String column;
+  List<Expression> row;
+  List<List<Expression>> rows = new ArrayList<>();
+  Query query;
+}
+{
+  <INSERT> <INTO> name = Name() [ <AS> alias = Identifier() ]
+  [
+    <LPAREN> column = Identifier() { columns.add(column); }
+    ( <COMMA> column = Identifier() { columns.add(column); } )*
+    <RPAREN>
+  ]
+  (
+    <VALUES> row = ValuesRow() { rows.add(row); }
+    ( <COMMA> row = ValuesRow() { rows.add(row); } )*
+    { statement = new InsertStatement(new Table(String.join(".", name), alias));
+      statement.columns().addAll(columns); statement.values().addAll(rows); }
+  | query = QueryExpression()
+    { statement = new InsertStatement(new Table(String.join(".", name), alias));
+      statement.columns().addAll(columns); statement.query(query); }
+  )
+  [ Returning(statement.returning()) ]
+  { return statement; }
+}
+
+List<Expression> ValuesRow() :
+{ Expression expression; List<Expression> values = new ArrayList<>(); }
+{
+  <LPAREN> expression = Expression() { values.add(expression); }
+  ( <COMMA> expression = Expression() { values.add(expression); } )*
+  <RPAREN>
+  { return values; }
+}
+
+UpdateStatement UpdateStatement() :
+{
+  UpdateStatement statement;
+  List<String> name;
+  String alias = null;
+  UpdateStatement.Assignment assignment;
+  Expression expression;
+  Expression limit;
+}
+{
+  <UPDATE> name = Name() [ <AS> alias = Identifier() ] <SET>
+  assignment = Assignment() { statement = new UpdateStatement(new Table(String.join(".", name), alias));
+    statement.assignments().add(assignment); }
+  ( <COMMA> assignment = Assignment() { statement.assignments().add(assignment); } )*
+  [ <WHERE> expression = Expression() { statement.where(expression); } ]
+  [
+    limit = DmlLimit() { statement.limit(limit); }
+  | Returning(statement.returning())
+  ]
+  { return statement; }
+}
+
+UpdateStatement.Assignment Assignment() :
+{ String column; Expression value; }
+{
+  column = Identifier() <EQ> value = Expression()
+  { return new UpdateStatement.Assignment(column, value); }
+}
+
+DeleteStatement DeleteStatement() :
+{
+  DeleteStatement statement;
+  List<String> name;
+  String alias = null;
+  Expression expression;
+  Expression limit;
+}
+{
+  <DELETE> <FROM> name = Name() [ <AS> alias = Identifier() ]
+  { statement = new DeleteStatement(new Table(String.join(".", name), alias)); }
+  [ <WHERE> expression = Expression() { statement.where(expression); } ]
+  [
+    limit = DmlLimit() { statement.limit(limit); }
+  | Returning(statement.returning())
+  ]
+  { return statement; }
+}
+
+Expression DmlLimit() :
+{ Token limit; Expression expression; }
+{
+  limit = <LIMIT> expression = Expression()
+  {
+    if (dialect == Dialect.POSTGRESQL_18) {
+      throw new DialectRejection(limit, "LIMIT is only supported by MySQL");
+    }
+    return expression;
+  }
+}
+
+void Returning(List<Expression> returning) :
+{ Expression expression; List<Expression> values = new ArrayList<>(); }
+{
+  <RETURNING> expression = Expression() { values.add(expression); }
+  ( <COMMA> expression = Expression() { values.add(expression); } )*
+  {
+    if (dialect == Dialect.MYSQL_8_4) {
+      throw new DialectRejection(getToken(0), "RETURNING is only supported by PostgreSQL");
+    }
+    returning.addAll(values);
+  }
 }
 
 Query QueryExpression() :
@@ -212,10 +347,10 @@ OrderItem OrderItem() :
 }
 
 void Limit(Query query) :
-{ Token limit; Expression first; Expression second; }
+{ Token limit; Expression first; Expression second = null; }
 {
   limit = <LIMIT> first = Expression()
-  (
+  [
     <OFFSET> second = Expression() { query.limit(first); query.offset(second); }
   | <COMMA> second = Expression()
     {
@@ -225,7 +360,8 @@ void Limit(Query query) :
       query.offset(first);
       query.limit(second);
     }
-  )
+  ]
+  { if (second == null) { query.limit(first); } }
 }
 
 Expression Expression() :
@@ -253,12 +389,20 @@ Expression Negation() :
 }
 
 Expression Comparison() :
-{ Expression left; Expression right; Token operator; }
+{
+  Expression left;
+  Expression right;
+  Token operator;
+  List<Expression> values = new ArrayList<>();
+}
 {
   left = Additive()
   [ (operator = <EQ> | operator = <NE> | operator = <LE>
      | operator = <GE> | operator = <LT> | operator = <GT>)
     right = Additive() { left = Expression.binary(left, operator.image, right); }
+  | <IN> <LPAREN> right = Expression() { values.add(right); }
+    ( <COMMA> right = Expression() { values.add(right); } )*
+    <RPAREN> { left = Expression.in(left, values, false); }
   ]
   { return left; }
 }

@@ -7,7 +7,7 @@ public final class Ast implements ParseResult {
     private final Dialect dialect;
     private final SelectStatement statement;
 
-    Ast(Dialect dialect, SelectStatement statement) {
+    public Ast(Dialect dialect, SelectStatement statement) {
         this.dialect = dialect;
         this.statement = statement;
     }

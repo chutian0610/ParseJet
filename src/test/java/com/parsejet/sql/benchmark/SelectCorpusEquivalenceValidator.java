@@ -19,7 +19,11 @@ public final class SelectCorpusEquivalenceValidator {
         SqlParser parser = sample.dialect() == com.parsejet.sql.Dialect.POSTGRESQL_18
                 ? SqlParser.postgreSql18()
                 : SqlParser.mySql84();
-        ParseResult result = parser.parseSingle(sample.sql());
+        validate(sample, parser::parseSingle);
+    }
+
+    public static void validate(SelectCorpus sample, ParseFunction parser) {
+        ParseResult result = parser.parse(sample.sql());
 
         if (sample.outcome() == SelectCorpus.Outcome.PARSE_ERROR) {
             ParseError error = Optional.ofNullable(asError(result))
@@ -48,6 +52,11 @@ public final class SelectCorpusEquivalenceValidator {
 
     private static ParseError asError(ParseResult result) {
         return result instanceof ParseError error ? error : null;
+    }
+
+    @FunctionalInterface
+    public interface ParseFunction {
+        ParseResult parse(String sql);
     }
 
     private static void assertErrorCategory(SelectCorpus sample, ParseError error) {

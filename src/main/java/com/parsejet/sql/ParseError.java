@@ -8,7 +8,7 @@ public final class ParseError implements ParseResult {
     private final int line;
     private final int column;
 
-    ParseError(String sql, int offset, String reason) {
+    public ParseError(String sql, int offset, String reason) {
         this.offset = offset;
         this.reason = reason;
         int safeOffset = Math.min(Math.max(offset, 0), sql.length());

@@ -1,0 +1,157 @@
+package com.parsejet.baseline.antlr;
+
+import com.parsejet.sql.Ast;
+import com.parsejet.sql.Dialect;
+import com.parsejet.sql.ParseError;
+import com.parsejet.sql.ParseResult;
+import com.parsejet.sql.ast.SelectStatement;
+import org.antlr.v4.runtime.BaseErrorListener;
+import org.antlr.v4.runtime.CharStreams;
+import org.antlr.v4.runtime.CommonTokenStream;
+import org.antlr.v4.runtime.RecognitionException;
+import org.antlr.v4.runtime.Recognizer;
+
+public final class AntlrBaselineParser {
+    private final Dialect dialect;
+
+    private AntlrBaselineParser(Dialect dialect) {
+        this.dialect = dialect;
+    }
+
+    public static AntlrBaselineParser forDialect(Dialect dialect) {
+        return new AntlrBaselineParser(dialect);
+    }
+
+    public ParseResult parseSingle(String sql) {
+        RejectionListener listener = new RejectionListener(sql);
+        SelectBaselineLexer lexer = new SelectBaselineLexer(CharStreams.fromString(sql));
+        SelectBaselineParser parser = new SelectBaselineParser(new CommonTokenStream(lexer));
+        configureErrorHandling(lexer, parser, listener);
+        try {
+            SelectBaselineParser.StatementContext parseTree = parser.statement();
+            SelectStatement statement = new AntlrAstBuilder().build(parseTree);
+            if (listener.hasErrors()) {
+                return listener.error();
+            }
+            if (hasIncompleteSyntax(parseTree)) {
+                return new ParseError(sql, sql.length(), "incomplete syntax");
+            }
+            ParseError dialectError = dialectError(sql, statement, listener);
+            if (dialectError != null) {
+                return dialectError;
+            }
+            return new Ast(dialect, statement);
+        } catch (RuntimeException exception) {
+            return listener.error();
+        }
+    }
+
+    private ParseError dialectError(
+            String sql,
+            SelectStatement statement,
+            RejectionListener listener
+    ) {
+        if (dialect == Dialect.MYSQL_8_4 && usesPostgreSqlQuotedIdentifier(sql)) {
+            return new ParseError(sql, 0, "unsupported double-quoted identifier");
+        }
+        if (dialect == Dialect.POSTGRESQL_18 && usesMySqlLimitOffsetCount(sql)) {
+            int offset = sql.toUpperCase(java.util.Locale.ROOT).indexOf("LIMIT");
+            return new ParseError(sql, Math.max(offset, 0),
+                    "unsupported LIMIT offset, count syntax");
+        }
+        return null;
+    }
+
+    private boolean usesMySqlLimitOffsetCount(String sql) {
+        SelectBaselineLexer lexer = new SelectBaselineLexer(CharStreams.fromString(sql));
+        SelectBaselineParser parser = new SelectBaselineParser(new CommonTokenStream(lexer));
+        parser.removeErrorListeners();
+        return new AntlrAstBuilder().usesMySqlLimitOffsetCount(parser.statement());
+    }
+
+    private boolean usesPostgreSqlQuotedIdentifier(String sql) {
+        int index = 0;
+        while (index < sql.length()) {
+            char character = sql.charAt(index);
+            if (character == '\'') {
+                index = skipQuoted(sql, index, '\'', '\\');
+            } else if (character == '"') {
+                return true;
+            } else {
+                index++;
+            }
+        }
+        return false;
+    }
+
+    private int skipQuoted(String sql, int start, char quote, char escape) {
+        int index = start + 1;
+        while (index < sql.length()) {
+            char character = sql.charAt(index);
+            if (character == escape && index + 1 < sql.length()) {
+                index += 2;
+            } else if (character == quote) {
+                return index + 1;
+            } else {
+                index++;
+            }
+        }
+        return sql.length();
+    }
+
+    private boolean hasIncompleteSyntax(SelectBaselineParser.StatementContext statement) {
+        return statement.statementBody().queryExpression().queryTerm().stream()
+                .anyMatch(term -> term.whereClause() != null && term.whereClause().expression() == null)
+                || statement.statementBody().queryExpression().queryTerm().stream()
+                .anyMatch(term -> term.groupByClause() != null && term.groupByClause().expression().isEmpty())
+                || statement.statementBody().queryExpression().queryTerm().stream()
+                .anyMatch(term -> term.havingClause() != null && term.havingClause().expression() == null);
+    }
+
+    private static void configureErrorHandling(
+            SelectBaselineLexer lexer,
+            SelectBaselineParser parser,
+            RejectionListener listener
+    ) {
+        lexer.removeErrorListeners();
+        parser.removeErrorListeners();
+        lexer.addErrorListener(listener);
+        parser.addErrorListener(listener);
+    }
+
+    private static final class RejectionListener extends BaseErrorListener {
+        private final String sql;
+        private int offset = -1;
+
+        private RejectionListener(String sql) {
+            this.sql = sql;
+        }
+
+        @Override
+        public void syntaxError(
+                Recognizer<?, ?> recognizer,
+                Object offendingSymbol,
+                int line,
+                int column,
+                String message,
+                RecognitionException exception
+        ) {
+            if (offset < 0) {
+                offset = offendingSymbol instanceof org.antlr.v4.runtime.Token token
+                        ? token.getStartIndex()
+                        : Math.max(0, column);
+            }
+        }
+
+        private boolean hasErrors() {
+            return offset >= 0;
+        }
+
+        private ParseError error() {
+            return new ParseError(sql, Math.max(offset, 0), hasErrors() ? "syntax error" : "parse failure");
+        }
+    }
+
+    private static final class ParseConversionException extends IllegalStateException {
+    }
+}

@@ -1,0 +1,169 @@
+src/main/java/com/parsejet/sql/SqlGenerator.java
+  s_cc44cef3118940::t_65217876508049 19-20,22-41
+  s_cc44cef3118940::t_896b8c5e980091 3-6,13-18,21
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_cc44cef3118940::t_05e28262b1943e 532
+  s_cc44cef3118940::t_87f8053ebc6bf6 759,763,767
+  s_cc44cef3118940::t_931fd4159c5c45 531,758,762,766
+  s_cc44cef3118940::t_8507cc9d00def2 728
+  s_cc44cef3118940::t_e04ddde04ee147 206-208,231-242
+  s_cc44cef3118940::t_d531330913dedb 215-217
+  s_cc44cef3118940::t_92f11ab334c28b 192-194
+  s_cc44cef3118940::t_3d7b0e5b313f1e 4,17,52,69,113-130,138-144,147,149-165,167-191,195-205,209-214,218-230,243-246,248
+  s_cc44cef3118940::t_2d8d87aed8b030 514-515
+  s_cc44cef3118940::t_9f8791a5ecb817 131-137
+  s_cc44cef3118940::t_20bd59a05179b4 786-787,790,793,795-798,802-805,807-808
+  s_cc44cef3118940::t_156f0ceef85158 505-506
+  s_cc44cef3118940::t_f0bc0752e39c4a 794
+  s_cc44cef3118940::t_53c51075255030 526-529
+  s_cc44cef3118940::t_9c3ef0f39d7368 520-525,530
+  s_cc44cef3118940::t_e249bc1125eda5 752-755
+  s_cc44cef3118940::t_4c8af7edf9062b 145-146,148,247
+  s_cc44cef3118940::t_239ca97e012417 6,19
+  s_cc44cef3118940::t_3e601bc6ce6eaf 166
+  s_54cc155f0a137c::t_f38bfec8055186 249
+src/test/java/com/parsejet/sql/DmlPredicateTest.java
+  s_cc44cef3118940::t_26ffcb39951ae3 1-4,6,9-29,31-39,41,55-56
+  s_cc44cef3118940::t_59960025d19708 5,7-8,42-54
+  s_cc44cef3118940::t_57403838624c90 30,40
+src/main/java/com/parsejet/sql/ast/SqlText.java
+  s_cc44cef3118940::t_cb1b037a8d0389 27-33
+docs/dml-coverage.md
+  s_cc44cef3118940::t_12860efae12108 5-6,44
+  s_cc44cef3118940::t_ecfcc546cbd490 1-4,8-25,32-38,40-43
+  s_cc44cef3118940::t_df199a14050be4 7,26,28,30
+  s_cc44cef3118940::t_f18dada0db8321 27,29,31,39
+  s_cc44cef3118940::t_9ccb022fd7699a 45
+src/main/java/com/parsejet/sql/ast/DeleteStatement.java
+  s_cc44cef3118940::t_cb1b037a8d0389 55
+  s_cc44cef3118940::t_36474d0198d785 11,13-17,56-57
+  s_cc44cef3118940::t_628648cecf211a 8,18-19,22-23,26-27
+  s_cc44cef3118940::t_5f259950d851f8 1-7,9,12,20-21,24-25,28,46-50,54
+  s_cc44cef3118940::t_e04ddde04ee147 10,29-45,51-53
+src/main/java/com/parsejet/sql/Ast.java
+  s_cc44cef3118940::t_36474d0198d785 9,11,21-22
+  s_cc44cef3118940::t_1773a50fa63e5b 24
+  s_cc44cef3118940::t_5f259950d851f8 4,25-27
+src/test/java/com/parsejet/sql/DmlCoverageTest.java
+  s_cc44cef3118940::t_e7c140c35a2b73 259,267
+  s_cc44cef3118940::t_0f1a9acee3cf19 1-33,35-63,66-74,76-87,90-94,97-111,113-128,130-132,183-188,191-195,199-212,214-223,225-229,232-236,239-243,246-250,253-258,260-266,268-289,291-293,295-313,315-330,332-333,338-342,344-350
+  s_cc44cef3118940::t_67df0c040492a7 314
+  s_cc44cef3118940::t_77b2e06223b128 230,237,244,251
+  s_cc44cef3118940::t_9f8791a5ecb817 133-182
+  s_cc44cef3118940::t_3e601bc6ce6eaf 88-89,189-190,197-198,290,294
+  s_cc44cef3118940::t_4d35828765f26d 334-337
+  s_cc44cef3118940::t_fb84ff5467bbf6 343
+  s_cc44cef3118940::t_3c2f51687f8634 331
+  s_cc44cef3118940::t_36796a11690350 64-65,75,95-96,112,129,196,213
+  s_cc44cef3118940::t_8ce5539722a8bb 224,231,238,245,252
+  s_cc44cef3118940::t_a8d174929f483b 34
+src/main/java/com/parsejet/sql/ast/InsertStatement.java
+  s_cc44cef3118940::t_cb1b037a8d0389 59
+  s_cc44cef3118940::t_e04ddde04ee147 42-46
+  s_cc44cef3118940::t_36474d0198d785 12,14-21,38-39,61
+  s_cc44cef3118940::t_5f259950d851f8 1-7,9-11,13,22,25-26,29-30,33-34,37,41,47-58
+  s_cc44cef3118940::t_628648cecf211a 8,23-24,27-28,31-32,35-36,40,60
+src/main/java/com/parsejet/sql/ast/UpdateStatement.java
+  s_cc44cef3118940::t_e04ddde04ee147 1-8,10-21,23-53,56-61,66-67
+  s_cc44cef3118940::t_3e601bc6ce6eaf 54
+  s_cc44cef3118940::t_cb1b037a8d0389 62
+  s_cc44cef3118940::t_6ae06d7e551f87 9,22,55,63-65
+src/main/java/com/parsejet/sql/ast/SelectStatement.java
+  s_cc44cef3118940::t_5f259950d851f8 3,13-16
+  s_cc44cef3118940::t_cd093bdb5660f3 17
+src/main/java/com/parsejet/sql/ast/Statement.java
+  s_cc44cef3118940::t_5f259950d851f8 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "483370c04b53ddae1b5d9f75fdc5ce81778ce048",
+  "prompts": {},
+  "sessions": {
+    "s_54cc155f0a137c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e5c-47cf-74f1-8571-c63743b5a01c",
+        "model": "group/smart-split"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    },
+    "s_cc44cef3118940": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e90-802a-7733-9cde-486a5b8d984c",
+        "model": "zhipu/glm-5.3-flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_05e28262b1943e": 18,
+    "t_07591af1b3df9a": 16,
+    "t_0f1a9acee3cf19": 16,
+    "t_107ff79cf4b909": 16,
+    "t_12860efae12108": 18,
+    "t_12da0058848c69": 18,
+    "t_156f0ceef85158": 16,
+    "t_1773a50fa63e5b": 18,
+    "t_1d5186a4c6a654": 16,
+    "t_20bd59a05179b4": 18,
+    "t_239ca97e012417": 16,
+    "t_26ffcb39951ae3": 18,
+    "t_2d8d87aed8b030": 18,
+    "t_2e04a3647f3f40": 16,
+    "t_36474d0198d785": 16,
+    "t_36796a11690350": 16,
+    "t_3c2f51687f8634": 16,
+    "t_3d42b0da1b4b01": 18,
+    "t_3d7b0e5b313f1e": 16,
+    "t_3e601bc6ce6eaf": 18,
+    "t_41613e7849273e": 18,
+    "t_459f40a31c8979": 16,
+    "t_4c8af7edf9062b": 16,
+    "t_4d35828765f26d": 16,
+    "t_4db38d9874207a": 16,
+    "t_53c51075255030": 18,
+    "t_57403838624c90": 18,
+    "t_59960025d19708": 18,
+    "t_5cbaff3ffd7e06": 18,
+    "t_5f259950d851f8": 16,
+    "t_61a0546a4cb782": 18,
+    "t_628648cecf211a": 16,
+    "t_65217876508049": 18,
+    "t_67df0c040492a7": 16,
+    "t_6ae06d7e551f87": 18,
+    "t_6ea630e769f071": 18,
+    "t_77b2e06223b128": 16,
+    "t_7b11e408ecbcc1": 18,
+    "t_8507cc9d00def2": 18,
+    "t_87f8053ebc6bf6": 18,
+    "t_896b8c5e980091": 18,
+    "t_8ce5539722a8bb": 16,
+    "t_8ee8adacd36fd9": 18,
+    "t_92f11ab334c28b": 16,
+    "t_931fd4159c5c45": 18,
+    "t_9c3ef0f39d7368": 18,
+    "t_9ccb022fd7699a": 18,
+    "t_9f8791a5ecb817": 18,
+    "t_a8781930520128": 18,
+    "t_a8d174929f483b": 16,
+    "t_ac4478496ad6e4": 16,
+    "t_c69dce862f2e5f": 18,
+    "t_c73fbfe0a3a694": 18,
+    "t_c800e64425eda4": 18,
+    "t_c876e46a278ed2": 18,
+    "t_cb1b037a8d0389": 18,
+    "t_cdf86bfca9bc05": 18,
+    "t_d531330913dedb": 16,
+    "t_df199a14050be4": 16,
+    "t_e04ddde04ee147": 16,
+    "t_e249bc1125eda5": 18,
+    "t_e7c140c35a2b73": 16,
+    "t_ecfcc546cbd490": 16,
+    "t_f0bc0752e39c4a": 18,
+    "t_f18dada0db8321": 18,
+    "t_fb84ff5467bbf6": 16,
+    "t_fe684bb9305763": 18
+  }
+}

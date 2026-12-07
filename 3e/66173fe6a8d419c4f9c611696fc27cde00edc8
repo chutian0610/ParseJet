@@ -1,0 +1,22 @@
+docs/benchmarks/dml-jmh.md
+  s_cc44cef3118940::t_82965689bfce59 13-52,70-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3e66173fe6a8d419c4f9c611696fc27cde00edc8",
+  "prompts": {},
+  "sessions": {
+    "s_cc44cef3118940": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e90-802a-7733-9cde-486a5b8d984c",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_82965689bfce59": 39
+  }
+}

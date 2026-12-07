@@ -1,0 +1,47 @@
+src/test/javacc/SelectBaseline.jj
+  s_c7e4257cbdc168::t_2d01ffaba08e00 45,124,126-127,129,312-315
+  s_c7e4257cbdc168::t_d00c91488b6df3 1-44,46-123,125,128,130-139,141-175,177-181,184-300,303-311,316-319,324-327,337-369
+  s_c7e4257cbdc168::t_7bb13eb0f75fb7 140,176,182-183,301-302,320-323,328-336
+pom.xml
+  s_c7e4257cbdc168::t_0c9ce3d04a8926 46
+  s_c7e4257cbdc168::t_3cc4217ff062c3 23,43-45,47-67,108
+  s_c7e4257cbdc168::t_5092138c39eb4e 100
+src/test/java/com/parsejet/baseline/javacc/JavaCcBaselineParser.java
+  s_c7e4257cbdc168::t_dc13cb5da27425 1-52
+docs/benchmarks/javacc-baseline.md
+  s_c7e4257cbdc168::t_2d01ffaba08e00 15
+  s_c7e4257cbdc168::t_32b3e476f2f2fd 1-14,16-23
+src/test/java/com/parsejet/sql/benchmark/JavaCcCorpusEquivalenceTest.java
+  s_c7e4257cbdc168::t_a54b9ce63cefcd 1-3,5-8,14-31,64-65
+  s_c7e4257cbdc168::t_be4a81158c2ece 9-10,34-38,46-56
+  s_c7e4257cbdc168::t_59ef36ad85fced 4,11-13,32-33,39-45,57-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "09e173dad60b392e97e6c33b0bf9f293e5956d8f",
+  "prompts": {},
+  "sessions": {
+    "s_c7e4257cbdc168": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e75-b4de-78b1-b1c4-7a30e7cd76e7",
+        "model": "codex/gpt-6-sol"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0c9ce3d04a8926": 4,
+    "t_2d01ffaba08e00": 6,
+    "t_32b3e476f2f2fd": 4,
+    "t_3cc4217ff062c3": 4,
+    "t_5092138c39eb4e": 5,
+    "t_59ef36ad85fced": 4,
+    "t_7bb13eb0f75fb7": 4,
+    "t_a54b9ce63cefcd": 4,
+    "t_be4a81158c2ece": 6,
+    "t_d00c91488b6df3": 4,
+    "t_dc13cb5da27425": 4
+  }
+}

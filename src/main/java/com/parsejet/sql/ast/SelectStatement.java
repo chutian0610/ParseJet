@@ -1,6 +1,6 @@
 package com.parsejet.sql.ast;
 
-public final class SelectStatement {
+public final class SelectStatement implements Statement {
     private final Query query;
 
     public SelectStatement(Query query) {
@@ -9,5 +9,10 @@ public final class SelectStatement {
 
     public Query query() {
         return query;
+    }
+
+    @Override
+    public String generate() {
+        return query.generate();
     }
 }

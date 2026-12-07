@@ -24,6 +24,13 @@ final class SqlText {
                 .toList());
     }
 
+    static String appendReturning(StringBuilder sql, List<Expression> returning) {
+        if (!returning.isEmpty()) {
+            sql.append(" RETURNING ").append(Expression.join(returning));
+        }
+        return sql.toString();
+    }
+
     static String renderWindow(WindowSpecification window) {
         List<String> parts = new ArrayList<>();
         if (!window.partitionBy().isEmpty()) {

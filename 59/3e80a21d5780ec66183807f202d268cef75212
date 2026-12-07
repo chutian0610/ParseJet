@@ -1,0 +1,24 @@
+docs/benchmarks/dml-jmh.md
+  s_cc44cef3118940::t_b51d6745b8dcf4 1-42,44-78
+  s_cc44cef3118940::t_19c128c6a28290 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "593e80a21d5780ec66183807f202d268cef75212",
+  "prompts": {},
+  "sessions": {
+    "s_cc44cef3118940": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e90-802a-7733-9cde-486a5b8d984c",
+        "model": "zhipu/glm-5.3-flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_19c128c6a28290": 23,
+    "t_b51d6745b8dcf4": 23
+  }
+}

@@ -1,0 +1,369 @@
+options {
+  STATIC = false;
+  IGNORE_CASE = true;
+}
+
+PARSER_BEGIN(SelectBaseline)
+package com.parsejet.baseline.javacc;
+
+import com.parsejet.sql.Dialect;
+import com.parsejet.sql.ast.Cte;
+import com.parsejet.sql.ast.DerivedTable;
+import com.parsejet.sql.ast.Expression;
+import com.parsejet.sql.ast.Join;
+import com.parsejet.sql.ast.OrderItem;
+import com.parsejet.sql.ast.Query;
+import com.parsejet.sql.ast.QueryBody;
+import com.parsejet.sql.ast.Relation;
+import com.parsejet.sql.ast.SelectBody;
+import com.parsejet.sql.ast.SelectItem;
+import com.parsejet.sql.ast.SetOperation;
+import com.parsejet.sql.ast.Table;
+import com.parsejet.sql.ast.WindowSpecification;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+public class SelectBaseline {
+  private Dialect dialect;
+
+  public void dialect(Dialect dialect) {
+    this.dialect = dialect;
+  }
+
+  public static final class DialectRejection extends RuntimeException {
+    public final Token token;
+
+    public DialectRejection(Token token, String reason) {
+      super(reason);
+      this.token = token;
+    }
+  }
+
+  private String identifier(Token token) {
+    if (token.kind == DQUOTED && dialect == Dialect.MYSQL_8_4) {
+      throw new DialectRejection(token, "double-quoted string cannot be used as an identifier");
+    }
+    if (token.kind == BQUOTED && dialect == Dialect.POSTGRESQL_18) {
+      throw new DialectRejection(token, "unsupported backtick identifier");
+    }
+    return token.kind == IDENT ? token.image : token.image.substring(1, token.image.length() - 1);
+  }
+
+  private String unescape(String token) {
+    return token.substring(1, token.length() - 1)
+        .replace("\\'", "'").replace("\\\\", "\\");
+  }
+}
+PARSER_END(SelectBaseline)
+
+SKIP : { " " | "\t" | "\r" | "\n" }
+
+TOKEN : {
+  < SELECT: "SELECT" > | < DISTINCT: "DISTINCT" > | < FROM: "FROM" >
+| < WHERE: "WHERE" > | < GROUP: "GROUP" > | < HAVING: "HAVING" >
+| < ORDER: "ORDER" > | < BY: "BY" > | < UNION: "UNION" >
+| < INTERSECT: "INTERSECT" > | < EXCEPT: "EXCEPT" > | < ALL: "ALL" >
+| < AS: "AS" > | < ON: "ON" > | < JOIN: "JOIN" >
+| < INNER: "INNER" > | < LEFT: "LEFT" > | < RIGHT: "RIGHT" >
+| < FULL: "FULL" > | < CROSS: "CROSS" > | < OUTER: "OUTER" >
+| < OVER: "OVER" > | < PARTITION: "PARTITION" >
+| < ASC: "ASC" > | < DESC: "DESC" >
+| < LIMIT: "LIMIT" > | < OFFSET: "OFFSET" >
+| < CASE: "CASE" > | < WHEN: "WHEN" > | < THEN: "THEN" >
+| < ELSE: "ELSE" > | < END: "END" > | < CAST: "CAST" >
+| < NULL: "NULL" > | < TRUE: "TRUE" > | < FALSE: "FALSE" >
+| < WITH: "WITH" > | < OR: "OR" > | < AND: "AND" > | < NOT: "NOT" >
+| < EQ: "=" > | < NE: "<>" | "!=" > | < LE: "<=" > | < GE: ">=" >
+| < LT: "<" > | < GT: ">" > | < PLUS: "+" > | < MINUS: "-" >
+| < STAR: "*" > | < SLASH: "/" > | < PERCENT: "%" >
+| < LPAREN: "(" > | < RPAREN: ")" > | < COMMA: "," > | < DOT: "." >
+| < NUMBER: (["0"-"9"])+ ("." (["0"-"9"])+)? >
+| < STRING: "'" ( ~["'","\\"] | "\\" ~[] )* "'" >
+| < DQUOTED: "\"" ( ~["\"","\\"] | "\\" ~[] )* "\"" >
+| < BQUOTED: "`" (~["`"])* "`" >
+| < IDENT: (["a"-"z","_"]) (["a"-"z","0"-"9","_"])* >
+}
+
+Query Statement() :
+{ Query query; }
+{
+  query = QueryExpression() <EOF> { return query; }
+}
+
+Query QueryExpression() :
+{
+  Query query;
+  QueryBody body;
+  QueryBody right;
+  Cte cte;
+  Token operation;
+  Token quantifier = null;
+  List<OrderItem> order;
+}
+{
+  query = QueryStart()
+  (
+    (operation = <UNION> | operation = <INTERSECT> | operation = <EXCEPT>)
+    [ quantifier = <ALL> | quantifier = <DISTINCT> ]
+    right = Select()
+    {
+      body = new SetOperation(operation.image.toUpperCase(Locale.ROOT),
+          quantifier == null ? null : quantifier.image.toUpperCase(Locale.ROOT),
+          query.body(), right);
+      query.body(body);
+      quantifier = null;
+    }
+  )*
+  [ order = OrderBy() { query.orderBy().addAll(order); } ]
+  [ Limit(query) ]
+  { return query; }
+}
+
+Query QueryStart() :
+{ List<Cte> ctes = new ArrayList<>(); Cte cte; SelectBody body; }
+{
+  [ <WITH> cte = Cte() { ctes.add(cte); }
+    ( <COMMA> cte = Cte() { ctes.add(cte); } )*
+  ]
+  body = Select() { body.ctes().addAll(ctes); return new Query(body); }
+}
+
+Cte Cte() :
+{ String name; Query query; }
+{
+  name = Identifier() <AS> <LPAREN> query = QueryExpression() <RPAREN>
+  { return new Cte(name, query); }
+}
+
+SelectBody Select() :
+{ SelectBody body = new SelectBody(false); SelectItem item; Relation relation; Expression expression; }
+{
+  <SELECT> [ <DISTINCT> { body = new SelectBody(true); } ]
+  item = Projection() { body.items().add(item); }
+  ( <COMMA> item = Projection() { body.items().add(item); } )*
+  [ <FROM> relation = RelationExpression() { body.from(relation); } ]
+  [ <WHERE> expression = Expression() { body.where(expression); } ]
+  [ <GROUP> <BY> expression = Expression() { body.groupBy().add(expression); }
+    ( <COMMA> expression = Expression() { body.groupBy().add(expression); } )*
+  ]
+  [ <HAVING> expression = Expression() { body.having(expression); } ]
+  { return body; }
+}
+
+SelectItem Projection() :
+{ Expression expression; String alias = null; }
+{
+  ( <STAR> { return SelectItem.star(); }
+  | expression = Expression() [ <AS> alias = Identifier() ]
+    { return alias == null ? SelectItem.of(expression) : SelectItem.of(expression, alias); }
+  )
+}
+
+Relation RelationExpression() :
+{ Relation left; Relation right; Expression condition = null; String type; }
+{
+  left = PrimaryRelation()
+  (
+    <COMMA> right = PrimaryRelation() { left = new Join(",", left, right, null); }
+  | type = JoinType() right = PrimaryRelation() [ <ON> condition = Expression() ]
+    { left = new Join(type, left, right, condition); condition = null; }
+  )*
+  { return left; }
+}
+
+String JoinType() :
+{ Token kind; String type; boolean outer = false; }
+{
+  ( kind = <JOIN> { type = kind.image; }
+  | kind = <CROSS> <JOIN> { type = kind.image + " JOIN"; }
+  | kind = <INNER> <JOIN> { type = kind.image + " JOIN"; }
+  | (kind = <LEFT> | kind = <RIGHT> | kind = <FULL>)
+    [ <OUTER> { outer = true; } ] <JOIN>
+    { type = kind.image + (outer ? " OUTER JOIN" : " JOIN"); }
+  )
+  { return type.toUpperCase(Locale.ROOT); }
+}
+
+Relation PrimaryRelation() :
+{ Query query; List<String> name; String alias = null; }
+{
+  ( <LPAREN> query = QueryExpression() <RPAREN> [ <AS> alias = Identifier() ]
+    { return new DerivedTable(query, alias); }
+  | name = Name() [ <AS> alias = Identifier() ]
+    { return new Table(String.join(".", name), alias); }
+  )
+}
+
+List<OrderItem> OrderBy() :
+{ List<OrderItem> items = new ArrayList<>(); OrderItem item; }
+{
+  <ORDER> <BY> item = OrderItem() { items.add(item); }
+  ( <COMMA> item = OrderItem() { items.add(item); } )*
+  { return items; }
+}
+
+OrderItem OrderItem() :
+{ Expression expression; Token direction = null; }
+{
+  expression = Expression() [ direction = <ASC> | direction = <DESC> ]
+  { return new OrderItem(expression,
+      direction == null ? null : direction.image.toUpperCase(Locale.ROOT), null); }
+}
+
+void Limit(Query query) :
+{ Token limit; Expression first; Expression second; }
+{
+  limit = <LIMIT> first = Expression()
+  (
+    <OFFSET> second = Expression() { query.limit(first); query.offset(second); }
+  | <COMMA> second = Expression()
+    {
+      if (dialect == Dialect.POSTGRESQL_18) {
+        throw new DialectRejection(limit, "unsupported LIMIT offset, count syntax");
+      }
+      query.offset(first);
+      query.limit(second);
+    }
+  )
+}
+
+Expression Expression() :
+{ Expression left; Expression right; }
+{
+  left = Conjunction()
+  ( <OR> right = Conjunction() { left = Expression.binary(left, "OR", right); } )*
+  { return left; }
+}
+
+Expression Conjunction() :
+{ Expression left; Expression right; }
+{
+  left = Negation()
+  ( <AND> right = Negation() { left = Expression.binary(left, "AND", right); } )*
+  { return left; }
+}
+
+Expression Negation() :
+{ Expression expression; }
+{
+  ( <NOT> expression = Negation() { return Expression.unary("NOT", expression); }
+  | expression = Comparison() { return expression; }
+  )
+}
+
+Expression Comparison() :
+{ Expression left; Expression right; Token operator; }
+{
+  left = Additive()
+  [ (operator = <EQ> | operator = <NE> | operator = <LE>
+     | operator = <GE> | operator = <LT> | operator = <GT>)
+    right = Additive() { left = Expression.binary(left, operator.image, right); }
+  ]
+  { return left; }
+}
+
+Expression Additive() :
+{ Expression left; Expression right; Token operator; }
+{
+  left = Multiplicative()
+  ( (operator = <PLUS> | operator = <MINUS>) right = Multiplicative()
+    { left = Expression.binary(left, operator.image, right); }
+  )*
+  { return left; }
+}
+
+Expression Multiplicative() :
+{ Expression left; Expression right; Token operator; }
+{
+  left = Unary()
+  ( (operator = <STAR> | operator = <SLASH> | operator = <PERCENT>)
+    right = Unary() { left = Expression.binary(left, operator.image, right); }
+  )*
+  { return left; }
+}
+
+Expression Unary() :
+{ Expression expression; }
+{
+  ( <MINUS> expression = Unary() { return Expression.unary("-", expression); }
+  | expression = Primary() { return expression; }
+  )
+}
+
+Expression Primary() :
+{
+  Expression expression;
+  Query query;
+  List<String> name;
+  List<Expression> arguments = new ArrayList<>();
+  WindowSpecification window = null;
+  boolean star = false;
+  boolean function = false;
+  Token token;
+}
+{
+  (
+    LOOKAHEAD( <LPAREN> <SELECT> )
+    <LPAREN> query = QueryExpression() <RPAREN> { return Expression.subquery(query); }
+  | <LPAREN> expression = Expression() <RPAREN> { return expression; }
+  | token = <NUMBER> { return Expression.numericLiteral(token.image); }
+  | token = <STRING> { return Expression.stringLiteral(unescape(token.image), Expression.QuoteStyle.SINGLE); }
+  | LOOKAHEAD( { dialect == Dialect.MYSQL_8_4 && getToken(1).kind == DQUOTED } )
+    token = <DQUOTED>
+    { return Expression.stringLiteral(token.image.substring(1, token.image.length() - 1)
+        .replace("\\\"", "\"").replace("\\\\", "\\"), Expression.QuoteStyle.DOUBLE); }
+  | token = <TRUE> { return Expression.booleanLiteral(true); }
+  | token = <FALSE> { return Expression.booleanLiteral(false); }
+  | <NULL> { return Expression.nullLiteral(); }
+  | name = Name()
+    [
+      <DOT> <STAR> { star = true; }
+    | <LPAREN> { function = true; }
+      [ <STAR> { arguments.add(Expression.star(List.of())); }
+        | expression = Expression() { arguments.add(expression); }
+          ( <COMMA> expression = Expression() { arguments.add(expression); } )*
+      ] <RPAREN>
+      [ <OVER> window = Window() ]
+    ]
+    {
+      if (star) return Expression.star(name);
+      if (function) return Expression.function(String.join(".", name), arguments, window);
+      return name.size() == 1
+          ? Expression.identifier(null, name.get(0))
+          : Expression.identifier(String.join(".", name.subList(0, name.size() - 1)),
+              name.get(name.size() - 1));
+    }
+  )
+}
+
+WindowSpecification Window() :
+{ WindowSpecification window = new WindowSpecification(); Expression expression; List<OrderItem> order; String name; }
+{
+  ( name = Identifier() { window.referencedName(name); }
+  | <LPAREN>
+    [ <PARTITION> <BY> expression = Expression() { window.partitionBy().add(expression); }
+      ( <COMMA> expression = Expression() { window.partitionBy().add(expression); } )*
+    ]
+    [ order = OrderBy() { window.orderBy().addAll(order); } ]
+    <RPAREN>
+  )
+  { return window; }
+}
+
+List<String> Name() :
+{ List<String> names = new ArrayList<>(); String name; }
+{
+  name = Identifier() { names.add(name); }
+  ( LOOKAHEAD( <DOT> ( <IDENT> | <DQUOTED> | <BQUOTED> ) )
+    <DOT> name = Identifier() { names.add(name); }
+  )*
+  { return names; }
+}
+
+String Identifier() :
+{ Token token; }
+{
+  ( token = <IDENT> | token = <DQUOTED> | token = <BQUOTED> )
+  { return identifier(token); }
+}

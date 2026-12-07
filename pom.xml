@@ -20,6 +20,7 @@
     <antlr.version>4.13.2</antlr.version>
     <antlr.generated-test-sources>${project.build.directory}/generated-test-sources/antlr4</antlr.generated-test-sources>
     <antlr.generated-package-directory>${antlr.generated-test-sources}/com/parsejet/baseline/antlr</antlr.generated-package-directory>
+    <javacc.generated-test-sources>${project.build.directory}/generated-test-sources/javacc</javacc.generated-test-sources>
   </properties>
 
   <dependencies>
@@ -39,6 +40,31 @@
 
   <build>
     <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>javacc-maven-plugin</artifactId>
+        <version>3.1.0</version>
+        <executions>
+          <execution>
+            <id>javacc-test-baseline</id>
+            <phase>process-test-sources</phase>
+            <goals>
+              <goal>javacc</goal>
+            </goals>
+            <configuration>
+              <sourceDirectory>${basedir}/src/test/javacc</sourceDirectory>
+              <outputDirectory>${javacc.generated-test-sources}</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
+        <dependencies>
+          <dependency>
+            <groupId>net.java.dev.javacc</groupId>
+            <artifactId>javacc</artifactId>
+            <version>7.0.13</version>
+          </dependency>
+        </dependencies>
+      </plugin>
       <plugin>
         <groupId>org.antlr</groupId>
         <artifactId>antlr4-maven-plugin</artifactId>
@@ -71,7 +97,7 @@
         <version>3.6.0</version>
         <executions>
           <execution>
-            <id>add-antlr-generated-test-sources</id>
+            <id>add-generated-parser-test-sources</id>
             <phase>process-test-sources</phase>
             <goals>
               <goal>add-test-source</goal>
@@ -79,6 +105,7 @@
             <configuration>
               <sources>
                 <source>${antlr.generated-package-directory}</source>
+                <source>${javacc.generated-test-sources}</source>
               </sources>
             </configuration>
           </execution>

@@ -67,8 +67,9 @@ SQL 生成探针独立于端到端解析时间，不能与解析耗时相加或�
 原始 JSON、日志、调用栈、语料哈希和环境记录在 [DML JMH artifact]
 [dml-artifact]，artifact 名为
 `dml-jmh-03ace3e4574ff64a9d28fda40891e7d0743b6d23`。工作流是
-`.github/workflows/dml-jmh.yml`，推送 `codex/dml-benchmark` 会自动运行；
-进入默认分支后也可从 Actions 页面手动触发。本地复现使用
+`.github/workflows/dml-jmh.yml`，推送名称匹配 `codex/benchmarks/**` 的分支
+会自动运行，也可从 Actions 页面手动触发。普通 PR 和 `main` 由 CI 运行
+`mvn clean verify`，不重复执行长耗时基准。本地复现使用
 `bash scripts/run-dml-jmh.sh` 后接普通 JMH 参数。
 
 [dml-artifact]: https://github.com/chutian0610/ParseJet/actions/runs/47764736281/artifacts/16036247040

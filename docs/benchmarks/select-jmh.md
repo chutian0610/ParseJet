@@ -57,8 +57,9 @@ JavaCC 的 `SelectBaselineTokenManager` 和生成解析器，以及 ParseJet 的
 
 ## 复现
 
-推送 `codex/select-jmh-report` 分支会自动运行。工作流进入默认分支后，
-也可以在 GitHub Actions 的 **SELECT JMH** 页面选择分支，点击 **Run workflow**。
+推送名称匹配 `codex/benchmarks/**` 的分支会自动运行。也可以在
+GitHub Actions 的 **SELECT JMH** 页面选择分支，点击 **Run workflow**。
+普通 PR 和 `main` 由 CI 运行 `mvn clean verify`，不重复执行长耗时基准。
 工作流运行在一台 `ubuntu-24.04` 托管 runner 上，先执行 `mvn clean verify` 校验
 ParseJet、ANTLR4、JavaCC 对 12 个样本的结果，再测量其中 8 个成功样本。
 四个预期报错样本只参加等价与拒绝判定，不纳入成功解析的耗时。

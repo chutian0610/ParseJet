@@ -22,7 +22,7 @@ jobs:
       DML_LONG_SAMPLES: postgres-dml-insert-select,mysql-dml-update-limit,mysql-dml-delete-limit,postgres-dml-update-returning,postgres-dml-delete-returning
       DML_LONG_LIST_SAMPLES: postgresql-dml-long-list,mysql-dml-long-list
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

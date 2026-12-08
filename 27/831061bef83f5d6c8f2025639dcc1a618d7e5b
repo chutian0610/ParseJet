@@ -1,0 +1,26 @@
+src/test/java/com/parsejet/sql/benchmark/SelectCorpusEquivalenceValidator.java
+  s_ae25d7b9640c3b::t_e6aaf088306b23 20,24,27-28,31-32,34
+  s_ae25d7b9640c3b::t_e9e48f8cbd1614 16,21,33,58-60,62
+src/test/java/com/parsejet/sql/benchmark/DmlCorpusEquivalenceValidator.java
+  s_ae25d7b9640c3b::t_e6aaf088306b23 23-24,31,34-35,38-41
+  s_ae25d7b9640c3b::t_e9e48f8cbd1614 28
+src/test/java/com/parsejet/sql/benchmark/CorpusEquivalence.java
+  s_ae25d7b9640c3b::t_e6aaf088306b23 1-7,9-13,20-59
+  s_ae25d7b9640c3b::t_e9e48f8cbd1614 8,14-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "27831061bef83f5d6c8f2025639dcc1a618d7e5b",
+  "prompts": {},
+  "sessions": {
+    "s_ae25d7b9640c3b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2542c-855a-74d2-af39-ac20710d1ac8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

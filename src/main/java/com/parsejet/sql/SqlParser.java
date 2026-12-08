@@ -106,7 +106,7 @@ public final class SqlParser {
         private Query parseQuery(boolean allowLimit) {
             enter();
             try {
-                Query query = new Query(parseQueryBody());
+                Query query = current.isKeyword("WITH") ? parseQueryWithCtes() : new Query(parseSetOperations());
                 parseOrderLimitOffset(query, allowLimit);
                 return query;
             } finally {
@@ -233,48 +233,27 @@ public final class SqlParser {
             return new ParseException(token.offset(), clause);
         }
 
-        private QueryBody parseQueryBody() {
-            if (current.isKeyword("WITH")) {
-                QueryBody body = parseCteThenBody();
-                return body;
-            }
-            QueryBody left = parseSelect();
-            while (current.isKeyword("UNION") || current.isKeyword("INTERSECT") || current.isKeyword("EXCEPT")) {
-                String operator = current.text().toUpperCase(java.util.Locale.ROOT);
-                next();
-                String quantifier = null;
-                if (current.isKeyword("ALL")) {
-                    quantifier = "ALL";
-                    next();
-                } else if (current.isKeyword("DISTINCT")) {
-                    quantifier = "DISTINCT";
-                    next();
-                }
-                QueryBody right = parseSelect();
-                left = new SetOperation(operator, quantifier, left, right);
-            }
-            return left;
-        }
-
-        private QueryBody parseCteThenBody() {
+        private Query parseQueryWithCtes() {
             expectKeyword("WITH");
             List<Cte> ctes = new ArrayList<>();
             do {
                 Token name = expectIdentifier();
                 expectKeyword("AS");
                 expect(TokenType.LEFT_PAREN, "expected ( after CTE name");
-                Query query = parseQuery();
+                Query cteQuery = parseQuery();
                 expect(TokenType.RIGHT_PAREN, "expected ) after CTE query");
-                ctes.add(new Cte(name.text(), query));
+                ctes.add(new Cte(name.text(), cteQuery));
             } while (consume(TokenType.COMMA));
 
             QueryBody body = parseSetOperations();
-            if (!ctes.isEmpty() && body instanceof SelectBody selectBody) {
-                for (Cte cte : ctes) {
-                    selectBody.ctes().add(cte);
-                }
+            Query query = new Query(body);
+            if (body instanceof SelectBody selectBody) {
+                // Keep the existing CTE access path for single SELECT bodies.
+                selectBody.ctes().addAll(ctes);
+            } else {
+                query.ctes().addAll(ctes);
             }
-            return body;
+            return query;
         }
 
         private QueryBody parseSetOperations() {

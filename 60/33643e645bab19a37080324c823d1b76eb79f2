@@ -1,0 +1,43 @@
+docs/superpowers/designs/2026-12-08-negated-predicates.md
+  s_a66cbff9178e3f::t_3e08d0fd63bef7 9,21
+  s_a66cbff9178e3f::t_ee9748176dac6c 11-12
+  s_a66cbff9178e3f::t_8fb9cd892a204e 1-8,10,13-20
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_a66cbff9178e3f::t_ee9748176dac6c 441,461-472,476
+  s_a66cbff9178e3f::t_dd3b34f893831d 5,473-475
+docs/dml-coverage.md
+  s_a66cbff9178e3f::t_ee9748176dac6c 45
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_a66cbff9178e3f::t_b7502e4f7a1f81 503-506,715,739-740,742,758,761-762,772,778,780,897-903
+  s_a66cbff9178e3f::t_fee7007bdd24ca 904-905
+src/test/java/com/parsejet/sql/DmlPredicateTest.java
+  s_a66cbff9178e3f::t_fce5517d6912b1 5,12,42,98,102,121,123,137-165,168-169,171-172,174-178
+  s_a66cbff9178e3f::t_dd3b34f893831d 7,124-136,166-167,170,173
+  s_a66cbff9178e3f::t_6214e3d5f140ad 97,99-101,103-120
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6033643e645bab19a37080324c823d1b76eb79f2",
+  "prompts": {},
+  "sessions": {
+    "s_a66cbff9178e3f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25470-78b9-7e61-bc60-3cd6d24e870c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_3e08d0fd63bef7": 13,
+    "t_6214e3d5f140ad": 15,
+    "t_6c40c9139174bb": 18,
+    "t_8fb9cd892a204e": 13,
+    "t_b7502e4f7a1f81": 15,
+    "t_dd3b34f893831d": 15,
+    "t_ee9748176dac6c": 15,
+    "t_fce5517d6912b1": 15
+  }
+}

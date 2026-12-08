@@ -1,0 +1,36 @@
+src/test/java/com/parsejet/sql/InSubqueryTest.java
+  s_a66cbff9178e3f::t_6bc071c413f0be 8,11,32-49,51-58,60-70,99,109-117
+  s_05128d813356cc::t_e0c58d1b00f007 118
+docs/dml-coverage.md
+  s_a66cbff9178e3f::t_774334354de219 46
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_a66cbff9178e3f::t_774334354de219 752
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bb596672c63782bc14335ea9ac2d7114937fe8be",
+  "prompts": {},
+  "sessions": {
+    "s_05128d813356cc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a254b4-4290-7330-aa00-2eb986ec882e",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    },
+    "s_a66cbff9178e3f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25470-78b9-7e61-bc60-3cd6d24e870c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_6bc071c413f0be": 47,
+    "t_774334354de219": 47
+  }
+}

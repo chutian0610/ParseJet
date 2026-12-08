@@ -1,0 +1,26 @@
+.github/workflows/select-jmh.yml
+  s_a66cbff9178e3f::t_be7c70ed043f7e 24
+.github/workflows/ci.yml
+  s_a66cbff9178e3f::t_be7c70ed043f7e 20
+.github/workflows/dml-jmh.yml
+  s_a66cbff9178e3f::t_be7c70ed043f7e 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5dcef9341e60d4e51f58b9ca10f011f9c3f96a0c",
+  "prompts": {},
+  "sessions": {
+    "s_a66cbff9178e3f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25470-78b9-7e61-bc60-3cd6d24e870c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_be7c70ed043f7e": 25
+  }
+}

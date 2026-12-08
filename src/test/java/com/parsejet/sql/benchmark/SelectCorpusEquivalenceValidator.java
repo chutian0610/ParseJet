@@ -1,76 +1,37 @@
 package com.parsejet.sql.benchmark;
 
 import com.parsejet.sql.Ast;
-import com.parsejet.sql.Dialect;
 import com.parsejet.sql.ParseError;
 import com.parsejet.sql.ParseResult;
-import com.parsejet.sql.SqlGenerator;
-import com.parsejet.sql.SqlParser;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.SelectBody;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 
 public final class SelectCorpusEquivalenceValidator {
     private SelectCorpusEquivalenceValidator() {
     }
 
     public static void validate(SelectCorpus sample) {
-        SqlParser parser = sample.dialect() == Dialect.POSTGRESQL_18
-                ? SqlParser.postgreSql18()
-                : SqlParser.mySql84();
-        validateResult(sample, parser::parseSingle);
+        validateResult(sample, CorpusEquivalence.parseJetParser(sample.dialect())::parseSingle);
     }
 
     public static void validate(SelectCorpus sample, ParseFunction parser) {
-        Output output = validateResult(sample, parser);
-        if (sample.outcome() == SelectCorpus.Outcome.SUCCESS) {
-            SqlParser reference = sample.dialect() == Dialect.POSTGRESQL_18
-                    ? SqlParser.postgreSql18()
-                    : SqlParser.mySql84();
-            Output expected = validateResult(sample, reference::parseSingle);
-            if (!output.equals(expected)) {
-                throw new AssertionError(sample.id()
-                        + ": normalized or rewritten SQL differs from ParseJet output");
-            }
-        }
+        CorpusEquivalence.compareSuccess(sample.id(), validateResult(sample, parser),
+                () -> validateResult(sample, CorpusEquivalence.parseJetParser(sample.dialect())::parseSingle));
     }
 
-    private static Output validateResult(SelectCorpus sample, ParseFunction parser) {
+    private static CorpusEquivalence.Output validateResult(SelectCorpus sample, ParseFunction parser) {
         ParseResult result = parser.parse(sample.sql());
-
         if (sample.outcome() == SelectCorpus.Outcome.PARSE_ERROR) {
-            ParseError error = Optional.ofNullable(asError(result))
-                    .orElseThrow(() -> new AssertionError(sample.id() + ": expected error for "
-                            + sample.dialect() + " sql=" + sample.sql() + ", got " + result));
-            assertErrorCategory(sample, error);
+            CorpusEquivalence.requireError(sample.id(), sample.dialect(), sample.sql(), result,
+                    error -> assertErrorCategory(sample, error));
             return null;
         }
-
-        Ast ast = Optional.ofNullable(asAst(result))
-                .orElseThrow(() -> new AssertionError(sample.id() + ": expected AST, got " + result));
-        String normalizedSql = SqlGenerator.generate(ast);
-        validateNormalizedSql(sample, ast, normalizedSql);
-        if (ast.asSelectStatement().query().body() instanceof SelectBody) {
-            rewrite(ast, sample.expectedRewrite());
-        } else if (sample.expectedRewrite() != SelectCorpus.ExpectedRewrite.NONE) {
-            throw new AssertionError(sample.id() + ": set operation corpus must use NONE rewrite");
-        }
-        String rewrittenSql = SqlGenerator.generate(ast);
-        validateRewrittenSql(sample, rewrittenSql);
-        return new Output(normalizedSql, rewrittenSql);
-    }
-
-    private record Output(String normalizedSql, String rewrittenSql) {
-    }
-
-    private static Ast asAst(ParseResult result) {
-        return result instanceof Ast ast ? ast : null;
-    }
-
-    private static ParseError asError(ParseResult result) {
-        return result instanceof ParseError error ? error : null;
+        return CorpusEquivalence.validateSuccess(sample.id(), sample.dialect(), result,
+                ast -> { },
+                ast -> rewrite(sample, ast),
+                sql -> validateRewrittenSql(sample, sql));
     }
 
     @FunctionalInterface
@@ -94,27 +55,14 @@ public final class SelectCorpusEquivalenceValidator {
         throw new AssertionError(sample.id() + ": unknown expected error category");
     }
 
-    private static void validateNormalizedSql(
-            SelectCorpus sample,
-            Ast ast,
-            String normalizedSql
-    ) {
-        if (normalizedSql == null || normalizedSql.isBlank()) {
-            throw new AssertionError(sample.id() + ": blank normalized SQL");
-        }
-        if (ast.dialect() != sample.dialect()) {
-            throw new AssertionError(sample.id() + ": AST dialect does not match sample");
-        }
-    }
-
-    private static void rewrite(Ast ast, SelectCorpus.ExpectedRewrite rewrite) {
-        if (ast.asSelectStatement().query().body() instanceof com.parsejet.sql.ast.SetOperation) {
+    private static void rewrite(SelectCorpus sample, Ast ast) {
+        SelectCorpus.ExpectedRewrite rewrite = sample.expectedRewrite();
+        if (!(ast.asSelectStatement().query().body() instanceof SelectBody body)) {
             if (rewrite != SelectCorpus.ExpectedRewrite.NONE) {
-                throw new AssertionError("set operation corpus must use NONE rewrite");
+                throw new AssertionError(sample.id() + ": set operation corpus must use NONE rewrite");
             }
             return;
         }
-        SelectBody body = (SelectBody) ast.asSelectStatement().query().body();
         switch (rewrite) {
             case FIRST_PROJECTION -> body.items().set(0, com.parsejet.sql.ast.SelectItem.of(
                     Expression.identifier(null, "rewritten")));

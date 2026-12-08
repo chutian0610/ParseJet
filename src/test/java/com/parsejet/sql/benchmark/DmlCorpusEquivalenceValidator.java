@@ -4,14 +4,12 @@ import com.parsejet.sql.Ast;
 import com.parsejet.sql.Dialect;
 import com.parsejet.sql.ParseError;
 import com.parsejet.sql.ParseResult;
-import com.parsejet.sql.SqlGenerator;
 import com.parsejet.sql.SqlParser;
 import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.InsertStatement;
 import com.parsejet.sql.ast.SelectStatement;
 import com.parsejet.sql.ast.Statement;
 import com.parsejet.sql.ast.UpdateStatement;
-import java.util.Optional;
 
 public final class DmlCorpusEquivalenceValidator {
     private DmlCorpusEquivalenceValidator() {
@@ -22,53 +20,25 @@ public final class DmlCorpusEquivalenceValidator {
     }
 
     public static void validate(DmlCorpus sample, ParseFunction parser) {
-        Output output = validateResult(sample, parser);
-        if (sample.outcome() == DmlCorpus.Outcome.SUCCESS) {
-            Output expected = validateResult(sample, parseJetParser(sample.dialect())::parseSingle);
-            if (!output.equals(expected)) {
-                throw new AssertionError(sample.id()
-                        + ": normalized or rewritten SQL differs from ParseJet output");
-            }
-        }
+        CorpusEquivalence.compareSuccess(sample.id(), validateResult(sample, parser),
+                () -> validateResult(sample, parseJetParser(sample.dialect())::parseSingle));
     }
 
     public static SqlParser parseJetParser(Dialect dialect) {
-        return dialect == Dialect.POSTGRESQL_18
-                ? SqlParser.postgreSql18()
-                : SqlParser.mySql84();
+        return CorpusEquivalence.parseJetParser(dialect);
     }
 
-    private static Output validateResult(DmlCorpus sample, ParseFunction parser) {
+    private static CorpusEquivalence.Output validateResult(DmlCorpus sample, ParseFunction parser) {
         ParseResult result = parser.parse(sample.sql());
-
         if (sample.outcome() == DmlCorpus.Outcome.PARSE_ERROR) {
-            ParseError error = Optional.ofNullable(asError(result))
-                    .orElseThrow(() -> new AssertionError(sample.id() + ": expected error for "
-                            + sample.dialect() + " sql=" + sample.sql() + ", got " + result));
-            assertErrorCategory(sample, error);
+            CorpusEquivalence.requireError(sample.id(), sample.dialect(), sample.sql(), result,
+                    error -> assertErrorCategory(sample, error));
             return null;
         }
-
-        Ast ast = Optional.ofNullable(asAst(result))
-                .orElseThrow(() -> new AssertionError(sample.id() + ": expected AST, got " + result));
-        requireDml(sample, ast);
-        String normalizedSql = SqlGenerator.generate(ast);
-        validateNormalizedSql(sample, ast, normalizedSql);
-        rewrite(ast, sample.expectedRewrite());
-        String rewrittenSql = SqlGenerator.generate(ast);
-        validateRewrittenSql(sample, rewrittenSql);
-        return new Output(normalizedSql, rewrittenSql);
-    }
-
-    private record Output(String normalizedSql, String rewrittenSql) {
-    }
-
-    private static Ast asAst(ParseResult result) {
-        return result instanceof Ast ast ? ast : null;
-    }
-
-    private static ParseError asError(ParseResult result) {
-        return result instanceof ParseError error ? error : null;
+        return CorpusEquivalence.validateSuccess(sample.id(), sample.dialect(), result,
+                ast -> requireDml(sample, ast),
+                ast -> rewrite(ast, sample.expectedRewrite()),
+                sql -> validateRewrittenSql(sample, sql));
     }
 
     @FunctionalInterface
@@ -102,19 +72,6 @@ public final class DmlCorpusEquivalenceValidator {
                 || statement instanceof UpdateStatement
                 || statement instanceof DeleteStatement)) {
             throw new AssertionError(sample.id() + ": unsupported statement " + statement);
-        }
-    }
-
-    private static void validateNormalizedSql(
-            DmlCorpus sample,
-            Ast ast,
-            String normalizedSql
-    ) {
-        if (normalizedSql == null || normalizedSql.isBlank()) {
-            throw new AssertionError(sample.id() + ": blank normalized SQL");
-        }
-        if (ast.dialect() != sample.dialect()) {
-            throw new AssertionError(sample.id() + ": AST dialect does not match sample");
         }
     }
 

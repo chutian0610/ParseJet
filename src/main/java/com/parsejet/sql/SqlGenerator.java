@@ -16,11 +16,14 @@ public final class SqlGenerator {
     }
 
     private static void validateDialect(Dialect dialect, Statement statement) {
-        if (dialect == Dialect.MYSQL_8_4 && hasReturning(statement)) {
-            throw new IllegalArgumentException("RETURNING is only supported by PostgreSQL");
+        if (dialect == null) {
+            return;
         }
-        if (dialect == Dialect.POSTGRESQL_18 && hasLimit(statement)) {
-            throw new IllegalArgumentException("LIMIT is only supported by MySQL");
+        if (!DmlClause.RETURNING.supports(dialect) && hasReturning(statement)) {
+            throw new IllegalArgumentException(DmlClause.RETURNING.rejectionReason());
+        }
+        if (!DmlClause.LIMIT.supports(dialect) && hasLimit(statement)) {
+            throw new IllegalArgumentException(DmlClause.LIMIT.rejectionReason());
         }
     }
 

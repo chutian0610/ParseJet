@@ -150,7 +150,10 @@ public final class SqlParser {
                     expect(TokenType.RIGHT_PAREN, "expected ) after VALUES row");
                 } while (consume(TokenType.COMMA));
             }
-            parseUnsupportedInsertClause(statement);
+            if (current.isKeyword("ON")) {
+                throw unsupported("INSERT clause", current);
+            }
+            rejectUnsupportedDmlClause(DmlClause.RETURNING);
             parseReturning(statement.returning());
             return statement;
         }
@@ -169,7 +172,11 @@ public final class SqlParser {
                 next();
                 statement.where(parseExpression(0));
             }
-            parseUnsupportedUpdateClause(statement);
+            rejectUnsupportedDmlClause(DmlClause.LIMIT);
+            rejectUnsupportedDmlClause(DmlClause.RETURNING);
+            if (consumeKeyword("LIMIT")) {
+                statement.limit(parseExpression(0));
+            }
             parseReturning(statement.returning());
             return statement;
         }
@@ -183,7 +190,11 @@ public final class SqlParser {
                 next();
                 statement.where(parseExpression(0));
             }
-            parseUnsupportedDeleteClause(statement);
+            rejectUnsupportedDmlClause(DmlClause.LIMIT);
+            if (consumeKeyword("LIMIT")) {
+                statement.limit(parseExpression(0));
+            }
+            rejectUnsupportedDmlClause(DmlClause.RETURNING);
             parseReturning(statement.returning());
             return statement;
         }
@@ -199,43 +210,14 @@ public final class SqlParser {
             return new Table(name.text(), alias);
         }
 
-        private void parseUnsupportedInsertClause(InsertStatement statement) {
-            if (current.isKeyword("ON")) {
-                throw unsupported("INSERT clause", current);
-            }
-            if (dialect == Dialect.MYSQL_8_4 && current.isKeyword("RETURNING")) {
-                throw unsupported("RETURNING is only supported by PostgreSQL", current);
-            }
-        }
-
-        private void parseUnsupportedUpdateClause(UpdateStatement statement) {
-            if (dialect == Dialect.POSTGRESQL_18 && current.isKeyword("LIMIT")) {
-                throw unsupported("LIMIT is only supported by MySQL", current);
-            }
-            if (dialect == Dialect.MYSQL_8_4 && current.isKeyword("RETURNING")) {
-                throw unsupported("RETURNING is only supported by PostgreSQL", current);
-            }
-            if (dialect == Dialect.MYSQL_8_4 && current.isKeyword("LIMIT")) {
-                next();
-                statement.limit(parseExpression(0));
-            }
-        }
-
-        private void parseUnsupportedDeleteClause(DeleteStatement statement) {
-            if (dialect == Dialect.POSTGRESQL_18 && current.isKeyword("LIMIT")) {
-                throw unsupported("LIMIT is only supported by MySQL", current);
-            }
-            if (dialect == Dialect.MYSQL_8_4 && current.isKeyword("LIMIT")) {
-                next();
-                statement.limit(parseExpression(0));
-            }
-            if (dialect == Dialect.MYSQL_8_4 && current.isKeyword("RETURNING")) {
-                throw unsupported("RETURNING is only supported by PostgreSQL", current);
+        private void rejectUnsupportedDmlClause(DmlClause clause) {
+            if (!clause.supports(dialect) && current.isKeyword(clause.name())) {
+                throw unsupported(clause.rejectionReason(), current);
             }
         }
 
         private void parseReturning(List<Expression> returning) {
-            if (dialect == Dialect.POSTGRESQL_18 && current.isKeyword("RETURNING")) {
+            if (DmlClause.RETURNING.supports(dialect) && current.isKeyword("RETURNING")) {
                 next();
                 do {
                     returning.add(parseExpression(0));
@@ -517,19 +499,8 @@ public final class SqlParser {
                         return left;
                     }
                     next();
-                    if (binding.kind == Binding.Kind.POSTFIX_OPERATOR
-                            && operatorToken.isKeyword("NOT")) {
-                        if (!(current.isKeyword("IN") || current.isKeyword("BETWEEN")
-                                || current.isKeyword("LIKE"))) {
-                            throw new ParseException(operatorToken.offset(), "unexpected token");
-                        }
-                        Token actualOperator = next();
-                        String kind = postfixKind(actualOperator);
-                        left = finishPostfix(kind, true, left);
-                        continue;
-                    }
-                    if (binding.kind == Binding.Kind.POSTFIX_OPERATOR) {
-                        left = finishPostfix(postfixKind(operatorToken), false, left);
+                    if (binding.predicate != null) {
+                        left = finishPredicate(binding.predicate, binding.rightPower, left);
                         continue;
                     }
                     Expression right = parseExpression(binding.rightPower);
@@ -721,12 +692,25 @@ public final class SqlParser {
             return window;
         }
 
-        private record Binding(Kind kind, int leftPower, int rightPower,
-                               java.util.function.BinaryOperator<Expression> finish) {
-            enum Kind {
-                INFIX,
-                POSTFIX_OPERATOR
+        private enum PredicateOperator {
+            IN, BETWEEN, LIKE;
+
+            private static PredicateOperator match(Token token) {
+                if (token.isKeyword("IN")) {
+                    return token.text().toUpperCase(java.util.Locale.ROOT).equals("IN") ? IN : LIKE;
+                }
+                if (token.isKeyword("BETWEEN")) {
+                    return BETWEEN;
+                }
+                if (token.isKeyword("LIKE")) {
+                    return LIKE;
+                }
+                return null;
             }
+        }
+
+        private record Binding(PredicateOperator predicate, int leftPower, int rightPower,
+                               java.util.function.BinaryOperator<Expression> finish) {
         }
 
         private Binding infixBinding(Token token) {
@@ -749,22 +733,9 @@ public final class SqlParser {
                 expectKeyword("NULL");
                 return binding(4, 5, (left, right) -> Expression.isNull(left, isNotNull));
             }
-            if (token.isKeyword("NOT")
-                    && (current.isKeyword("IN") || current.isKeyword("BETWEEN")
-                    || current.isKeyword("LIKE"))) {
-                return new Binding(Binding.Kind.POSTFIX_OPERATOR, 5, 5, null);
-            }
-            if (token.isKeyword("IN")) {
-                return new Binding(Binding.Kind.POSTFIX_OPERATOR, 4, 5,
-                        (left, right) -> null);
-            }
-            if (token.isKeyword("BETWEEN")) {
-                return new Binding(Binding.Kind.POSTFIX_OPERATOR, 4, 5,
-                        (left, right) -> null);
-            }
-            if (token.isKeyword("LIKE")) {
-                return new Binding(Binding.Kind.POSTFIX_OPERATOR, 4, 5,
-                        (left, right) -> null);
+            PredicateOperator predicate = PredicateOperator.match(token);
+            if (predicate != null) {
+                return new Binding(predicate, 4, 5, null);
             }
             if (token.type() == TokenType.CONCAT) {
                 return binding(6, 7, (left, right) -> Expression.binary(left, "||", right));
@@ -780,32 +751,29 @@ public final class SqlParser {
         }
 
         private Binding binding(int leftPower, int rightPower, java.util.function.BinaryOperator<Expression> finish) {
-            return new Binding(Binding.Kind.INFIX, leftPower, rightPower, finish);
+            return new Binding(null, leftPower, rightPower, finish);
         }
 
-        private String postfixKind(Token token) {
-            return token.text().toUpperCase(java.util.Locale.ROOT);
-        }
-
-        private Expression finishPostfix(String kind, boolean negated, Expression left) {
-            if (kind.equals("IN")) {
-                List<Expression> values = new ArrayList<>();
-                expect(TokenType.LEFT_PAREN, "expected ( after IN");
-                values.add(parseExpression(0));
-                while (consume(TokenType.COMMA)) {
+        private Expression finishPredicate(PredicateOperator predicate, int rightPower, Expression left) {
+            return switch (predicate) {
+                case IN -> {
+                    List<Expression> values = new ArrayList<>();
+                    expect(TokenType.LEFT_PAREN, "expected ( after IN");
                     values.add(parseExpression(0));
+                    while (consume(TokenType.COMMA)) {
+                        values.add(parseExpression(0));
+                    }
+                    expect(TokenType.RIGHT_PAREN, "expected ) after IN values");
+                    yield Expression.in(left, values, false);
                 }
-                expect(TokenType.RIGHT_PAREN, "expected ) after IN values");
-                return Expression.in(left, values, negated);
-            }
-            if (kind.equals("BETWEEN")) {
-                Expression low = parseExpression(5);
-                expectKeyword("AND");
-                Expression high = parseExpression(5);
-                return Expression.between(left, low, high, negated);
-            }
-            Expression pattern = parseExpression(5);
-            return Expression.pattern(left, pattern, negated);
+                case BETWEEN -> {
+                    Expression low = parseExpression(rightPower);
+                    expectKeyword("AND");
+                    Expression high = parseExpression(rightPower);
+                    yield Expression.between(left, low, high, false);
+                }
+                case LIKE -> Expression.pattern(left, parseExpression(rightPower), false);
+            };
         }
 
         private String comparisonOperator(Token token) {

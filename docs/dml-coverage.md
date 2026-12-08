@@ -42,4 +42,4 @@ The machine-readable copy used to generate this run was local-only SQLite; it is
 - MySQL supports LIMIT for UPDATE and DELETE; PostgreSQL rejects it at the clause keyword offset.
 - INSERT conflict clauses and additional statements remain rejected.
 - A clause manually added to an AST is checked again during generation, so a MySQL AST cannot generate RETURNING and a PostgreSQL AST cannot generate UPDATE/DELETE LIMIT.
-- The shared expression path supports IN, BETWEEN, and LIKE. A leading NOT before these predicates is a known SELECT-path limitation and is rejected with a positioned error rather than producing a silently lost predicate; widening that support should be tracked separately.
+- Both dialects support `IN` with an expression list, `BETWEEN` with two bounds, and `LIKE` with a pattern expression, including their negated forms. Each negated form uses the binding rules and positioned errors of its positive form.

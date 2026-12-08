@@ -2,6 +2,7 @@ package com.parsejet.sql.ast;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 public abstract class Expression {
@@ -437,7 +438,7 @@ public abstract class Expression {
         }
     }
 
-    static final class Predicate extends Expression {
+    public static final class Predicate extends Expression {
         private final String kind;
         private final boolean negated;
         private Expression operand;
@@ -457,6 +458,22 @@ public abstract class Expression {
             this.pattern = pattern;
             this.low = low;
             this.high = high;
+            operand.attach(this);
+        }
+
+        public Expression operand() {
+            return operand;
+        }
+
+        @Override
+        protected void replaceChild(Expression child, Expression replacement) {
+            if (child != operand) {
+                throw new IllegalArgumentException("expression is not a direct child");
+            }
+            Objects.requireNonNull(replacement);
+            operand.attach(null);
+            operand = replacement;
+            operand.attach(this);
         }
 
         @Override

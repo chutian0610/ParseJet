@@ -500,7 +500,10 @@ public final class SqlParser {
                     }
                     next();
                     if (binding.predicate != null) {
-                        left = finishPredicate(binding.predicate, binding.rightPower, left);
+                        if (binding.negated) {
+                            next();
+                        }
+                        left = finishPredicate(binding.predicate, binding.negated, binding.rightPower, left);
                         continue;
                     }
                     Expression right = parseExpression(binding.rightPower);
@@ -709,7 +712,7 @@ public final class SqlParser {
             }
         }
 
-        private record Binding(PredicateOperator predicate, int leftPower, int rightPower,
+        private record Binding(PredicateOperator predicate, boolean negated, int leftPower, int rightPower,
                                java.util.function.BinaryOperator<Expression> finish) {
         }
 
@@ -733,9 +736,10 @@ public final class SqlParser {
                 expectKeyword("NULL");
                 return binding(4, 5, (left, right) -> Expression.isNull(left, isNotNull));
             }
-            PredicateOperator predicate = PredicateOperator.match(token);
+            boolean negated = token.isKeyword("NOT");
+            PredicateOperator predicate = PredicateOperator.match(negated ? lexer.peek() : token);
             if (predicate != null) {
-                return new Binding(predicate, 4, 5, null);
+                return new Binding(predicate, negated, 4, 5, null);
             }
             if (token.type() == TokenType.CONCAT) {
                 return binding(6, 7, (left, right) -> Expression.binary(left, "||", right));
@@ -751,10 +755,11 @@ public final class SqlParser {
         }
 
         private Binding binding(int leftPower, int rightPower, java.util.function.BinaryOperator<Expression> finish) {
-            return new Binding(null, leftPower, rightPower, finish);
+            return new Binding(null, false, leftPower, rightPower, finish);
         }
 
-        private Expression finishPredicate(PredicateOperator predicate, int rightPower, Expression left) {
+        private Expression finishPredicate(PredicateOperator predicate, boolean negated, int rightPower,
+                                           Expression left) {
             return switch (predicate) {
                 case IN -> {
                     List<Expression> values = new ArrayList<>();
@@ -764,15 +769,15 @@ public final class SqlParser {
                         values.add(parseExpression(0));
                     }
                     expect(TokenType.RIGHT_PAREN, "expected ) after IN values");
-                    yield Expression.in(left, values, false);
+                    yield Expression.in(left, values, negated);
                 }
                 case BETWEEN -> {
                     Expression low = parseExpression(rightPower);
                     expectKeyword("AND");
                     Expression high = parseExpression(rightPower);
-                    yield Expression.between(left, low, high, false);
+                    yield Expression.between(left, low, high, negated);
                 }
-                case LIKE -> Expression.pattern(left, parseExpression(rightPower), false);
+                case LIKE -> Expression.pattern(left, parseExpression(rightPower), negated);
             };
         }
 
@@ -887,6 +892,15 @@ public final class SqlParser {
 
         private int offset() {
             return offset;
+        }
+
+        private Token peek() {
+            int savedOffset = offset;
+            try {
+                return next();
+            } finally {
+                offset = savedOffset;
+            }
         }
 
         private Token next() {

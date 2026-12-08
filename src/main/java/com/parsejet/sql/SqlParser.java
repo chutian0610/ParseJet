@@ -100,10 +100,14 @@ public final class SqlParser {
         }
 
         private Query parseQuery() {
+            return parseQuery(true);
+        }
+
+        private Query parseQuery(boolean allowLimit) {
             enter();
             try {
                 Query query = new Query(parseQueryBody());
-                parseOrderLimitOffset(query);
+                parseOrderLimitOffset(query, allowLimit);
                 return query;
             } finally {
                 depth--;
@@ -428,7 +432,7 @@ public final class SqlParser {
             return new Table(name.text(), alias);
         }
 
-        private void parseOrderLimitOffset(Query query) {
+        private void parseOrderLimitOffset(Query query, boolean allowLimit) {
             if (current.isKeyword("ORDER")) {
                 next();
                 expectKeyword("BY");
@@ -451,6 +455,9 @@ public final class SqlParser {
                 } while (consume(TokenType.COMMA));
             }
             if (current.isKeyword("LIMIT")) {
+                if (!allowLimit) {
+                    throw unsupported("LIMIT is not supported in MySQL IN subqueries", current);
+                }
                 next();
                 query.limit(parseExpression(0));
                 if (dialect == Dialect.MYSQL_8_4 && consume(TokenType.COMMA)) {
@@ -762,8 +769,13 @@ public final class SqlParser {
                                            Expression left) {
             return switch (predicate) {
                 case IN -> {
-                    List<Expression> values = new ArrayList<>();
                     expect(TokenType.LEFT_PAREN, "expected ( after IN");
+                    if (current.isKeyword("SELECT")) {
+                        Query subquery = parseQuery(dialect != Dialect.MYSQL_8_4);
+                        expect(TokenType.RIGHT_PAREN, "expected ) after IN subquery");
+                        yield Expression.inSubquery(left, subquery, negated);
+                    }
+                    List<Expression> values = new ArrayList<>();
                     values.add(parseExpression(0));
                     while (consume(TokenType.COMMA)) {
                         values.add(parseExpression(0));

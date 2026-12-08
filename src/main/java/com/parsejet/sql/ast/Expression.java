@@ -86,15 +86,19 @@ public abstract class Expression {
     }
 
     public static Expression in(Expression operand, List<Expression> values, boolean negated) {
-        return new Predicate("IN", negated, operand, null, values, null, null, null);
+        return new Predicate("IN", negated, operand, values, null);
+    }
+
+    public static Expression inSubquery(Expression operand, Query subquery, boolean negated) {
+        return new Predicate("IN", negated, operand, List.of(), Objects.requireNonNull(subquery));
     }
 
     public static Expression between(Expression operand, Expression low, Expression high, boolean negated) {
-        return new Predicate("BETWEEN", negated, operand, null, List.of(low, high), null, null, null);
+        return new Predicate("BETWEEN", negated, operand, List.of(low, high), null);
     }
 
     public static Expression pattern(Expression operand, Expression pattern, boolean negated) {
-        return new Predicate("LIKE", negated, operand, null, List.of(pattern), null, null, null);
+        return new Predicate("LIKE", negated, operand, List.of(pattern), null);
     }
 
     public static Expression unary(String operator, Expression operand) {
@@ -106,7 +110,7 @@ public abstract class Expression {
     }
 
     public static Expression isNull(Expression operand, boolean negated) {
-        return new Predicate("IS NULL", negated, operand, null, List.of(), null, null, null);
+        return new Predicate("IS NULL", negated, operand, List.of(), null);
     }
 
     public record WhenClause(Expression condition, Expression result) {
@@ -442,27 +446,25 @@ public abstract class Expression {
         private final String kind;
         private final boolean negated;
         private Expression operand;
-        private final Expression right;
         private final List<Expression> values;
-        private final String pattern;
-        private final Expression low;
-        private final Expression high;
+        private final Query subquery;
 
-        private Predicate(String kind, boolean negated, Expression operand, Expression right,
-                          List<Expression> values, String pattern, Expression low, Expression high) {
+        private Predicate(String kind, boolean negated, Expression operand, List<Expression> values, Query subquery) {
             this.kind = kind;
             this.negated = negated;
             this.operand = operand;
-            this.right = right;
             this.values = values;
-            this.pattern = pattern;
-            this.low = low;
-            this.high = high;
+            this.subquery = subquery;
             operand.attach(this);
         }
 
         public Expression operand() {
             return operand;
+        }
+
+        /** Returns the query used directly as an IN or NOT IN operand, if present. */
+        public Optional<Query> subquery() {
+            return Optional.ofNullable(subquery);
         }
 
         @Override
@@ -480,7 +482,8 @@ public abstract class Expression {
         public String generate() {
             String not = negated ? " NOT" : "";
             return switch (kind) {
-                case "IN" -> operand.generate() + not + " IN (" + join(values) + ")";
+                case "IN" -> operand.generate() + not + " IN ("
+                        + (subquery == null ? join(values) : subquery.generate()) + ")";
                 case "BETWEEN" -> operand.generate() + not + " BETWEEN " + values.get(0).generate()
                         + " AND " + values.get(1).generate();
                 case "LIKE" -> operand.generate() + not + " LIKE " + values.get(0).generate();

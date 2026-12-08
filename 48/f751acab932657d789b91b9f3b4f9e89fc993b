@@ -1,0 +1,27 @@
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_a66cbff9178e3f::t_9c6651c1c6385d 109,236,243,245,249-254,256
+src/test/java/com/parsejet/sql/CteSetOperationTest.java
+  s_a66cbff9178e3f::t_9dd431da181d7e 6-11,19-41
+  s_a66cbff9178e3f::t_968c2de7f38563 1-5,12-18,42-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "48f751acab932657d789b91b9f3b4f9e89fc993b",
+  "prompts": {},
+  "sessions": {
+    "s_a66cbff9178e3f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25470-78b9-7e61-bc60-3cd6d24e870c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_968c2de7f38563": 42,
+    "t_9c6651c1c6385d": 42,
+    "t_9dd431da181d7e": 42
+  }
+}

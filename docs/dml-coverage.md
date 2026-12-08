@@ -43,4 +43,4 @@ The machine-readable copy used to generate this run was local-only SQLite; it is
 - INSERT conflict clauses and additional statements remain rejected.
 - A clause manually added to an AST is checked again during generation, so a MySQL AST cannot generate RETURNING and a PostgreSQL AST cannot generate UPDATE/DELETE LIMIT.
 - Both dialects support `IN` with an expression list, `BETWEEN` with two bounds, and `LIKE` with a pattern expression, including their negated forms. Each negated form uses the binding rules and positioned errors of its positive form.
-- Both dialects support `IN (SELECT …)` and `NOT IN (SELECT …)` in SELECT and DML expressions. Callers can access and rewrite the query through `Expression.Predicate.subquery()`. MySQL rejects a top-level `LIMIT` in this form at the `LIMIT` keyword, while PostgreSQL accepts it.
+- Both dialects support `IN` and `NOT IN` with a direct subquery starting with `SELECT` or `WITH` in SELECT and DML expressions. Callers can access and rewrite the query through `Expression.Predicate.subquery()`. MySQL rejects a top-level `LIMIT` in this form at the `LIMIT` keyword, while PostgreSQL accepts it.

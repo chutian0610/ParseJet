@@ -749,7 +749,7 @@ public final class SqlParser {
             return switch (predicate) {
                 case IN -> {
                     expect(TokenType.LEFT_PAREN, "expected ( after IN");
-                    if (current.isKeyword("SELECT")) {
+                    if (current.isKeyword("SELECT") || current.isKeyword("WITH")) {
                         Query subquery = parseQuery(dialect != Dialect.MYSQL_8_4);
                         expect(TokenType.RIGHT_PAREN, "expected ) after IN subquery");
                         yield Expression.inSubquery(left, subquery, negated);

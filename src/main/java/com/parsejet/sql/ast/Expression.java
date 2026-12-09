@@ -2,6 +2,7 @@ package com.parsejet.sql.ast;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -35,6 +36,46 @@ public abstract class Expression {
 
     private String renderArgument() {
         return isStar() ? "*" : generate();
+    }
+
+    private enum Precedence {
+        UNKNOWN, OR, AND, NOT, PREDICATE, PIPES, ADDITIVE, MULTIPLICATIVE, SIGN, PRIMARY
+    }
+
+    private static Precedence precedenceOf(Expression expression) {
+        if (expression instanceof Binary binary) {
+            return switch (binary.operator.toUpperCase(Locale.ROOT)) {
+                case "OR" -> Precedence.OR;
+                case "AND" -> Precedence.AND;
+                case "=", "<>", "!=", "<", "<=", ">", ">=" -> Precedence.PREDICATE;
+                case "||" -> Precedence.PIPES;
+                case "+", "-" -> Precedence.ADDITIVE;
+                case "*", "/", "%" -> Precedence.MULTIPLICATIVE;
+                default -> Precedence.UNKNOWN;
+            };
+        }
+        if (expression instanceof Unary unary) {
+            return switch (unary.operator.toUpperCase(Locale.ROOT)) {
+                case "NOT" -> Precedence.NOT;
+                case "+", "-" -> Precedence.SIGN;
+                default -> Precedence.UNKNOWN;
+            };
+        }
+        return expression instanceof Predicate ? Precedence.PREDICATE : Precedence.PRIMARY;
+    }
+
+    private static String renderOperand(Expression operand, Precedence parent, boolean groupEqual) {
+        String sql = operand.generate();
+        Precedence child = precedenceOf(operand);
+        if (child == Precedence.PRIMARY) {
+            return sql;
+        }
+        boolean mixedPipes = child != parent && (child == Precedence.PIPES || parent == Precedence.PIPES);
+        if (parent == Precedence.UNKNOWN || mixedPipes || child.compareTo(parent) < 0
+                || (child == parent && (groupEqual || parent == Precedence.PREDICATE))) {
+            return "(" + sql + ")";
+        }
+        return sql;
     }
 
     protected boolean isStar() {
@@ -384,7 +425,15 @@ public abstract class Expression {
 
         @Override
         public String generate() {
-            return operator.equals("NOT") ? operator + " " + operand.generate() : operator + operand.generate();
+            Precedence precedence = precedenceOf(this);
+            if (precedence == Precedence.NOT) {
+                return operator + " " + renderOperand(operand, precedence, false);
+            }
+            String sql = renderOperand(operand, precedence, true);
+            if (operator.equals("-") && sql.startsWith("-")) {
+                return "-(" + sql + ")";
+            }
+            return operator + sql;
         }
     }
 
@@ -438,7 +487,9 @@ public abstract class Expression {
 
         @Override
         public String generate() {
-            return left.generate() + " " + operator + " " + right.generate();
+            Precedence precedence = precedenceOf(this);
+            return renderOperand(left, precedence, false) + " " + operator + " "
+                    + renderOperand(right, precedence, true);
         }
     }
 
@@ -480,14 +531,16 @@ public abstract class Expression {
 
         @Override
         public String generate() {
+            String left = renderOperand(operand, Precedence.PREDICATE, false);
             String not = negated ? " NOT" : "";
             return switch (kind) {
-                case "IN" -> operand.generate() + not + " IN ("
+                case "IN" -> left + not + " IN ("
                         + (subquery == null ? join(values) : subquery.generate()) + ")";
-                case "BETWEEN" -> operand.generate() + not + " BETWEEN " + values.get(0).generate()
-                        + " AND " + values.get(1).generate();
-                case "LIKE" -> operand.generate() + not + " LIKE " + values.get(0).generate();
-                case "IS NULL" -> operand.generate() + " IS " + (negated ? "NOT NULL" : "NULL");
+                case "BETWEEN" -> left + not + " BETWEEN "
+                        + renderOperand(values.get(0), Precedence.PREDICATE, false)
+                        + " AND " + renderOperand(values.get(1), Precedence.PREDICATE, false);
+                case "LIKE" -> left + not + " LIKE " + renderOperand(values.get(0), Precedence.PREDICATE, false);
+                case "IS NULL" -> left + " IS " + (negated ? "NOT NULL" : "NULL");
                 default -> throw new IllegalStateException("unknown predicate: " + kind);
             };
         }

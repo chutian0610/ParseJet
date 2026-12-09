@@ -1,11 +1,11 @@
 package com.parsejet.sql;
 
-import com.parsejet.sql.ExpressionPrecedence.PredicateShape;
 import com.parsejet.sql.ast.Cte;
 import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.DerivedTable;
 import com.parsejet.sql.ast.InsertStatement;
 import com.parsejet.sql.ast.Expression;
+import com.parsejet.sql.ast.Expression.PredicateShape;
 import com.parsejet.sql.ast.Join;
 import com.parsejet.sql.ast.OrderItem;
 import com.parsejet.sql.ast.Query;
@@ -695,24 +695,7 @@ public final class SqlParser {
             return window;
         }
 
-        private enum PredicateOperator {
-            IN, BETWEEN, LIKE;
-
-            private static PredicateOperator match(Token token) {
-                if (token.isKeyword("IN")) {
-                    return token.text().toUpperCase(java.util.Locale.ROOT).equals("IN") ? IN : LIKE;
-                }
-                if (token.isKeyword("BETWEEN")) {
-                    return BETWEEN;
-                }
-                if (token.isKeyword("LIKE")) {
-                    return LIKE;
-                }
-                return null;
-            }
-        }
-
-        private record Binding(PredicateOperator predicate, boolean negated, int leftPower, int rightPower,
+        private record Binding(PredicateShape predicate, boolean negated, int leftPower, int rightPower,
                                java.util.function.BinaryOperator<Expression> finish) {
         }
 
@@ -729,11 +712,11 @@ public final class SqlParser {
                         (left, right) -> Expression.binary(left, operator, right));
             }
             boolean negated = token.isKeyword("NOT");
-            PredicateOperator predicate = PredicateOperator.match(negated ? lexer.peek() : token);
+            PredicateShape predicate = predicateShape(negated ? lexer.peek() : token);
             if (predicate != null) {
                 return new Binding(predicate, negated,
-                        ExpressionPrecedence.PREDICATE.leftBinding(dialect, predicateShape(predicate)),
-                        ExpressionPrecedence.PREDICATE.rightBinding(dialect, predicateShape(predicate)), null);
+                        ExpressionPrecedence.PREDICATE.leftBinding(dialect, predicate),
+                        ExpressionPrecedence.PREDICATE.rightBinding(dialect, predicate), null);
             }
             if (token.type() == TokenType.CONCAT) {
                 return binding(ExpressionPrecedence.PIPES, (left, right) -> Expression.binary(left, "||", right));
@@ -762,15 +745,21 @@ public final class SqlParser {
             return new Binding(null, false, leftPower, precedence.rightBinding(dialect), finish);
         }
 
-        private PredicateShape predicateShape(PredicateOperator predicate) {
-            return switch (predicate) {
-                case IN -> PredicateShape.IN;
-                case BETWEEN -> PredicateShape.BETWEEN;
-                case LIKE -> PredicateShape.LIKE;
-            };
+        private PredicateShape predicateShape(Token token) {
+            if (token.isKeyword("IN")) {
+                return token.text().toUpperCase(java.util.Locale.ROOT).equals("IN")
+                        ? PredicateShape.IN : PredicateShape.LIKE;
+            }
+            if (token.isKeyword("BETWEEN")) {
+                return PredicateShape.BETWEEN;
+            }
+            if (token.isKeyword("LIKE")) {
+                return PredicateShape.LIKE;
+            }
+            return null;
         }
 
-        private Expression finishPredicate(PredicateOperator predicate, boolean negated, int rightPower,
+        private Expression finishPredicate(PredicateShape predicate, boolean negated, int rightPower,
                                            Expression left) {
             return switch (predicate) {
                 case IN -> {
@@ -795,6 +784,8 @@ public final class SqlParser {
                     yield Expression.between(left, low, high, negated);
                 }
                 case LIKE -> Expression.pattern(left, parseExpression(rightPower), negated);
+                case COMPARISON, IS_NULL -> throw new IllegalStateException(
+                        "direct infix parsing does not produce " + predicate);
             };
         }
 

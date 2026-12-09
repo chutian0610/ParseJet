@@ -1,5 +1,6 @@
 package com.parsejet.sql;
 
+import com.parsejet.sql.ast.Expression;
 import java.util.Locale;
 
 /**
@@ -16,14 +17,6 @@ public enum ExpressionPrecedence {
     MULTIPLICATIVE(7),
     SIGN(8),
     PRIMARY(9);
-
-    public enum PredicateShape {
-        COMPARISON,
-        IS_NULL,
-        IN,
-        BETWEEN,
-        LIKE
-    }
 
     private final int renderRank;
 
@@ -66,22 +59,22 @@ public enum ExpressionPrecedence {
         };
     }
 
-    public int leftBinding(Dialect dialect, PredicateShape predicateShape) {
+    public int leftBinding(Dialect dialect, Expression.PredicateShape predicateShape) {
         if (this != PREDICATE) {
             return leftBinding(dialect);
         }
         if (dialect == Dialect.POSTGRESQL_18) {
-            return predicateShape == PredicateShape.COMPARISON
-                    || predicateShape == PredicateShape.IS_NULL ? 4 : 5;
+            return predicateShape == Expression.PredicateShape.COMPARISON
+                    || predicateShape == Expression.PredicateShape.IS_NULL ? 4 : 5;
         }
-        return predicateShape == PredicateShape.BETWEEN ? 3 : 4;
+        return predicateShape == Expression.PredicateShape.BETWEEN ? 3 : 4;
     }
 
     public int rightBinding(Dialect dialect) {
         return leftBinding(dialect) + 1;
     }
 
-    public int rightBinding(Dialect dialect, PredicateShape predicateShape) {
+    public int rightBinding(Dialect dialect, Expression.PredicateShape predicateShape) {
         return leftBinding(dialect, predicateShape) + 1;
     }
 

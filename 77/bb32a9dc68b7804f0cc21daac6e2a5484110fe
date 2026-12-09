@@ -1,0 +1,26 @@
+spec/spec-design-parsejet-parser.md
+  s_cba34d77d1b781::t_3c82c8ec76f409 5,128
+docs/superpowers/specs/2026-12-09-strict-core-untrusted-sql-boundary-design.md
+  s_cba34d77d1b781::t_3c82c8ec76f409 5,55,158
+docs/adr/0001-strict-core-untrusted-sql-boundary.md
+  s_cba34d77d1b781::t_3c82c8ec76f409 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "77bb32a9dc68b7804f0cc21daac6e2a5484110fe",
+  "prompts": {},
+  "sessions": {
+    "s_cba34d77d1b781": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25565-a207-7f11-8acc-c6946bdf57d1",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_3c82c8ec76f409": 47
+  }
+}

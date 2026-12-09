@@ -1,0 +1,35 @@
+src/test/java/com/parsejet/sql/ExpressionGroupingTest.java
+  s_cba34d77d1b781::t_8814f59bb774c1 1-35,38-51,55-67,82-97
+  s_cba34d77d1b781::t_7b781741a2c729 36,53-54
+  s_cba34d77d1b781::t_bce2cc351bac25 37,52,68-81
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_cba34d77d1b781::t_052bffa86f4736 5,41-80,428-431,490-492,534,537,539-543
+  s_cba34d77d1b781::t_33640edcc74278 432-436
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_cba34d77d1b781::t_e144e1794081e6 513,517,521,728-734,737-738
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c7ff04778b335f9ae863de581c3801089d6fae7e",
+  "prompts": {},
+  "sessions": {
+    "s_cba34d77d1b781": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25565-a207-7f11-8acc-c6946bdf57d1",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_052bffa86f4736": 7,
+    "t_33640edcc74278": 7,
+    "t_7b781741a2c729": 7,
+    "t_8814f59bb774c1": 7,
+    "t_bce2cc351bac25": 7,
+    "t_c6a048756c3f11": 8,
+    "t_e144e1794081e6": 7
+  }
+}

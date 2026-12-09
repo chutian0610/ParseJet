@@ -15,6 +15,7 @@ Shared vocabulary for the parser API, benchmarks and agent reviews. Add a term w
 | Ast | Successful `ParseResult` carrying its dialect and `Statement`. |
 | ParseError | Failed `ParseResult` carrying a source offset, reason, and calculated line and column. |
 | Normalized SQL | Dialect-aware SQL generated from an AST; quoted identifiers and semantic structure remain visible. |
+| Expression precedence family | Shared parser and renderer classification for an operator; declared in `ExpressionPrecedence` and documented in `docs/expression-coverage.md`. |
 
 ## Benchmarks
 

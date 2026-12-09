@@ -1,8 +1,8 @@
 package com.parsejet.sql.ast;
 
+import com.parsejet.sql.ExpressionPrecedence;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -30,6 +30,19 @@ public abstract class Expression {
         this.parent = parent;
     }
 
+    ExpressionPrecedence precedence() {
+        if (this instanceof Binary binary) {
+            return ExpressionPrecedence.forBinaryOperator(binary.operator);
+        }
+        if (this instanceof Unary unary) {
+            return ExpressionPrecedence.forUnaryOperator(unary.operator);
+        }
+        if (this instanceof Predicate) {
+            return ExpressionPrecedence.PREDICATE;
+        }
+        return ExpressionPrecedence.PRIMARY;
+    }
+
     static String join(List<Expression> expressions) {
         return String.join(", ", expressions.stream().map(Expression::renderArgument).toList());
     }
@@ -38,41 +51,13 @@ public abstract class Expression {
         return isStar() ? "*" : generate();
     }
 
-    private enum Precedence {
-        UNKNOWN, OR, AND, NOT, PREDICATE, PIPES, ADDITIVE, MULTIPLICATIVE, SIGN, PRIMARY
-    }
-
-    private static Precedence precedenceOf(Expression expression) {
-        if (expression instanceof Binary binary) {
-            return switch (binary.operator.toUpperCase(Locale.ROOT)) {
-                case "OR" -> Precedence.OR;
-                case "AND" -> Precedence.AND;
-                case "=", "<>", "!=", "<", "<=", ">", ">=" -> Precedence.PREDICATE;
-                case "||" -> Precedence.PIPES;
-                case "+", "-" -> Precedence.ADDITIVE;
-                case "*", "/", "%" -> Precedence.MULTIPLICATIVE;
-                default -> Precedence.UNKNOWN;
-            };
-        }
-        if (expression instanceof Unary unary) {
-            return switch (unary.operator.toUpperCase(Locale.ROOT)) {
-                case "NOT" -> Precedence.NOT;
-                case "+", "-" -> Precedence.SIGN;
-                default -> Precedence.UNKNOWN;
-            };
-        }
-        return expression instanceof Predicate ? Precedence.PREDICATE : Precedence.PRIMARY;
-    }
-
-    private static String renderOperand(Expression operand, Precedence parent, boolean groupEqual) {
+    private static String renderOperand(Expression operand, ExpressionPrecedence parent, boolean groupEqual) {
         String sql = operand.generate();
-        Precedence child = precedenceOf(operand);
-        if (child == Precedence.PRIMARY) {
+        ExpressionPrecedence child = operand.precedence();
+        if (child == ExpressionPrecedence.PRIMARY) {
             return sql;
         }
-        boolean mixedPipes = child != parent && (child == Precedence.PIPES || parent == Precedence.PIPES);
-        if (parent == Precedence.UNKNOWN || mixedPipes || child.compareTo(parent) < 0
-                || (child == parent && (groupEqual || parent == Precedence.PREDICATE))) {
+        if (child.groupsForRender(parent, groupEqual)) {
             return "(" + sql + ")";
         }
         return sql;
@@ -425,8 +410,8 @@ public abstract class Expression {
 
         @Override
         public String generate() {
-            Precedence precedence = precedenceOf(this);
-            if (precedence == Precedence.NOT) {
+            ExpressionPrecedence precedence = precedence();
+            if (precedence == ExpressionPrecedence.NOT) {
                 return operator + " " + renderOperand(operand, precedence, false);
             }
             String sql = renderOperand(operand, precedence, true);
@@ -487,7 +472,7 @@ public abstract class Expression {
 
         @Override
         public String generate() {
-            Precedence precedence = precedenceOf(this);
+            ExpressionPrecedence precedence = precedence();
             return renderOperand(left, precedence, false) + " " + operator + " "
                     + renderOperand(right, precedence, true);
         }
@@ -513,6 +498,18 @@ public abstract class Expression {
             return operand;
         }
 
+        public String kind() {
+            return kind;
+        }
+
+        public boolean negated() {
+            return negated;
+        }
+
+        public List<Expression> values() {
+            return List.copyOf(values);
+        }
+
         /** Returns the query used directly as an IN or NOT IN operand, if present. */
         public Optional<Query> subquery() {
             return Optional.ofNullable(subquery);
@@ -531,15 +528,16 @@ public abstract class Expression {
 
         @Override
         public String generate() {
-            String left = renderOperand(operand, Precedence.PREDICATE, false);
+            String left = renderOperand(operand, ExpressionPrecedence.PREDICATE, false);
             String not = negated ? " NOT" : "";
             return switch (kind) {
                 case "IN" -> left + not + " IN ("
                         + (subquery == null ? join(values) : subquery.generate()) + ")";
                 case "BETWEEN" -> left + not + " BETWEEN "
-                        + renderOperand(values.get(0), Precedence.PREDICATE, false)
-                        + " AND " + renderOperand(values.get(1), Precedence.PREDICATE, false);
-                case "LIKE" -> left + not + " LIKE " + renderOperand(values.get(0), Precedence.PREDICATE, false);
+                        + renderOperand(values.get(0), ExpressionPrecedence.PREDICATE, false)
+                        + " AND " + renderOperand(values.get(1), ExpressionPrecedence.PREDICATE, false);
+                case "LIKE" -> left + not + " LIKE "
+                        + renderOperand(values.get(0), ExpressionPrecedence.PREDICATE, false);
                 case "IS NULL" -> left + " IS " + (negated ? "NOT NULL" : "NULL");
                 default -> throw new IllegalStateException("unknown predicate: " + kind);
             };

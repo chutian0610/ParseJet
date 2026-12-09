@@ -1,0 +1,184 @@
+package com.parsejet.sql;
+
+import static com.parsejet.sql.ExpressionPrecedence.ADDITIVE;
+import static com.parsejet.sql.ExpressionPrecedence.AND;
+import static com.parsejet.sql.ExpressionPrecedence.MULTIPLICATIVE;
+import static com.parsejet.sql.ExpressionPrecedence.NOT;
+import static com.parsejet.sql.ExpressionPrecedence.OR;
+import static com.parsejet.sql.ExpressionPrecedence.PIPES;
+import static com.parsejet.sql.ExpressionPrecedence.PREDICATE;
+import static com.parsejet.sql.ExpressionPrecedence.SIGN;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+
+import com.parsejet.sql.ast.Expression;
+import com.parsejet.sql.ast.Query;
+import com.parsejet.sql.ast.SelectBody;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.StringJoiner;
+import org.junit.jupiter.api.Test;
+
+class ExpressionPrecedenceEquivalenceTest {
+    @Test
+    void exposesTheDialectBindingContractUsedByParsingAndRendering() {
+        assertEquals(1, OR.leftBinding(Dialect.POSTGRESQL_18));
+        assertEquals(2, AND.leftBinding(Dialect.POSTGRESQL_18));
+        assertEquals(3, NOT.prefixOperandBinding());
+        assertEquals(4, PREDICATE.leftBinding(Dialect.POSTGRESQL_18,
+                ExpressionPrecedence.PredicateShape.COMPARISON));
+        assertEquals(5, PREDICATE.leftBinding(Dialect.POSTGRESQL_18,
+                ExpressionPrecedence.PredicateShape.IN));
+        assertEquals(6, PIPES.leftBinding(Dialect.POSTGRESQL_18));
+        assertEquals(7, ADDITIVE.leftBinding(Dialect.POSTGRESQL_18));
+        assertEquals(9, MULTIPLICATIVE.leftBinding(Dialect.POSTGRESQL_18));
+        assertEquals(10, SIGN.prefixOperandBinding());
+
+        assertEquals(1, OR.leftBinding(Dialect.MYSQL_8_4));
+        assertEquals(1, PIPES.leftBinding(Dialect.MYSQL_8_4));
+        assertEquals(2, AND.leftBinding(Dialect.MYSQL_8_4));
+        assertEquals(3, PREDICATE.leftBinding(Dialect.MYSQL_8_4,
+                ExpressionPrecedence.PredicateShape.BETWEEN));
+        assertEquals(4, PREDICATE.leftBinding(Dialect.MYSQL_8_4,
+                ExpressionPrecedence.PredicateShape.COMPARISON));
+        assertEquals(4, PREDICATE.leftBinding(Dialect.MYSQL_8_4,
+                ExpressionPrecedence.PredicateShape.IN));
+        assertEquals(10, SIGN.prefixOperandBinding());
+    }
+
+    @Test
+    void preservesStructureForGeneratedExpressionCombinations() {
+        List<Expression> expressions = expressionPool();
+        int checked = 0;
+        for (SqlParser parser : parsers()) {
+            for (Expression expression : expressions) {
+                assertStructuralRoundTrip(parser, expression);
+                checked++;
+            }
+        }
+        assertEquals(2 * expressions.size(), checked);
+    }
+
+    private static List<SqlParser> parsers() {
+        return List.of(SqlParser.postgreSql18(), SqlParser.mySql84());
+    }
+
+    private static void assertStructuralRoundTrip(SqlParser parser, Expression expected) {
+        String sql = "SELECT * FROM t WHERE " + expected.generate();
+        Ast ast = assertInstanceOf(Ast.class, parser.parseSingle(sql), sql);
+        SelectBody select = assertInstanceOf(SelectBody.class, ast.asSelectStatement().query().body(), sql);
+        Expression parsed = select.where().orElseThrow();
+        assertEquals(structure(expected), structure(parsed), sql);
+
+        String generated = SqlGenerator.generate(ast);
+        Ast reparsed = assertInstanceOf(Ast.class, parser.parseSingle(generated), generated);
+        SelectBody reparsedSelect = assertInstanceOf(
+                SelectBody.class, reparsed.asSelectStatement().query().body(), generated);
+        assertEquals(structure(parsed), structure(reparsedSelect.where().orElseThrow()), generated);
+        assertEquals(generated, SqlGenerator.generate(reparsed), generated);
+    }
+
+    private static List<Expression> expressionPool() {
+        Expression one = Expression.numericLiteral("1");
+        Expression two = Expression.numericLiteral("2");
+        Expression three = Expression.numericLiteral("3");
+        Expression a = Expression.identifier(null, "a");
+        Expression b = Expression.identifier(null, "b");
+        Expression text = Expression.stringLiteral("x", Expression.QuoteStyle.SINGLE);
+        List<Expression> bases = List.of(one, two, a, b, text, Expression.booleanLiteral(true));
+        List<Expression> expressions = new ArrayList<>(bases);
+
+        for (Expression base : bases) {
+            expressions.add(Expression.unary("NOT", base));
+            expressions.add(Expression.unary("-", base));
+        }
+        for (String operator : operators()) {
+            for (Expression left : bases) {
+                for (Expression right : bases) {
+                    expressions.add(combine(left, operator, right, three));
+                }
+            }
+        }
+
+        Expression left = Expression.binary(a, "+", b);
+        Expression right = Expression.binary(a, "*", b);
+        Expression pipes = Expression.binary(a, "||", b);
+        Expression comparison = Expression.binary(a, "=", b);
+        for (String operator : operators()) {
+            expressions.add(combine(left, operator, right, three));
+            expressions.add(combine(pipes, operator, comparison, three));
+            expressions.add(combine(comparison, operator, pipes, three));
+            expressions.add(combine(Expression.unary("NOT", a), operator,
+                    Expression.unary("-", b), three));
+        }
+        return expressions;
+    }
+
+    private static List<String> operators() {
+        return List.of(
+                "OR",
+                "AND",
+                "=",
+                "<>",
+                "<",
+                "<=",
+                ">",
+                ">=",
+                "||",
+                "+",
+                "-",
+                "*",
+                "/",
+                "%",
+                "IN",
+                "NOT IN",
+                "BETWEEN",
+                "NOT BETWEEN",
+                "LIKE",
+                "NOT LIKE",
+                "IS NULL",
+                "IS NOT NULL");
+    }
+
+    private static Expression combine(Expression left, String operator, Expression right, Expression high) {
+        return switch (operator) {
+            case "OR", "AND", "=", "<>", "<", "<=", ">", ">=", "||", "+", "-", "*", "/", "%" ->
+                    Expression.binary(left, operator, right);
+            case "IN" -> Expression.in(left, List.of(right), false);
+            case "NOT IN" -> Expression.in(left, List.of(right), true);
+            case "BETWEEN" -> Expression.between(left, right, high, false);
+            case "NOT BETWEEN" -> Expression.between(left, right, high, true);
+            case "LIKE" -> Expression.pattern(left, right, false);
+            case "NOT LIKE" -> Expression.pattern(left, right, true);
+            case "IS NULL" -> Expression.isNull(left, false);
+            case "IS NOT NULL" -> Expression.isNull(left, true);
+            default -> throw new IllegalArgumentException("unsupported operator: " + operator);
+        };
+    }
+
+    private static String structure(Expression expression) {
+        if (expression instanceof Expression.Literal literal) {
+            return "literal:" + literal.generate();
+        }
+        if (expression instanceof Expression.Identifier identifier) {
+            return "identifier:" + identifier.qualifier().orElse("") + ":" + identifier.name();
+        }
+        if (expression instanceof Expression.Unary unary) {
+            return "unary:" + unary.operator() + "[" + structure(unary.operand()) + "]";
+        }
+        if (expression instanceof Expression.Binary binary) {
+            return "binary:" + binary.operator() + "["
+                    + structure(binary.left()) + "," + structure(binary.right()) + "]";
+        }
+        if (expression instanceof Expression.Predicate predicate) {
+            StringJoiner values = new StringJoiner(",");
+            for (Expression value : predicate.values()) {
+                values.add(structure(value));
+            }
+            String subquery = predicate.subquery().map(Query::generate).orElse("");
+            return "predicate:" + predicate.kind() + ":" + predicate.negated() + "["
+                    + structure(predicate.operand()) + ",values[" + values + "],subquery[" + subquery + "]]";
+        }
+        throw new IllegalArgumentException("unsupported test expression: " + expression.getClass().getName());
+    }
+}

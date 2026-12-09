@@ -37,7 +37,7 @@ An AST node does not carry its dialect, so rendering uses a context-free conserv
 
 `ExpressionPrecedenceEquivalenceTest` locks the dialect binding contract and generates a deterministic expression pool:
 
-1. Build base literals, identifiers, and text.
+1. Build base literals, identifiers, text, functions, CASE, CAST, and subqueries.
 2. Apply prefix `NOT` and `-`, then enumerate supported infix and predicate combinations.
 3. Add selected depth-two combinations across precedence families.
 4. Place each generated expression in `WHERE`, generate SQL, reparse it, and compare the AST structure with the original expression for both dialects.

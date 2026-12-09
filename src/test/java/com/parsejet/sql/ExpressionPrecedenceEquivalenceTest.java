@@ -12,8 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import com.parsejet.sql.ast.Expression;
+import com.parsejet.sql.ast.QueryBody;
 import com.parsejet.sql.ast.Query;
+import com.parsejet.sql.ast.Relation;
 import com.parsejet.sql.ast.SelectBody;
+import com.parsejet.sql.ast.SelectItem;
+import com.parsejet.sql.ast.Table;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
@@ -85,7 +89,22 @@ class ExpressionPrecedenceEquivalenceTest {
         Expression a = Expression.identifier(null, "a");
         Expression b = Expression.identifier(null, "b");
         Expression text = Expression.stringLiteral("x", Expression.QuoteStyle.SINGLE);
-        List<Expression> bases = List.of(one, two, a, b, text, Expression.booleanLiteral(true));
+        SelectBody subqueryBody = new SelectBody(false);
+        subqueryBody.items().add(SelectItem.of(Expression.binary(a, "+", b)));
+        subqueryBody.from(new Table("lookup", null));
+        List<Expression> bases = List.of(
+                one,
+                two,
+                a,
+                b,
+                text,
+                Expression.booleanLiteral(true),
+                Expression.function("parse_value", List.of(Expression.binary(a, "+", b)), null),
+                Expression.cast(Expression.binary(a, "*", b), "INTEGER"),
+                Expression.caseExpression(a,
+                        List.of(new Expression.WhenClause(Expression.booleanLiteral(true), one)),
+                        Expression.binary(two, "+", three)),
+                Expression.subquery(new Query(subqueryBody)));
         List<Expression> expressions = new ArrayList<>(bases);
 
         for (Expression base : bases) {
@@ -179,6 +198,69 @@ class ExpressionPrecedenceEquivalenceTest {
             return "predicate:" + predicate.kind() + ":" + predicate.negated() + "["
                     + structure(predicate.operand()) + ",values[" + values + "],subquery[" + subquery + "]]";
         }
+        if (expression instanceof Expression.Function function) {
+            StringJoiner arguments = new StringJoiner(",");
+            for (Expression argument : function.arguments()) {
+                arguments.add(structure(argument));
+            }
+            return "function:" + function.name() + "[" + arguments + "],generated["
+                    + function.generate() + "]";
+        }
+        if (expression instanceof Expression.Cast cast) {
+            return "cast:" + cast.typeName() + "[" + structure(cast.operand()) + "]";
+        }
+        if (expression instanceof Expression.Case caseExpression) {
+            StringJoiner clauses = new StringJoiner(",");
+            for (Expression.WhenClause clause : caseExpression.whenClauses()) {
+                clauses.add(structure(clause.condition()) + "->" + structure(clause.result()));
+            }
+            String operand = caseExpression.operand()
+                    .map(ExpressionPrecedenceEquivalenceTest::structure).orElse("none");
+            String defaultValue = caseExpression.defaultValue()
+                    .map(ExpressionPrecedenceEquivalenceTest::structure).orElse("none");
+            return "case:[" + operand + "],clauses[" + clauses + "],default[" + defaultValue + "]";
+        }
+        if (expression instanceof Expression.Subquery subquery) {
+            return "subquery:" + queryStructure(subquery.query());
+        }
         throw new IllegalArgumentException("unsupported test expression: " + expression.getClass().getName());
+    }
+
+    private static String queryStructure(Query query) {
+        if (!query.ctes().isEmpty() || !query.orderBy().isEmpty()
+                || query.limit().isPresent() || query.offset().isPresent()) {
+            throw new IllegalArgumentException(
+                    "unsupported query structure for expression pool comparison");
+        }
+        return "ctes[],body[" + queryBodyStructure(query.body()) + "]";
+    }
+
+    private static String queryBodyStructure(QueryBody body) {
+        if (body instanceof SelectBody select) {
+            StringJoiner items = new StringJoiner(",");
+            for (SelectItem item : select.items()) {
+                items.add(item.isStar()
+                        ? "star:" + String.join(".", item.starQualifiers())
+                        : structure(item.expression()) + ":" + item.alias().orElse("none"));
+            }
+            StringJoiner groupBy = new StringJoiner(",");
+            for (Expression expression : select.groupBy()) {
+                groupBy.add(structure(expression));
+            }
+            return "select:distinct[" + select.distinct() + "],items[" + items + "],from["
+                    + select.from().map(ExpressionPrecedenceEquivalenceTest::relationStructure).orElse("none")
+                    + "],where["
+                    + select.where().map(ExpressionPrecedenceEquivalenceTest::structure).orElse("none")
+                    + "],group[" + groupBy + "],having["
+                    + select.having().map(ExpressionPrecedenceEquivalenceTest::structure).orElse("none") + "]";
+        }
+        throw new IllegalArgumentException("unsupported query body: " + body.getClass().getName());
+    }
+
+    private static String relationStructure(Relation relation) {
+        if (relation instanceof Table table) {
+            return "table:" + table.name() + ":" + table.alias().orElse("none");
+        }
+        throw new IllegalArgumentException("unsupported relation: " + relation.getClass().getName());
     }
 }

@@ -1,0 +1,36 @@
+GLOSSARY.md
+  s_cba34d77d1b781::t_1e8a073a59f0e4 19
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_cba34d77d1b781::t_3ac228249fe26c 8,486,698,711,715,736,748,751,754,757,762
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_cba34d77d1b781::t_7d1fae7bd22b0f 115,119,123,127,139-147
+  s_cba34d77d1b781::t_6a69cff4415a4c 490,496-498,511,521-522,553
+src/test/java/com/parsejet/sql/ExpressionPrecedenceEquivalenceTest.java
+  s_cba34d77d1b781::t_a68079c4294f11 29,31,41,43,45
+src/main/java/com/parsejet/sql/ExpressionPrecedence.java
+  s_cba34d77d1b781::t_0d593859bd0910 62,67-68,70,77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1de819e788cf1f0b5ef5cfcf49e349a055e61aa3",
+  "prompts": {},
+  "sessions": {
+    "s_cba34d77d1b781": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25565-a207-7f11-8acc-c6946bdf57d1",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0d593859bd0910": 24,
+    "t_1e8a073a59f0e4": 24,
+    "t_3ac228249fe26c": 24,
+    "t_6a69cff4415a4c": 24,
+    "t_7d1fae7bd22b0f": 24,
+    "t_a68079c4294f11": 24
+  }
+}

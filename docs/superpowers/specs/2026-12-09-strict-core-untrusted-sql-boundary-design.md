@@ -2,7 +2,7 @@
 
 ## Intent
 
-Prepare ParseJet's first externally consumable JVM release for services that receive SQL from callers or clients. The first release will parse a strict core grammar, enforce caller-configurable resource limits, report every failure with a stable position, and reject recognized unsupported statement families instead of pretending they were validated. "Safe" describes this bounded, predictable parsing behavior; it does not mean semantic danger detection. The calling service remains responsible for authorization and policy; ParseJet will provide the predictable syntactic boundary those policies need.
+Prepare ParseJet's first externally consumable JVM release for services that receive SQL from callers or clients. The first release will parse a strict core grammar, enforce caller-configurable resource limits, report every parse failure with a stable position, and reject recognized unsupported statement families instead of pretending they were validated. "Safe" describes this bounded, predictable parsing behavior; it does not mean semantic danger detection. The calling service remains responsible for authorization and policy; ParseJet will provide the predictable syntactic boundary those policies need.
 
 This design supports Issue #52.
 It was synthesized and approved as spec Issue #53.
@@ -52,7 +52,7 @@ The parser already has PostgreSQL 18 and MySQL 8.4 SELECT/DML support, positione
 
 ### 1. Strict core — selected
 
-Complete the contracts needed by an untrusted-input boundary, but support only the existing strict grammar. Recognized DDL, transaction-control, session-control, privilege, utility, and copy statements return a positioned unsupported-statement error. This gives the first release a small API, predictable behavior, and a security model the current tests can actually support.
+Complete the contracts needed by an untrusted-input boundary, but support only the existing strict grammar. Recognized DDL, transaction-control, session-control, privilege-control, and utility statements, including `COPY`, return a positioned unsupported-statement error. This gives the first release a small API, predictable behavior, and a security model the current tests can actually support.
 
 ### 2. Broad statement classifier
 
@@ -155,7 +155,7 @@ Malformed lexical input inside an unsupported statement, including an unterminat
 
 Known dialect-only constructs inside a supported family use `UNSUPPORTED_CONSTRUCT`. Examples include PostgreSQL `RETURNING` parsed with the MySQL parser and MySQL update/delete `LIMIT` parsed with the PostgreSQL parser. Unsupported syntax within an otherwise supported family that is not already a named dialect rule remains `SYNTAX`.
 
-The initial named catalog is PostgreSQL `RETURNING`, PostgreSQL `ON CONFLICT`, MySQL update/delete `LIMIT`, and MySQL `ON DUPLICATE KEY UPDATE`, each checked against the dialect that does not support it. Catalog additions may occur in minor releases; callers classify with `UNSUPPORTED_CONSTRUCT`, while `reason()` and `constructPath()` carry diagnostics.
+The initial named catalog is PostgreSQL `RETURNING`, PostgreSQL `ON CONFLICT`, MySQL update/delete `LIMIT`, and MySQL `ON DUPLICATE KEY UPDATE`, each checked against the dialect that does not support it. Catalog additions may occur in minor releases. Parse-time callers classify with `UNSUPPORTED_CONSTRUCT` and use its stable position and `reason()` diagnostics; AST-generation callers additionally receive the failing construct in `GenerationError.constructPath()`.
 
 A `WITH` clause whose top-level statement is `INSERT`, `UPDATE`, or `DELETE` remains outside the strict core in this release. It returns `UNSUPPORTED_STATEMENT` with family `OTHER_UNSUPPORTED`; the error offset is the first non-`SELECT` statement keyword after the CTE definitions.
 

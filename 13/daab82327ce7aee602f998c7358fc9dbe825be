@@ -1,0 +1,39 @@
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_cba34d77d1b781::t_ebcd05ca2b749a 787-788
+  s_cba34d77d1b781::t_11c74594523968 3,486,698,711,715,736,748-759,762
+  s_cba34d77d1b781::t_ae0ee0a921a567 718-719
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_cba34d77d1b781::t_9ecd4b2512dcfe 552-553,555,558,560-562
+  s_cba34d77d1b781::t_5f3608f5224b82 115,119,123,127,139
+  s_cba34d77d1b781::t_95c504ef785925 482-490,496-497,510-521
+src/test/java/com/parsejet/sql/ExpressionPrecedenceEquivalenceTest.java
+  s_cba34d77d1b781::t_5012ad4f413e11 29,31,41,43,45
+src/main/java/com/parsejet/sql/ExpressionPrecedence.java
+  s_cba34d77d1b781::t_62ea85fbdc0ba3 3,62,67-68,70,77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "13daab82327ce7aee602f998c7358fc9dbe825be",
+  "prompts": {},
+  "sessions": {
+    "s_cba34d77d1b781": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25565-a207-7f11-8acc-c6946bdf57d1",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_11c74594523968": 24,
+    "t_5012ad4f413e11": 24,
+    "t_5f3608f5224b82": 24,
+    "t_62ea85fbdc0ba3": 24,
+    "t_95c504ef785925": 24,
+    "t_9ecd4b2512dcfe": 24,
+    "t_ae0ee0a921a567": 24,
+    "t_ebcd05ca2b749a": 24
+  }
+}

@@ -510,15 +510,15 @@ public final class SqlParser {
         private Expression parseUnary() {
             if (current.isKeyword("NOT")) {
                 next();
-                return Expression.unary("NOT", parseExpression(2));
+                return Expression.unary("NOT", parseExpression(3));
             }
             if (current.type() == TokenType.MINUS) {
                 next();
-                return Expression.unary("-", parseExpression(7));
+                return Expression.unary("-", parseExpression(10));
             }
             if (current.type() == TokenType.PLUS) {
                 next();
-                return parseExpression(7);
+                return parseExpression(10);
             }
             return parsePrimary();
         }
@@ -725,10 +725,17 @@ public final class SqlParser {
             boolean negated = token.isKeyword("NOT");
             PredicateOperator predicate = PredicateOperator.match(negated ? lexer.peek() : token);
             if (predicate != null) {
-                return new Binding(predicate, negated, 4, 5, null);
+                int leftPower = 4;
+                if (dialect == Dialect.POSTGRESQL_18) {
+                    leftPower = 5;
+                } else if (predicate == PredicateOperator.BETWEEN) {
+                    leftPower = 3;
+                }
+                return new Binding(predicate, negated, leftPower, leftPower + 1, null);
             }
             if (token.type() == TokenType.CONCAT) {
-                return binding(6, 7, (left, right) -> Expression.binary(left, "||", right));
+                int leftPower = dialect == Dialect.MYSQL_8_4 ? 1 : 6;
+                return binding(leftPower, leftPower + 1, (left, right) -> Expression.binary(left, "||", right));
             }
             if (token.type() == TokenType.PLUS || token.type() == TokenType.MINUS) {
                 String arithmeticOperator = token.text();

@@ -41,6 +41,7 @@ class ParserResourceSafetyTest {
         String sql = "SELECT " + "-".repeat(500) + "1";
         ParseError error = assertInstanceOf(ParseError.class, parser.parseSingle(sql));
 
+        assertEquals(ParseErrorKind.RESOURCE_LIMIT, error.kind());
         assertEquals("maximum nesting depth exceeded", error.reason());
         assertEquals(106, error.offset());
     }
@@ -48,9 +49,10 @@ class ParserResourceSafetyTest {
     @Test
     void rejectsExcessiveInput() {
         SqlParser parser = SqlParser.postgreSql18();
-        String sql = "SELECT " + "a".repeat(SqlParser.MAX_INPUT_LENGTH);
+        String sql = "SELECT " + "a".repeat(1_000_000);
         ParseError error = assertInstanceOf(ParseError.class, parser.parseSingle(sql));
 
+        assertEquals(ParseErrorKind.RESOURCE_LIMIT, error.kind());
         assertEquals(0, error.offset());
         assertEquals("input exceeds maximum supported length", error.reason());
     }
@@ -79,6 +81,7 @@ class ParserResourceSafetyTest {
         sql.append(")".repeat(120));
         ParseError error = assertInstanceOf(ParseError.class, parser.parseSingle(sql.toString()));
 
+        assertEquals(ParseErrorKind.RESOURCE_LIMIT, error.kind());
         assertEquals("maximum nesting depth exceeded", error.reason());
     }
 }

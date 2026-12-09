@@ -29,7 +29,7 @@ public final class DmlCorpusEquivalenceValidator {
     }
 
     private static CorpusEquivalence.Output validateResult(DmlCorpus sample, ParseFunction parser) {
-        ParseResult result = parser.parse(sample.sql());
+        ParseResult result = parser.parseSingle(sample.sql());
         if (sample.outcome() == DmlCorpus.Outcome.PARSE_ERROR) {
             CorpusEquivalence.requireError(sample.id(), sample.dialect(), sample.sql(), result,
                     error -> assertErrorCategory(sample, error));
@@ -43,7 +43,7 @@ public final class DmlCorpusEquivalenceValidator {
 
     @FunctionalInterface
     public interface ParseFunction {
-        ParseResult parse(String sql);
+        ParseResult parseSingle(String sql);
     }
 
     private static void assertErrorCategory(DmlCorpus sample, ParseError error) {

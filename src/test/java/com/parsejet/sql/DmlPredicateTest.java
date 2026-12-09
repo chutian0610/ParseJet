@@ -22,11 +22,11 @@ class DmlPredicateTest {
     }
 
     @Test
-    void generatesDmlFromManuallyConstructedAstWithoutDialect() {
+    void generatesParsedDmlWithItsOwnDialect() {
         String sql = "UPDATE account SET id = 7 LIMIT 1";
         Ast parsed = assertInstanceOf(Ast.class, SqlParser.mySql84().parseSingle(sql));
 
-        assertEquals(sql, SqlGenerator.generate(new Ast(null, parsed.asStatement())));
+        assertEquals(sql, SqlGenerator.generate(parsed));
     }
 
     @Test

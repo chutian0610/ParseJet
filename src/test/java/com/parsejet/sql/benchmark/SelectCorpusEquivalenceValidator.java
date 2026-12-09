@@ -22,7 +22,7 @@ public final class SelectCorpusEquivalenceValidator {
     }
 
     private static CorpusEquivalence.Output validateResult(SelectCorpus sample, ParseFunction parser) {
-        ParseResult result = parser.parse(sample.sql());
+        ParseResult result = parser.parseSingle(sample.sql());
         if (sample.outcome() == SelectCorpus.Outcome.PARSE_ERROR) {
             CorpusEquivalence.requireError(sample.id(), sample.dialect(), sample.sql(), result,
                     error -> assertErrorCategory(sample, error));
@@ -36,7 +36,7 @@ public final class SelectCorpusEquivalenceValidator {
 
     @FunctionalInterface
     public interface ParseFunction {
-        ParseResult parse(String sql);
+        ParseResult parseSingle(String sql);
     }
 
     private static void assertErrorCategory(SelectCorpus sample, ParseError error) {

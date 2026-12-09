@@ -1,5 +1,6 @@
 package com.parsejet.sql;
 
+import com.parsejet.sql.ExpressionPrecedence.PredicateShape;
 import com.parsejet.sql.ast.Cte;
 import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.DerivedTable;
@@ -480,6 +481,18 @@ public final class SqlParser {
                 Expression left = parseUnary();
                 while (true) {
                     Token operatorToken = current;
+                    if (operatorToken.isKeyword("IS")) {
+                        int leftPower = ExpressionPrecedence.PREDICATE.leftBinding(
+                                dialect, PredicateShape.IS_NULL);
+                        if (leftPower < minBindingPower) {
+                            return left;
+                        }
+                        next();
+                        boolean isNotNull = consumeKeyword("NOT");
+                        expectKeyword("NULL");
+                        left = Expression.isNull(left, isNotNull);
+                        continue;
+                    }
                     Binding binding = infixBinding(operatorToken);
                     if (binding == null || binding.leftPower < minBindingPower) {
                         return left;
@@ -510,15 +523,16 @@ public final class SqlParser {
         private Expression parseUnary() {
             if (current.isKeyword("NOT")) {
                 next();
-                return Expression.unary("NOT", parseExpression(3));
+                return Expression.unary("NOT", parseExpression(
+                        ExpressionPrecedence.NOT.prefixOperandBinding()));
             }
             if (current.type() == TokenType.MINUS) {
                 next();
-                return Expression.unary("-", parseExpression(10));
+                return Expression.unary("-", parseExpression(ExpressionPrecedence.SIGN.prefixOperandBinding()));
             }
             if (current.type() == TokenType.PLUS) {
                 next();
-                return parseExpression(10);
+                return parseExpression(ExpressionPrecedence.SIGN.prefixOperandBinding());
             }
             return parsePrimary();
         }
@@ -704,51 +718,56 @@ public final class SqlParser {
 
         private Binding infixBinding(Token token) {
             if (token.isKeyword("AND")) {
-                return binding(2, 3, (left, right) -> Expression.binary(left, "AND", right));
+                return binding(ExpressionPrecedence.AND, (left, right) -> Expression.binary(left, "AND", right));
             }
             if (token.isKeyword("OR")) {
-                return binding(1, 2, (left, right) -> Expression.binary(left, "OR", right));
+                return binding(ExpressionPrecedence.OR, (left, right) -> Expression.binary(left, "OR", right));
             }
             String operator = comparisonOperator(token);
             if (operator != null) {
-                return binding(4, 5, (left, right) -> Expression.binary(left, operator, right));
-            }
-            if (token.isKeyword("IS")) {
-                final boolean isNotNull = current.isKeyword("NOT");
-                next();
-                if (current.isKeyword("NOT")) {
-                    next();
-                }
-                expectKeyword("NULL");
-                return binding(4, 5, (left, right) -> Expression.isNull(left, isNotNull));
+                return binding(ExpressionPrecedence.PREDICATE, PredicateShape.COMPARISON,
+                        (left, right) -> Expression.binary(left, operator, right));
             }
             boolean negated = token.isKeyword("NOT");
             PredicateOperator predicate = PredicateOperator.match(negated ? lexer.peek() : token);
             if (predicate != null) {
-                int leftPower = 4;
-                if (dialect == Dialect.POSTGRESQL_18) {
-                    leftPower = 5;
-                } else if (predicate == PredicateOperator.BETWEEN) {
-                    leftPower = 3;
-                }
-                return new Binding(predicate, negated, leftPower, leftPower + 1, null);
+                return new Binding(predicate, negated,
+                        ExpressionPrecedence.PREDICATE.leftBinding(dialect, predicateShape(predicate)),
+                        ExpressionPrecedence.PREDICATE.rightBinding(dialect, predicateShape(predicate)), null);
             }
             if (token.type() == TokenType.CONCAT) {
-                int leftPower = dialect == Dialect.MYSQL_8_4 ? 1 : 6;
-                return binding(leftPower, leftPower + 1, (left, right) -> Expression.binary(left, "||", right));
+                return binding(ExpressionPrecedence.PIPES, (left, right) -> Expression.binary(left, "||", right));
             }
             if (token.type() == TokenType.PLUS || token.type() == TokenType.MINUS) {
                 String arithmeticOperator = token.text();
-                return binding(7, 8, (left, right) -> Expression.binary(left, arithmeticOperator, right));
+                return binding(ExpressionPrecedence.ADDITIVE,
+                        (left, right) -> Expression.binary(left, arithmeticOperator, right));
             }
             if (token.type() == TokenType.STAR || token.type() == TokenType.SLASH || token.type() == TokenType.PERCENT) {
-                return binding(9, 10, (left, right) -> Expression.binary(left, token.text(), right));
+                return binding(ExpressionPrecedence.MULTIPLICATIVE,
+                        (left, right) -> Expression.binary(left, token.text(), right));
             }
             return null;
         }
 
-        private Binding binding(int leftPower, int rightPower, java.util.function.BinaryOperator<Expression> finish) {
-            return new Binding(null, false, leftPower, rightPower, finish);
+        private Binding binding(ExpressionPrecedence precedence, PredicateShape predicateShape,
+                                java.util.function.BinaryOperator<Expression> finish) {
+            int leftPower = precedence.leftBinding(dialect, predicateShape);
+            return new Binding(null, false, leftPower, precedence.rightBinding(dialect, predicateShape), finish);
+        }
+
+        private Binding binding(ExpressionPrecedence precedence,
+                                java.util.function.BinaryOperator<Expression> finish) {
+            int leftPower = precedence.leftBinding(dialect);
+            return new Binding(null, false, leftPower, precedence.rightBinding(dialect), finish);
+        }
+
+        private PredicateShape predicateShape(PredicateOperator predicate) {
+            return switch (predicate) {
+                case IN -> PredicateShape.IN;
+                case BETWEEN -> PredicateShape.BETWEEN;
+                case LIKE -> PredicateShape.LIKE;
+            };
         }
 
         private Expression finishPredicate(PredicateOperator predicate, boolean negated, int rightPower,

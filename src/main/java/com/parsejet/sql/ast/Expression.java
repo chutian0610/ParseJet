@@ -112,19 +112,19 @@ public abstract class Expression {
     }
 
     public static Expression in(Expression operand, List<Expression> values, boolean negated) {
-        return new Predicate(Predicate.Shape.IN, negated, operand, values, null);
+        return new Predicate(PredicateShape.IN, negated, operand, values, null);
     }
 
     public static Expression inSubquery(Expression operand, Query subquery, boolean negated) {
-        return new Predicate(Predicate.Shape.IN, negated, operand, List.of(), Objects.requireNonNull(subquery));
+        return new Predicate(PredicateShape.IN, negated, operand, List.of(), Objects.requireNonNull(subquery));
     }
 
     public static Expression between(Expression operand, Expression low, Expression high, boolean negated) {
-        return new Predicate(Predicate.Shape.BETWEEN, negated, operand, List.of(low, high), null);
+        return new Predicate(PredicateShape.BETWEEN, negated, operand, List.of(low, high), null);
     }
 
     public static Expression pattern(Expression operand, Expression pattern, boolean negated) {
-        return new Predicate(Predicate.Shape.LIKE, negated, operand, List.of(pattern), null);
+        return new Predicate(PredicateShape.LIKE, negated, operand, List.of(pattern), null);
     }
 
     public static Expression unary(String operator, Expression operand) {
@@ -136,7 +136,15 @@ public abstract class Expression {
     }
 
     public static Expression isNull(Expression operand, boolean negated) {
-        return new Predicate(Predicate.Shape.IS_NULL, negated, operand, List.of(), null);
+        return new Predicate(PredicateShape.IS_NULL, negated, operand, List.of(), null);
+    }
+
+    public enum PredicateShape {
+        COMPARISON,
+        IS_NULL,
+        IN,
+        BETWEEN,
+        LIKE
     }
 
     public record WhenClause(Expression condition, Expression result) {
@@ -479,22 +487,15 @@ public abstract class Expression {
     }
 
     public static final class Predicate extends Expression {
-        public enum Shape {
-            COMPARISON,
-            IS_NULL,
-            IN,
-            BETWEEN,
-            LIKE
-        }
-
-        private final Shape shape;
+        private final PredicateShape predicateShape;
         private final boolean negated;
         private Expression operand;
         private final List<Expression> values;
         private final Query subquery;
 
-        private Predicate(Shape shape, boolean negated, Expression operand, List<Expression> values, Query subquery) {
-            this.shape = shape;
+        private Predicate(PredicateShape predicateShape, boolean negated, Expression operand,
+                          List<Expression> values, Query subquery) {
+            this.predicateShape = predicateShape;
             this.negated = negated;
             this.operand = operand;
             this.values = values;
@@ -507,7 +508,7 @@ public abstract class Expression {
         }
 
         public String kind() {
-            return switch (shape) {
+            return switch (predicateShape) {
                 case IN -> "IN";
                 case BETWEEN -> "BETWEEN";
                 case LIKE -> "LIKE";
@@ -517,8 +518,8 @@ public abstract class Expression {
             };
         }
 
-        public Shape shape() {
-            return shape;
+        public PredicateShape predicateShape() {
+            return predicateShape;
         }
 
         public boolean negated() {
@@ -549,7 +550,7 @@ public abstract class Expression {
         public String generate() {
             String left = renderOperand(operand, ExpressionPrecedence.PREDICATE, false);
             String not = negated ? " NOT" : "";
-            return switch (shape) {
+            return switch (predicateShape) {
                 case IN -> left + not + " IN ("
                         + (subquery == null ? join(values) : subquery.generate()) + ")";
                 case BETWEEN -> left + not + " BETWEEN "

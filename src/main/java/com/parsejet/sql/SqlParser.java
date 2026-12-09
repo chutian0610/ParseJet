@@ -1,11 +1,11 @@
 package com.parsejet.sql;
 
-import com.parsejet.sql.ast.Expression.Predicate.Shape;
 import com.parsejet.sql.ast.Cte;
 import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.DerivedTable;
 import com.parsejet.sql.ast.InsertStatement;
 import com.parsejet.sql.ast.Expression;
+import com.parsejet.sql.ast.Expression.PredicateShape;
 import com.parsejet.sql.ast.Join;
 import com.parsejet.sql.ast.OrderItem;
 import com.parsejet.sql.ast.Query;
@@ -483,7 +483,7 @@ public final class SqlParser {
                     Token operatorToken = current;
                     if (operatorToken.isKeyword("IS")) {
                         int leftPower = ExpressionPrecedence.PREDICATE.leftBinding(
-                                dialect, Shape.IS_NULL);
+                                dialect, PredicateShape.IS_NULL);
                         if (leftPower < minBindingPower) {
                             return left;
                         }
@@ -695,7 +695,7 @@ public final class SqlParser {
             return window;
         }
 
-        private record Binding(Shape predicate, boolean negated, int leftPower, int rightPower,
+        private record Binding(PredicateShape predicate, boolean negated, int leftPower, int rightPower,
                                java.util.function.BinaryOperator<Expression> finish) {
         }
 
@@ -708,11 +708,11 @@ public final class SqlParser {
             }
             String operator = comparisonOperator(token);
             if (operator != null) {
-                return binding(ExpressionPrecedence.PREDICATE, Shape.COMPARISON,
+                return binding(ExpressionPrecedence.PREDICATE, PredicateShape.COMPARISON,
                         (left, right) -> Expression.binary(left, operator, right));
             }
             boolean negated = token.isKeyword("NOT");
-            Shape predicate = predicateShape(negated ? lexer.peek() : token);
+            PredicateShape predicate = predicateShape(negated ? lexer.peek() : token);
             if (predicate != null) {
                 return new Binding(predicate, negated,
                         ExpressionPrecedence.PREDICATE.leftBinding(dialect, predicate),
@@ -733,7 +733,7 @@ public final class SqlParser {
             return null;
         }
 
-        private Binding binding(ExpressionPrecedence precedence, Shape predicateShape,
+        private Binding binding(ExpressionPrecedence precedence, PredicateShape predicateShape,
                                 java.util.function.BinaryOperator<Expression> finish) {
             int leftPower = precedence.leftBinding(dialect, predicateShape);
             return new Binding(null, false, leftPower, precedence.rightBinding(dialect, predicateShape), finish);
@@ -745,21 +745,21 @@ public final class SqlParser {
             return new Binding(null, false, leftPower, precedence.rightBinding(dialect), finish);
         }
 
-        private Shape predicateShape(Token token) {
+        private PredicateShape predicateShape(Token token) {
             if (token.isKeyword("IN")) {
                 return token.text().toUpperCase(java.util.Locale.ROOT).equals("IN")
-                        ? Shape.IN : Shape.LIKE;
+                        ? PredicateShape.IN : PredicateShape.LIKE;
             }
             if (token.isKeyword("BETWEEN")) {
-                return Shape.BETWEEN;
+                return PredicateShape.BETWEEN;
             }
             if (token.isKeyword("LIKE")) {
-                return Shape.LIKE;
+                return PredicateShape.LIKE;
             }
             return null;
         }
 
-        private Expression finishPredicate(Shape predicate, boolean negated, int rightPower,
+        private Expression finishPredicate(PredicateShape predicate, boolean negated, int rightPower,
                                            Expression left) {
             return switch (predicate) {
                 case IN -> {

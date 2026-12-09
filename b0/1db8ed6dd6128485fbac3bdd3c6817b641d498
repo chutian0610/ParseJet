@@ -1,0 +1,29 @@
+docs/expression-precedence.md
+  s_cba34d77d1b781::t_2b7cf407e2b99e 3
+  s_cba34d77d1b781::t_9601e00297620f 1-2,4-58
+GLOSSARY.md
+  s_cba34d77d1b781::t_9601e00297620f 18
+AGENTS.md
+  s_cba34d77d1b781::t_c5fe2d53a203e7 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b01db8ed6dd6128485fbac3bdd3c6817b641d498",
+  "prompts": {},
+  "sessions": {
+    "s_cba34d77d1b781": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25565-a207-7f11-8acc-c6946bdf57d1",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_2b7cf407e2b99e": 24,
+    "t_9601e00297620f": 24,
+    "t_c5fe2d53a203e7": 24
+  }
+}

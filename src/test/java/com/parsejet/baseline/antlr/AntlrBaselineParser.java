@@ -4,6 +4,7 @@ import com.parsejet.sql.Ast;
 import com.parsejet.sql.Dialect;
 import com.parsejet.sql.ParseError;
 import com.parsejet.sql.ParseResult;
+import com.parsejet.sql.TestResultFactory;
 import com.parsejet.sql.ast.Statement;
 import org.antlr.v4.runtime.BaseErrorListener;
 import org.antlr.v4.runtime.CharStreams;
@@ -34,13 +35,13 @@ public final class AntlrBaselineParser {
                 return listener.error();
             }
             if (hasIncompleteSyntax(parseTree)) {
-                return new ParseError(sql, sql.length(), "incomplete syntax");
+                return TestResultFactory.syntaxError(sql, sql.length(), "incomplete syntax");
             }
             ParseError dialectError = dialectError(sql, parseTree);
             if (dialectError != null) {
                 return dialectError;
             }
-            return new Ast(dialect, statement);
+            return TestResultFactory.ast(dialect, statement);
         } catch (RuntimeException exception) {
             return listener.error();
         }
@@ -48,7 +49,7 @@ public final class AntlrBaselineParser {
 
     private ParseError dialectError(String sql, SelectBaselineParser.StatementContext parseTree) {
         if (dialect == Dialect.MYSQL_8_4 && usesPostgreSqlQuotedIdentifier(sql)) {
-            return new ParseError(sql, 0, "unsupported double-quoted identifier");
+            return TestResultFactory.syntaxError(sql, 0, "unsupported double-quoted identifier");
         }
         if (dialect == Dialect.MYSQL_8_4) {
             ParseError returning = dmlReturningError(sql, parseTree);
@@ -59,7 +60,7 @@ public final class AntlrBaselineParser {
         if (dialect == Dialect.POSTGRESQL_18) {
             if (new AntlrAstBuilder().usesMySqlLimitOffsetCount(parseTree)) {
                 int offset = sql.toUpperCase(java.util.Locale.ROOT).indexOf("LIMIT");
-                return new ParseError(sql, Math.max(offset, 0),
+                return TestResultFactory.syntaxError(sql, Math.max(offset, 0),
                         "unsupported LIMIT offset, count syntax");
             }
             ParseError limit = dmlUpdateDeleteLimitError(sql, parseTree);
@@ -98,7 +99,7 @@ public final class AntlrBaselineParser {
     }
 
     private ParseError clauseError(String sql, org.antlr.v4.runtime.tree.TerminalNode node, String reason) {
-        return new ParseError(sql, node.getSymbol().getStartIndex(), reason);
+        return TestResultFactory.syntaxError(sql, node.getSymbol().getStartIndex(), reason);
     }
 
     private boolean usesPostgreSqlQuotedIdentifier(String sql) {
@@ -184,7 +185,8 @@ public final class AntlrBaselineParser {
         }
 
         private ParseError error() {
-            return new ParseError(sql, Math.max(offset, 0), hasErrors() ? "syntax error" : "parse failure");
+            return TestResultFactory.syntaxError(
+                    sql, Math.max(offset, 0), hasErrors() ? "syntax error" : "parse failure");
         }
     }
 

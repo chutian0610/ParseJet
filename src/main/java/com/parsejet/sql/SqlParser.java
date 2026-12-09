@@ -23,8 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class SqlParser {
-    static final int MAX_NESTING_DEPTH = 100;
-    static final int MAX_INPUT_LENGTH = 1_000_000;
+    private static final ParseOptions DEFAULT_OPTIONS = ParseOptions.builder().build();
 
     private final Dialect dialect;
 
@@ -41,48 +40,64 @@ public final class SqlParser {
     }
 
     public ParseResult parseSingle(String sql) {
-        return parse(sql);
+        return parseSingle(sql, DEFAULT_OPTIONS);
     }
 
-    public ParseResult parse(String sql) {
-        if (sql.length() > MAX_INPUT_LENGTH) {
-            return error(sql, 0, "input exceeds maximum supported length");
+    public ParseResult parseSingle(String sql, ParseOptions options) {
+        requireRequired(sql, "sql");
+        requireRequired(options, "options");
+        if (sql.length() > options.maxInputLength()) {
+            return error(sql, ParseErrorKind.RESOURCE_LIMIT, 0,
+                    "input exceeds maximum supported length");
         }
-        Parser parser = new Parser(new Lexer(sql, dialect), dialect);
+        Parser parser = new Parser(new Lexer(sql, dialect), dialect, options.maxNestingDepth());
         try {
             Statement statement = parser.parseStatement();
             if (parser.current().type() != TokenType.END
                     && parser.current().type() != TokenType.SEMICOLON) {
-                return error(sql, parser.current().offset(), "unexpected token");
+                return error(sql, ParseErrorKind.SYNTAX, parser.current().offset(), "unexpected token");
             }
             Token terminator = parser.next();
             if (terminator.type() != TokenType.END) {
                 if (terminator.type() == TokenType.SEMICOLON) {
                     Token extra = parser.peek();
                     if (extra.type() != TokenType.END) {
-                        return error(sql, extra.offset(),
+                        return error(sql, ParseErrorKind.SYNTAX, extra.offset(),
                                 "single statement parser rejects additional statements");
                     }
                 } else {
-                    return error(sql, terminator.offset(), "unexpected token");
+                    return error(sql, ParseErrorKind.SYNTAX, terminator.offset(), "unexpected token");
                 }
             }
             return new Ast(dialect, statement);
         } catch (ParseException exception) {
-            return error(sql, exception.offset, exception.reason);
+            return error(sql, exception.kind, exception.offset, exception.reason);
         }
     }
 
-    private ParseError error(String sql, int offset, String reason) {
-        return new ParseError(sql, offset, reason);
+    private ParseError error(String sql, ParseErrorKind kind, int offset, String reason) {
+        return new ParseError(sql, kind, offset, reason, null, 0, null);
+    }
+
+    private static <T> T requireRequired(T value, String name) {
+        if (value == null) {
+            throw new IllegalArgumentException(name + " must not be null");
+        }
+        return value;
     }
 
     private static final class ParseException extends RuntimeException {
+        private final ParseErrorKind kind;
         private final int offset;
         private final String reason;
 
         private ParseException(int offset, String reason) {
+            this(offset, reason, ParseErrorKind.SYNTAX);
+        }
+
+        private ParseException(int offset, String reason, ParseErrorKind kind) {
             super(reason);
+            this.kind = kind;
             this.offset = offset;
             this.reason = reason;
         }
@@ -91,12 +106,14 @@ public final class SqlParser {
     private static final class Parser {
         private final Lexer lexer;
         private final Dialect dialect;
+        private final int maxNestingDepth;
         private Token current;
         private int depth;
 
-        private Parser(Lexer lexer, Dialect dialect) {
+        private Parser(Lexer lexer, Dialect dialect, int maxNestingDepth) {
             this.lexer = lexer;
             this.dialect = dialect;
+            this.maxNestingDepth = maxNestingDepth;
             this.current = lexer.next();
         }
 
@@ -515,8 +532,9 @@ public final class SqlParser {
 
         private void enter() {
             depth++;
-            if (depth > MAX_NESTING_DEPTH) {
-                throw new ParseException(current.offset(), "maximum nesting depth exceeded");
+            if (depth > maxNestingDepth) {
+                throw new ParseException(current.offset(), "maximum nesting depth exceeded",
+                        ParseErrorKind.RESOURCE_LIMIT);
             }
         }
 

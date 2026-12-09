@@ -26,9 +26,9 @@ class ExpressionPrecedenceEquivalenceTest {
         assertEquals(2, AND.leftBinding(Dialect.POSTGRESQL_18));
         assertEquals(3, NOT.prefixOperandBinding());
         assertEquals(4, PREDICATE.leftBinding(Dialect.POSTGRESQL_18,
-                ExpressionPrecedence.PredicateShape.COMPARISON));
+                Expression.Predicate.Shape.COMPARISON));
         assertEquals(5, PREDICATE.leftBinding(Dialect.POSTGRESQL_18,
-                ExpressionPrecedence.PredicateShape.IN));
+                Expression.Predicate.Shape.IN));
         assertEquals(6, PIPES.leftBinding(Dialect.POSTGRESQL_18));
         assertEquals(7, ADDITIVE.leftBinding(Dialect.POSTGRESQL_18));
         assertEquals(9, MULTIPLICATIVE.leftBinding(Dialect.POSTGRESQL_18));
@@ -38,11 +38,11 @@ class ExpressionPrecedenceEquivalenceTest {
         assertEquals(1, PIPES.leftBinding(Dialect.MYSQL_8_4));
         assertEquals(2, AND.leftBinding(Dialect.MYSQL_8_4));
         assertEquals(3, PREDICATE.leftBinding(Dialect.MYSQL_8_4,
-                ExpressionPrecedence.PredicateShape.BETWEEN));
+                Expression.Predicate.Shape.BETWEEN));
         assertEquals(4, PREDICATE.leftBinding(Dialect.MYSQL_8_4,
-                ExpressionPrecedence.PredicateShape.COMPARISON));
+                Expression.Predicate.Shape.COMPARISON));
         assertEquals(4, PREDICATE.leftBinding(Dialect.MYSQL_8_4,
-                ExpressionPrecedence.PredicateShape.IN));
+                Expression.Predicate.Shape.IN));
         assertEquals(10, SIGN.prefixOperandBinding());
     }
 

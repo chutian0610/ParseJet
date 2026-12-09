@@ -12,11 +12,25 @@ Shared vocabulary for the parser API, benchmarks and agent reviews. Add a term w
 | UpdateStatement | `Statement` for an UPDATE target, ordered assignments that preserve duplicate columns, and optional `WHERE`, `LIMIT` or `RETURNING`. |
 | DeleteStatement | `Statement` for a DELETE target and optional `WHERE`, `LIMIT` or `RETURNING`. |
 | Dialect | Immutable parse and generate configuration: PostgreSQL 18 default semantics or MySQL 8.4 default SQL mode. |
-| Ast | Successful `ParseResult` carrying its dialect and `Statement`. |
-| ParseError | Failed `ParseResult` carrying a source offset, reason, and calculated line and column. |
+| Ast | Successful `ParseResult` carrying its dialect, `Statement`, and `Statement kind`. |
+| ParseError | Failed `ParseResult` carrying a stable error kind, diagnostic reason, UTF-16 source offsets, one-based line and column, statement index, and unsupported-statement family where applicable. |
+| MultiStatementAst | Successful ordered result carrying every parsed statement and its source boundary. |
+| ParsedStatement | One entry in a `MultiStatementAst`, combining its `Ast`, `Statement kind`, index, and source boundary. |
+| ParseOptions | Immutable caller configuration for input length, nesting depth, and statement-count limits. |
 | Normalized SQL | Dialect-aware SQL generated from an AST; quoted identifiers and semantic structure remain visible. |
 | Expression precedence family | Shared parser and renderer classification for an operator; declared in `ExpressionPrecedence` and documented in `docs/expression-precedence.md`. |
 | Predicate shape | Typed precedence classification for comparison and predicate forms; declared as `Expression.PredicateShape`. |
+| Strict core | The statement families parsed into full ASTs for the first release: `SELECT`, `WITH ... SELECT`, `INSERT`, `UPDATE`, and `DELETE`. |
+| Untrusted SQL boundary | ParseJet's bounded syntactic handling of input whose origin and intent are unknown; it validates and positions syntax, while authorization and danger policy belong to the caller. |
+| Statement boundary | The source range from a statement's first semantic token through its last semantic token, excluding a terminating semicolon and insignificant comments. |
+| Source range | Inclusive start and exclusive end offsets in UTF-16 code units. |
+| Statement kind | Stable classification of a strict-core statement as `SELECT`, `INSERT`, `UPDATE`, or `DELETE`. |
+| Unsupported statement family | A recognized family outside the strict core, such as DDL or transaction control, returned without an AST. |
+| Caller policy | The service's authorization, danger, cost, and operational rules applied to a parsed AST before generation or execution. |
+| Boundary scanner | Lexical pass that finds statement source boundaries while treating quoted and comment forms as indivisible ranges. |
+| Opaque lexical range | A scanner-recognized form outside the strict core used only for boundary computation; it is neither validated nor represented as AST. |
+| Construct path | Ordered stable labels from an AST root to a generation-failing construct. |
+| Original lexical form | The submitted spelling of a dialect-sensitive literal that generation preserves to avoid changing escape semantics. |
 
 ## Benchmarks
 

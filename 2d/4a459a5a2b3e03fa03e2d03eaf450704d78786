@@ -1,0 +1,63 @@
+src/test/java/com/parsejet/baseline/javacc/JavaCcBaselineParser.java
+  s_cba34d77d1b781::t_3b537366a006e7 24,26,30-31,33
+  s_cba34d77d1b781::t_7db3163d297a87 5
+src/test/java/com/parsejet/sql/SqlParserContractTest.java
+  s_cba34d77d1b781::t_15f66bae5ef268 86-88,90-96
+  s_cba34d77d1b781::t_a113dae1665647 1-85,89,97-146
+src/test/java/com/parsejet/sql/benchmark/DmlCorpusEquivalenceValidator.java
+  s_cba34d77d1b781::t_7db3163d297a87 46
+  s_cba34d77d1b781::t_3b537366a006e7 32
+src/test/java/com/parsejet/baseline/antlr/AntlrBaselineParser.java
+  s_cba34d77d1b781::t_7db3163d297a87 7
+  s_cba34d77d1b781::t_3b537366a006e7 38,44,52,63,102,188-189
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_cba34d77d1b781::t_15f66bae5ef268 47-48,80-86
+  s_cba34d77d1b781::t_9660225909a68b 26,43,46,49-51,53,58,65,69,74,78-79,90,95-98,100,109,113,116,535-537
+src/test/java/com/parsejet/sql/benchmark/SelectCorpusEquivalenceValidator.java
+  s_cba34d77d1b781::t_7db3163d297a87 39
+  s_cba34d77d1b781::t_3b537366a006e7 25
+src/test/java/com/parsejet/sql/DmlPredicateTest.java
+  s_cba34d77d1b781::t_3b537366a006e7 25,29
+src/main/java/com/parsejet/sql/ParseErrorKind.java
+  s_cba34d77d1b781::t_1b324bf663799c 1-8
+src/test/java/com/parsejet/sql/ParserResourceSafetyTest.java
+  s_cba34d77d1b781::t_3b537366a006e7 44,52,55,84
+src/main/java/com/parsejet/sql/ParseError.java
+  s_cba34d77d1b781::t_15f66bae5ef268 24-32
+  s_cba34d77d1b781::t_1b324bf663799c 6,9-11,15-23,33,36-38,43-49,60-63,72-82
+  s_cba34d77d1b781::t_fe08be430581a3 83
+src/main/java/com/parsejet/sql/UnsupportedStatementFamily.java
+  s_cba34d77d1b781::t_1b324bf663799c 1-10
+src/main/java/com/parsejet/sql/ParseOptions.java
+  s_cba34d77d1b781::t_1b324bf663799c 1-73
+src/test/java/com/parsejet/sql/TestResultFactory.java
+  s_cba34d77d1b781::t_1b324bf663799c 1-12,17
+  s_cba34d77d1b781::t_3b537366a006e7 13-16
+src/main/java/com/parsejet/sql/Ast.java
+  s_cba34d77d1b781::t_15f66bae5ef268 11-16
+  s_cba34d77d1b781::t_1b324bf663799c 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2d4a459a5a2b3e03fa03e2d03eaf450704d78786",
+  "prompts": {},
+  "sessions": {
+    "s_cba34d77d1b781": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25565-a207-7f11-8acc-c6946bdf57d1",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_15f66bae5ef268": 51,
+    "t_1b324bf663799c": 51,
+    "t_3b537366a006e7": 51,
+    "t_7db3163d297a87": 51,
+    "t_9660225909a68b": 51,
+    "t_a113dae1665647": 51
+  }
+}

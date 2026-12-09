@@ -2,7 +2,7 @@
 title: ParseJet 多方言 SQL 解析器规格
 version: 1.0
 date_created: 2026-12-04
-last_updated: 2026-12-04
+last_updated: 2026-12-09
 owner: chutian
 tags: [architecture, parser, sql, jvm, performance]
 ---
@@ -125,7 +125,7 @@ tags: [architecture, parser, sql, jvm, performance]
 
 | 结果 | 必要内容 |
 | --- | --- |
-| `Ast` | 所属方言配置、一个或多个有类型语句节点，以及遍历和改写入口。 |
+| `Ast` | 所属方言配置、恰好一个有类型语句节点，以及遍历和改写入口。多语句入口使用语句包装结果保留每条语句的边界。 |
 | `ParseError` | 源码偏移、原因、可选期望构造，以及可计算的行号和列号。 |
 | `GenerationError` | 不支持的结构、原因和关联 AST 节点或路径。 |
 

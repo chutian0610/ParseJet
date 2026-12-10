@@ -1,0 +1,34 @@
+src/main/java/com/parsejet/sql/ExpressionPrecedence.java
+  s_cba34d77d1b781::t_62ea85fbdc0ba3 3
+  s_cba34d77d1b781::t_0d593859bd0910 62,67-68,70,77
+GLOSSARY.md
+  s_cba34d77d1b781::t_1e8a073a59f0e4 19
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_cba34d77d1b781::t_ae0ee0a921a567 718-719
+  s_cba34d77d1b781::t_3ac228249fe26c 8,698,715,748,751,754,757,762
+  s_cba34d77d1b781::t_ebcd05ca2b749a 787-788
+  s_cba34d77d1b781::t_11c74594523968 749-750,752-753,755-756,758-759
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_cba34d77d1b781::t_9ecd4b2512dcfe 554,556,559,561-563
+  s_cba34d77d1b781::t_7d1fae7bd22b0f 115,119,123,127,139-147
+  s_cba34d77d1b781::t_6a69cff4415a4c 490,496-498,511,521-522,553
+  s_cba34d77d1b781::t_95c504ef785925 512-520
+src/test/java/com/parsejet/sql/ExpressionPrecedenceEquivalenceTest.java
+  s_cba34d77d1b781::t_a68079c4294f11 29,31,41,43,45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "11f9248131eea465e433ab86973b6b97c54a2341",
+  "prompts": {},
+  "sessions": {
+    "s_cba34d77d1b781": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25565-a207-7f11-8acc-c6946bdf57d1",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

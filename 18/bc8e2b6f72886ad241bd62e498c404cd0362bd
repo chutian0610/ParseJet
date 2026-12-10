@@ -1,0 +1,33 @@
+docs/benchmarks/select-corpus-v1/07-mysql-rejects-postgresql-quotes.sql
+  s_dd01a2f4c9a97d::t_7591b80c3c6df9 1
+docs/benchmarks/select-corpus-v1/07-mysql-rejects-postgresql-quotes.json
+  s_dd01a2f4c9a97d::t_a8d680e2f13b87 1-9
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_8e39768403432b::t_8e9c34ffb57d5e 32-40,200-204
+src/test/java/com/parsejet/sql/benchmark/SelectCorpusEquivalenceValidator.java
+  s_8e39768403432b::t_2a924769f183b0 1-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "18bc8e2b6f72886ad241bd62e498c404cd0362bd",
+  "prompts": {},
+  "sessions": {
+    "s_8e39768403432b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a258a4-335b-7233-86c5-6dab129b1013",
+        "model": "minimax-cn/MiniMax-M3.1-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    },
+    "s_dd01a2f4c9a97d": {
+      "agent_id": {
+        "tool": "codefuse",
+        "id": "scheduled-task-c4fc493c-e2b1-4222-ba09-b27da485f07d",
+        "model": "user_custom_provider/minimax-m3.1-flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+docs/expression-coverage.md
+  s_cba34d77d1b781::t_d44464b7693248 40
+src/test/java/com/parsejet/sql/ExpressionPrecedenceEquivalenceTest.java
+  s_cba34d77d1b781::t_bf19ec17aff9ac 19-20,92-107,201-216,219,221-223
+  s_cba34d77d1b781::t_906857fa60512c 229
+  s_cba34d77d1b781::t_0c7e707259a203 15,17,224-225,228,236-265
+  s_cba34d77d1b781::t_d2474e01cb8aa5 230-235
+  s_cba34d77d1b781::t_616733c4291b31 217-218,220
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "34b2032b97e8e9b3fd6908ec6465405ed81cfce7",
+  "prompts": {},
+  "sessions": {
+    "s_cba34d77d1b781": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25565-a207-7f11-8acc-c6946bdf57d1",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

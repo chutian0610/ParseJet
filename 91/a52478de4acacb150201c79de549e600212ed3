@@ -1,0 +1,60 @@
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_cba34d77d1b781::t_35ea00a5d383be 79,217,225-228
+  s_cba34d77d1b781::t_f4fdbe2539c432 78,80-81,216,218-224,229-235
+  s_cba34d77d1b781::t_12197b7b8dc99b 236
+src/test/java/com/parsejet/sql/DialectLexicalCorrectnessTest.java
+  s_cba34d77d1b781::t_80792cb3f22be6 46-49,102,175-176
+  s_cba34d77d1b781::t_9a7c179b453a95 127-141
+  s_cba34d77d1b781::t_3f8308be036235 1-17,20-43,50-90,93-101,103-115,118-126,142-174,179-180
+  s_cba34d77d1b781::t_348887d3d72f8b 18-19,44-45
+  s_cba34d77d1b781::t_e1bb8d0b394922 91-92,116-117,177-178
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_cba34d77d1b781::t_f4fdbe2539c432 568,575
+  s_cba34d77d1b781::t_50072b5ae79bef 1239,1248,1264-1269
+  s_cba34d77d1b781::t_d82729288356c6 573-574,576,881,908-910,943,949-958,1069,1086-1238,1240-1242,1245-1247,1249-1262,1270-1272,1274,1294
+  s_cba34d77d1b781::t_9a7c179b453a95 567,569,1263,1273
+  s_cba34d77d1b781::t_8274331c78130b 1276,1280,1285
+  s_cba34d77d1b781::t_a8df63744c62f3 1243-1244
+  s_cba34d77d1b781::t_7b046e897b6a7a 1070-1079
+  s_cba34d77d1b781::t_bc4cb9c19567a4 1275
+src/test/java/com/parsejet/sql/ParserResourceSafetyTest.java
+  s_cba34d77d1b781::t_66abf279505e90 41
+src/test/java/com/parsejet/sql/ExpressionPrecedenceEquivalenceTest.java
+  s_cba34d77d1b781::t_f4fdbe2539c432 179
+  s_cba34d77d1b781::t_fbb5001444d69b 180
+  s_cba34d77d1b781::t_8274331c78130b 181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "91a52478de4acacb150201c79de549e600212ed3",
+  "prompts": {},
+  "sessions": {
+    "s_cba34d77d1b781": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25565-a207-7f11-8acc-c6946bdf57d1",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_348887d3d72f8b": 54,
+    "t_35ea00a5d383be": 54,
+    "t_3f8308be036235": 54,
+    "t_50072b5ae79bef": 54,
+    "t_66abf279505e90": 54,
+    "t_7b046e897b6a7a": 54,
+    "t_80792cb3f22be6": 54,
+    "t_8274331c78130b": 54,
+    "t_9a7c179b453a95": 54,
+    "t_a8df63744c62f3": 54,
+    "t_b209b65fe78f9c": 54,
+    "t_d7d4991b57a4d4": 54,
+    "t_d82729288356c6": 54,
+    "t_e1bb8d0b394922": 54,
+    "t_f4fdbe2539c432": 54,
+    "t_fbb5001444d69b": 54
+  }
+}

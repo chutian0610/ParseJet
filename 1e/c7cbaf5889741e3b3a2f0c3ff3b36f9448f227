@@ -1,0 +1,31 @@
+GLOSSARY.md
+  s_cc44cef3118940::t_5838b0032998ee 1-24
+docs/benchmarks/dml-jmh.md
+  s_cc44cef3118940::t_5838b0032998ee 70-72
+.github/workflows/select-jmh.yml
+  s_cc44cef3118940::t_5838b0032998ee 6,25
+docs/benchmarks/select-jmh.md
+  s_cc44cef3118940::t_5838b0032998ee 60-62
+.github/workflows/ci.yml
+  s_cc44cef3118940::t_5838b0032998ee 1-27
+.github/workflows/dml-jmh.yml
+  s_cc44cef3118940::t_5838b0032998ee 6,26
+AGENTS.md
+  s_cc44cef3118940::t_5838b0032998ee 14-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1ec7cbaf5889741e3b3a2f0c3ff3b36f9448f227",
+  "prompts": {},
+  "sessions": {
+    "s_cc44cef3118940": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e90-802a-7733-9cde-486a5b8d984c",
+        "model": "zhipu/glm-5.3-flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

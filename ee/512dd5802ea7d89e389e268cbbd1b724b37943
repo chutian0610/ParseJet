@@ -1,0 +1,27 @@
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_8e39768403432b::t_188fee9be8cdba 567-569,573-576,881,908-910,943,949-958,1069-1079,1086-1276,1280,1285,1294
+src/test/java/com/parsejet/sql/DialectLexicalCorrectnessTest.java
+  s_8e39768403432b::t_5f331df66e2204 1-180
+src/test/java/com/parsejet/sql/ParserResourceSafetyTest.java
+  s_8e39768403432b::t_0d968d318678f6 41
+src/test/java/com/parsejet/sql/ExpressionPrecedenceEquivalenceTest.java
+  s_8e39768403432b::t_6ab722aaaf64bb 179-181
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_8e39768403432b::t_8dc8f724ad460d 78-81,216-236
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ee512dd5802ea7d89e389e268cbbd1b724b37943",
+  "prompts": {},
+  "sessions": {
+    "s_8e39768403432b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a258a4-335b-7233-86c5-6dab129b1013",
+        "model": "minimax-cn/MiniMax-M3.1-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

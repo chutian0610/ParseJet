@@ -564,8 +564,15 @@ public final class SqlParser {
                 }
                 case SINGLE_QUOTED_TEXT -> {
                     next();
+                    if (dialect == Dialect.POSTGRESQL_18) {
+                        return Expression.preservedLiteral(token.text());
+                    }
                     return Expression.stringLiteral(
                             unescapeString(token.text()), Expression.QuoteStyle.SINGLE);
+                }
+                case ESCAPED_TEXT, DOLLAR_QUOTED_TEXT -> {
+                    next();
+                    return Expression.preservedLiteral(token.text());
                 }
                 case DOUBLE_QUOTED_TEXT -> {
                     if (dialect != Dialect.MYSQL_8_4) {
@@ -871,6 +878,7 @@ public final class SqlParser {
         private Token current() {
             return current;
         }
+
     }
 
     private enum TokenType {
@@ -897,7 +905,9 @@ public final class SqlParser {
         DOUBLE_QUOTED_IDENTIFIER,
         BACKTICK_QUOTED_IDENTIFIER,
         SINGLE_QUOTED_TEXT,
-        DOUBLE_QUOTED_TEXT
+        DOUBLE_QUOTED_TEXT,
+        ESCAPED_TEXT,
+        DOLLAR_QUOTED_TEXT
     }
 
     private record Token(TokenType type, String text, int offset) {
@@ -930,12 +940,22 @@ public final class SqlParser {
         }
 
         private Token next() {
-            skipWhitespace();
+            skipIgnorable();
             if (offset >= sql.length()) {
                 return new Token(TokenType.END, "", offset);
             }
             char first = sql.charAt(offset);
             int start = offset;
+            if (dialect == Dialect.POSTGRESQL_18 && (first == 'E' || first == 'e')
+                    && offset + 1 < sql.length() && sql.charAt(offset + 1) == '\'') {
+                return postgresEscapeString(start);
+            }
+            if (first == '$') {
+                if (dialect != Dialect.POSTGRESQL_18) {
+                    throw new ParseException(start, "dollar-quoted strings are only supported by PostgreSQL");
+                }
+                return postgresDollarQuotedString(start);
+            }
             switch (first) {
                 case ',' -> {
                     offset++;
@@ -1046,22 +1066,223 @@ public final class SqlParser {
             return new Token(TokenType.IDENTIFIER, String.valueOf(first), start);
         }
 
+        private void skipIgnorable() {
+            while (offset < sql.length()) {
+                int before = offset;
+                skipWhitespace();
+                skipComments();
+                if (offset == before) {
+                    return;
+                }
+            }
+        }
+
         private void skipWhitespace() {
             while (offset < sql.length() && Character.isWhitespace(sql.charAt(offset))) {
                 offset++;
             }
         }
 
-        private Token quoted(int start, char quote, TokenType type, boolean text) {
+        private void skipComments() {
+            while (offset < sql.length()) {
+                int start = offset;
+                char first = sql.charAt(offset);
+                if (dialect == Dialect.POSTGRESQL_18 && sql.startsWith("--", start)) {
+                    skipToLineEnd(start + 2);
+                } else if (dialect == Dialect.MYSQL_8_4 && sql.startsWith("--", start)
+                        && isLineCommentCharacter(start + 2)) {
+                    skipToLineEnd(start + 2);
+                } else if (dialect == Dialect.MYSQL_8_4 && first == '#') {
+                    skipToLineEnd(start + 1);
+                } else if (first == '/' && offset + 1 < sql.length() && sql.charAt(offset + 1) == '*') {
+                    if (dialect == Dialect.POSTGRESQL_18) {
+                        skipPostgreSqlBlockComment(start);
+                    } else {
+                        skipMySqlBlockComment(start);
+                    }
+                } else {
+                    return;
+                }
+            }
+        }
+
+        private void skipToLineEnd(int position) {
+            offset = position;
+            while (offset < sql.length() && sql.charAt(offset) != '\n' && sql.charAt(offset) != '\r') {
+                offset++;
+            }
+        }
+
+        private boolean isLineCommentCharacter(int position) {
+            if (position >= sql.length()) {
+                return false;
+            }
+            char character = sql.charAt(position);
+            return Character.isWhitespace(character) || Character.isISOControl(character);
+        }
+
+        private void skipPostgreSqlBlockComment(int start) {
+            int depth = 0;
+            while (offset < sql.length()) {
+                if (sql.startsWith("/*", offset)) {
+                    depth++;
+                    offset += 2;
+                } else if (sql.startsWith("*/", offset)) {
+                    depth--;
+                    offset += 2;
+                    if (depth == 0) {
+                        return;
+                    }
+                } else {
+                    offset++;
+                }
+            }
+            throw new ParseException(start, "unterminated block comment");
+        }
+
+        private void skipMySqlBlockComment(int start) {
+            if (offset + 2 < sql.length()
+                    && (sql.charAt(offset + 2) == '!' || sql.charAt(offset + 2) == '+')) {
+                throw new ParseException(start,
+                        "executable MySQL comments are not supported", ParseErrorKind.UNSUPPORTED_CONSTRUCT);
+            }
+            offset += 2;
+            while (offset < sql.length() && !sql.startsWith("*/", offset)) {
+                offset++;
+            }
+            if (offset >= sql.length()) {
+                throw new ParseException(start, "unterminated block comment");
+            }
+            offset += 2;
+        }
+
+        private Token postgresEscapeString(int start) {
+            offset = start + 2;
+            while (offset < sql.length()) {
+                char character = sql.charAt(offset);
+                if (character == '\'') {
+                    if (offset + 1 < sql.length() && sql.charAt(offset + 1) == '\'') {
+                        offset += 2;
+                        continue;
+                    }
+                    offset++;
+                    return new Token(TokenType.ESCAPED_TEXT, sql.substring(start, offset), start);
+                }
+                if (character == '\\') {
+                    consumePostgreSqlEscape();
+                    continue;
+                }
+                offset++;
+            }
+            throw new ParseException(start, "unterminated escape string");
+        }
+
+        private void consumePostgreSqlEscape() {
+            int escapeStart = offset;
+            if (offset + 1 >= sql.length()) {
+                throw new ParseException(escapeStart, "invalid escape sequence");
+            }
+            char marker = sql.charAt(offset + 1);
+            offset += 2;
+            switch (marker) {
+                case '\'', '"', '\\', 'b', 'f', 'n', 'r', 't' -> {
+                }
+                case 'x', 'X' -> {
+                    int digits = 0;
+                    while (digits < 2 && offset < sql.length() && isHexDigit(sql.charAt(offset))) {
+                        offset++;
+                        digits++;
+                    }
+                    if (digits == 0) {
+                        throw new ParseException(escapeStart, "invalid escape sequence");
+                    }
+                }
+                case 'u' -> requireHexDigits(escapeStart, 4);
+                case 'U' -> requireHexDigits(escapeStart, 8);
+                default -> {
+                    if (marker >= '0' && marker <= '7') {
+                        int digits = 1;
+                        while (digits < 3 && offset < sql.length()
+                                && sql.charAt(offset) >= '0' && sql.charAt(offset) <= '7') {
+                            offset++;
+                            digits++;
+                        }
+                    } else {
+                        throw new ParseException(escapeStart, "invalid escape sequence");
+                    }
+                }
+            }
+        }
+
+        private void requireHexDigits(int escapeStart, int requiredDigits) {
+            for (int index = 0; index < requiredDigits; index++) {
+                if (offset >= sql.length() || !isHexDigit(sql.charAt(offset))) {
+                    throw new ParseException(escapeStart, "invalid escape sequence");
+                }
+                offset++;
+            }
+        }
+
+        private boolean isHexDigit(char character) {
+            return (character >= '0' && character <= '9')
+                    || (character >= 'a' && character <= 'f')
+                    || (character >= 'A' && character <= 'F');
+        }
+
+        private Token postgresDollarQuotedString(int start) {
+            offset = start + 1;
+            String tag;
+            if (offset < sql.length() && sql.charAt(offset) == '$') {
+                tag = "";
+            } else {
+                if (offset >= sql.length() || !isPostgreSqlIdentifierStart(sql.charAt(offset))) {
+                    throw new ParseException(start, dollarTagDiagnostic(sql, offset));
+                }
+                int tagStart = offset;
+                offset++;
+                while (offset < sql.length() && sql.charAt(offset) != '$'
+                        && isPostgreSqlIdentifierPart(sql.charAt(offset))) {
+                    offset++;
+                }
+                if (offset >= sql.length() || sql.charAt(offset) != '$') {
+                    throw new ParseException(start, dollarTagDiagnostic(sql, offset));
+                }
+                tag = sql.substring(tagStart, offset);
+            }
+            offset++;
+            String closing = "$" + tag + "$";
+            int closingOffset = sql.indexOf(closing, offset);
+            if (closingOffset < 0) {
+                throw new ParseException(start, "unterminated dollar-quoted string");
+            }
+            offset = closingOffset + closing.length();
+            return new Token(TokenType.DOLLAR_QUOTED_TEXT, sql.substring(start, offset), start);
+        }
+
+        private boolean isPostgreSqlIdentifierStart(char character) {
+            return Character.isLetter(character) || character == '_';
+        }
+
+        private String dollarTagDiagnostic(String sql, int offset) {
+            return offset >= sql.length()
+                    ? "invalid dollar-quote tag at input end"
+                    : "invalid dollar-quote tag at character " + sql.charAt(offset);
+        }
+
+        private boolean isPostgreSqlIdentifierPart(char character) {
+            return Character.isLetterOrDigit(character) || character == '_';
+        }
+
+        private Token quoted(int start, char quote, TokenType type, boolean escapesBackslashes) {
             offset = start + 1;
             while (offset < sql.length()) {
                 char character = sql.charAt(offset);
-                if (character == '\\' && text && offset + 1 < sql.length()) {
+                if (character == '\\' && escapesBackslashes && offset + 1 < sql.length()) {
                     offset += 2;
                     continue;
                 }
                 if (character == quote) {
-                    if (text && offset + 1 < sql.length() && sql.charAt(offset + 1) == quote) {
+                    if (offset + 1 < sql.length() && sql.charAt(offset + 1) == quote) {
                         offset += 2;
                         continue;
                     }
@@ -1070,7 +1291,7 @@ public final class SqlParser {
                 }
                 offset++;
             }
-            return new Token(TokenType.END, "", start);
+            throw new ParseException(start, "unterminated quoted token");
         }
     }
 }

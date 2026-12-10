@@ -75,6 +75,10 @@ public abstract class Expression {
         return new Literal(value, Literal.Style.STRING, quote);
     }
 
+    public static Expression preservedLiteral(String lexicalForm) {
+        return new PreservedLiteral(Objects.requireNonNull(lexicalForm));
+    }
+
     public static Expression booleanLiteral(boolean value) {
         return new Literal(String.valueOf(value), Literal.Style.BOOLEAN, null);
     }
@@ -206,6 +210,27 @@ public abstract class Expression {
             STRING,
             BOOLEAN,
             NULL
+        }
+    }
+
+    public static final class PreservedLiteral extends Expression {
+        private String lexicalForm;
+
+        private PreservedLiteral(String lexicalForm) {
+            this.lexicalForm = lexicalForm;
+        }
+
+        public String lexicalForm() {
+            return lexicalForm;
+        }
+
+        public void setLexicalForm(String lexicalForm) {
+            this.lexicalForm = Objects.requireNonNull(lexicalForm);
+        }
+
+        @Override
+        public String generate() {
+            return lexicalForm;
         }
     }
 

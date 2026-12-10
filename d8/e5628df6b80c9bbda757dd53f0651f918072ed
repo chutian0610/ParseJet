@@ -1,0 +1,45 @@
+src/main/java/com/parsejet/sql/Ast.java
+  s_8e39768403432b::t_4a72cce0ccad12 10-16
+src/main/java/com/parsejet/sql/ParseError.java
+  s_8e39768403432b::t_9b40009b6072cc 6,9-11,15-33,36-38,43-49,60-63,72-83
+src/main/java/com/parsejet/sql/ParseErrorKind.java
+  s_8e39768403432b::t_918879f5897c27 1-8
+src/main/java/com/parsejet/sql/ParseOptions.java
+  s_8e39768403432b::t_f1e319faef8800 1-73
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_8e39768403432b::t_779150d28f4def 26,43,46-51,53,58,65,69,74,78-86,90,95-98,100,109,113,116,535-537
+src/main/java/com/parsejet/sql/UnsupportedStatementFamily.java
+  s_8e39768403432b::t_4f0b3c48cb9ce3 1-10
+src/test/java/com/parsejet/baseline/antlr/AntlrBaselineParser.java
+  s_8e39768403432b::t_453a39678dcaad 7,38,44,52,63,102,188-189
+src/test/java/com/parsejet/baseline/javacc/JavaCcBaselineParser.java
+  s_8e39768403432b::t_96638b355eca76 5,24,26,30-31,33
+src/test/java/com/parsejet/sql/DmlPredicateTest.java
+  s_8e39768403432b::t_28610385bb8910 25,29
+src/test/java/com/parsejet/sql/ParserResourceSafetyTest.java
+  s_8e39768403432b::t_1f257438595a2c 44,52,55,84
+src/test/java/com/parsejet/sql/SqlParserContractTest.java
+  s_8e39768403432b::t_76a19eb37a8e26 1-146
+src/test/java/com/parsejet/sql/TestResultFactory.java
+  s_8e39768403432b::t_ecc4b80e2a3a9c 1-17
+src/test/java/com/parsejet/sql/benchmark/DmlCorpusEquivalenceValidator.java
+  s_8e39768403432b::t_e7de6f85cdef5e 32,46
+src/test/java/com/parsejet/sql/benchmark/SelectCorpusEquivalenceValidator.java
+  s_8e39768403432b::t_45b08b3c1729f0 25,39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d8e5628df6b80c9bbda757dd53f0651f918072ed",
+  "prompts": {},
+  "sessions": {
+    "s_8e39768403432b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a258a4-335b-7233-86c5-6dab129b1013",
+        "model": "minimax-cn/MiniMax-M3.1-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

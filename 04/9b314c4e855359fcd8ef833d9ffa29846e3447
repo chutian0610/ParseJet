@@ -1,0 +1,51 @@
+docs/benchmarks/antlr4-baseline.md
+  s_54cc155f0a137c::t_e1b31bb9a5323c 1-37
+src/test/java/com/parsejet/baseline/antlr/AntlrAstBuilder.java
+  s_54cc155f0a137c::t_846d8d5a4dd615 1-410
+pom.xml
+  s_54cc155f0a137c::t_2c3284ee5dc57b 16-17,20-22,32-37,42-86
+src/main/java/com/parsejet/sql/Ast.java
+  s_8e39768403432b::t_8d9e4096cfe7f2 10
+src/main/java/com/parsejet/sql/ParseError.java
+  s_8e39768403432b::t_1810efadd2819e 11
+src/test/antlr4/com/parsejet/baseline/antlr/SelectBaseline.g4
+  s_cc44cef3118940::t_69ef000fdcd11e 1-266
+src/test/java/com/parsejet/baseline/antlr/AntlrBaselineParser.java
+  s_8e39768403432b::t_8f392c8d075565 1-157
+src/test/java/com/parsejet/sql/benchmark/AntlrCorpusEquivalenceTest.java
+  s_cc44cef3118940::t_9a840d510f8d0f 1-34
+src/test/java/com/parsejet/sql/benchmark/SelectCorpusEquivalenceValidator.java
+  s_8e39768403432b::t_e5d4f6a26726ad 22-26,57-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "049b314c4e855359fcd8ef833d9ffa29846e3447",
+  "prompts": {},
+  "sessions": {
+    "s_54cc155f0a137c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e5c-47cf-74f1-8571-c63743b5a01c",
+        "model": "codex/gpt-6-sol"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    },
+    "s_8e39768403432b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a258a4-335b-7233-86c5-6dab129b1013",
+        "model": "minimax-cn/MiniMax-M3.1-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    },
+    "s_cc44cef3118940": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e90-802a-7733-9cde-486a5b8d984c",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

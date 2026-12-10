@@ -1,0 +1,25 @@
+GLOSSARY.md
+  s_8e39768403432b::t_f0e3fa7e171380 15-19,23-33
+docs/adr/0001-strict-core-untrusted-sql-boundary.md
+  s_8e39768403432b::t_db5be902e4126c 1-5
+docs/superpowers/specs/2026-12-09-strict-core-untrusted-sql-boundary-design.md
+  s_8e39768403432b::t_9e343f6e6c709f 1-278
+spec/spec-design-parsejet-parser.md
+  s_8e39768403432b::t_950235d1cf35ab 5,128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b1d21f695a9694436c421c2c5cba986c80633bf4",
+  "prompts": {},
+  "sessions": {
+    "s_8e39768403432b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a258a4-335b-7233-86c5-6dab129b1013",
+        "model": "minimax-cn/MiniMax-M3.1-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

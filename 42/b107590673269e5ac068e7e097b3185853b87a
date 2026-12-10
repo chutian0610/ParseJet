@@ -1,0 +1,28 @@
+src/test/java/com/parsejet/sql/DialectLexicalConformanceMatrixTest.java
+  s_cba34d77d1b781::t_4dcf1bf8e7290c 1-38,40,55,60,62-63,66-67,77-80,82,85,87,90,92,103,105,107,110,112,115,117,119,121,124,127,130,133,135,137,139-153
+  s_cba34d77d1b781::t_1d226d20e0387e 50-52
+  s_cba34d77d1b781::t_57d7877d400609 39,41-46,48-49,53-54,56-59,61,64-65,68-71,73-76,81,83-84,86,88-89,91,93-102,104,106,108-109,111,113-114,116,118,120,122-123,125-126,128-129,131-132,134,136,138
+  s_cba34d77d1b781::t_288aa7daa54235 47,72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "42b107590673269e5ac068e7e097b3185853b87a",
+  "prompts": {},
+  "sessions": {
+    "s_cba34d77d1b781": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25565-a207-7f11-8acc-c6946bdf57d1",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1d226d20e0387e": 63,
+    "t_288aa7daa54235": 63,
+    "t_4dcf1bf8e7290c": 63,
+    "t_57d7877d400609": 63
+  }
+}

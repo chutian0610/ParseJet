@@ -38,7 +38,7 @@ class ParserResourceSafetyTest {
     @Test
     void rejectsExcessiveNestingWithoutStackOverflow() {
         SqlParser parser = SqlParser.postgreSql18();
-        String sql = "SELECT " + "-".repeat(500) + "1";
+        String sql = "SELECT " + "+".repeat(500) + "1";
         ParseError error = assertInstanceOf(ParseError.class, parser.parseSingle(sql));
 
         assertEquals(ParseErrorKind.RESOURCE_LIMIT, error.kind());

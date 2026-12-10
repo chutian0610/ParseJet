@@ -176,6 +176,9 @@ class ExpressionPrecedenceEquivalenceTest {
     }
 
     private static String structure(Expression expression) {
+        if (expression instanceof Expression.PreservedLiteral literal) {
+            return "literal:" + literal.lexicalForm();
+        }
         if (expression instanceof Expression.Literal literal) {
             return "literal:" + literal.generate();
         }

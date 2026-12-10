@@ -1,0 +1,86 @@
+docs/benchmarks/dml-corpus-v1/08-postgresql-rejects-mysql-update-limit.json
+  s_cc44cef3118940::t_b24e5e43e2cd0b 1-8
+docs/benchmarks/dml-corpus-v1/06-postgresql-update-returning.json
+  s_cc44cef3118940::t_8f6b2bc1b98a2b 1-8
+docs/benchmarks/dml-corpus-v1/README.md
+  s_cc44cef3118940::t_d2a738d991861a 1-36
+docs/benchmarks/dml-jmh.md
+  s_cc44cef3118940::t_19c128c6a28290 43
+  s_cc44cef3118940::t_b51d6745b8dcf4 1-42,44-78
+docs/benchmarks/dml-corpus-v1/05-mysql-delete-limit.json
+  s_cc44cef3118940::t_ab1e0121a36397 1-8
+docs/benchmarks/dml-corpus-v1/02-mysql-insert-values.json
+  s_cc44cef3118940::t_84ed141a070d5f 1-8
+docs/benchmarks/dml-corpus-v1/07-postgresql-delete-returning.json
+  s_cc44cef3118940::t_8ce233dfb7e8ef 1-8
+docs/benchmarks/dml-corpus-v1/03-postgresql-insert-select.json
+  s_cc44cef3118940::t_a0bc245c7809bb 1-8
+src/test/java/com/parsejet/sql/benchmark/DmlCorpus.java
+  s_cc44cef3118940::t_157ec3c564c07c 1-53
+docs/benchmarks/dml-corpus-v1/04-mysql-update-limit.json
+  s_cc44cef3118940::t_f122907256c3f2 1-8
+src/test/java/com/parsejet/sql/benchmark/DmlCorpusEquivalenceTest.java
+  s_cc44cef3118940::t_1093f3ec841932 1-40
+docs/benchmarks/dml-corpus-v1/10-mysql-incomplete-delete.json
+  s_cc44cef3118940::t_7bba75f06ada28 1-8
+src/test/java/com/parsejet/sql/benchmark/DmlCorpusEquivalenceValidator.java
+  s_8e39768403432b::t_c2cc7b2a4ad019 1-153
+docs/benchmarks/dml-corpus-v1/11-long-list-insert.sql
+  s_cc44cef3118940::t_98a6eb60b0b739 1-53
+docs/benchmarks/dml-corpus-v1/11-postgresql-long-list.json
+  s_cc44cef3118940::t_140fb40262a07b 1-8
+docs/benchmarks/dml-corpus-v1/12-mysql-long-list.json
+  s_cc44cef3118940::t_c21049204a2396 1-8
+docs/benchmarks/dml-corpus-v1/01-postgresql-insert-values.json
+  s_cc44cef3118940::t_18230e4b52334f 1-8
+scripts/run-dml-jmh.sh
+  s_cc44cef3118940::t_7ac4f66fa11cd0 1-19
+src/test/java/com/parsejet/sql/benchmark/DmlPhasesBenchmark.java
+  s_cc44cef3118940::t_9963b5f8b8f8c5 1-44
+src/test/java/com/parsejet/sql/benchmark/DmlParseBenchmark.java
+  s_cc44cef3118940::t_578085e959b654 1-58
+docs/benchmarks/dml-corpus-v1/09-mysql-rejects-postgresql-returning.json
+  s_cc44cef3118940::t_7c822937b591ef 1-8
+.github/workflows/dml-jmh.yml
+  s_a66cbff9178e3f::t_830224f7326a43 1-116
+src/test/java/com/parsejet/sql/benchmark/DmlCorpusLoader.java
+  s_cc44cef3118940::t_f2265fa3f3fc5a 1-184
+.github/workflows/select-jmh.yml
+  s_a66cbff9178e3f::t_98a492bfd24685 7
+scripts/summarize-dml-jmh.py
+  s_cc44cef3118940::t_53ddf182e5f33d 1-117
+src/test/java/com/parsejet/sql/benchmark/DmlCorpusAudit.java
+  s_cc44cef3118940::t_074a4a0112169b 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d1242fad2bc083d19a4bdd5de98cc40dbf2cd98a",
+  "prompts": {},
+  "sessions": {
+    "s_8e39768403432b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a258a4-335b-7233-86c5-6dab129b1013",
+        "model": "minimax-cn/MiniMax-M3.1-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    },
+    "s_a66cbff9178e3f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25470-78b9-7e61-bc60-3cd6d24e870c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    },
+    "s_cc44cef3118940": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e90-802a-7733-9cde-486a5b8d984c",
+        "model": "zhipu/glm-5.3-flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

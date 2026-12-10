@@ -1,0 +1,58 @@
+scripts/summarize-dml-jmh.py
+  s_cc44cef3118940::t_c88cbcebf1fc00 58-59,62-69,79-80,84-89,102-103
+docs/benchmarks/dml-jmh.md
+  s_cc44cef3118940::t_025de0d0327193 3-12,64-66
+  s_cc44cef3118940::t_82965689bfce59 13-52,70-71
+src/test/java/com/parsejet/sql/benchmark/DmlCorpusAudit.java
+  s_cc44cef3118940::t_10a2397041f00b 3-4,7,15-22,26,33
+docs/benchmarks/dml-corpus-v1/README.md
+  s_cc44cef3118940::t_8799d82bba0fcb 3,6,35-37
+src/test/java/com/parsejet/sql/benchmark/DmlBaselineEquivalenceTest.java
+  s_cc44cef3118940::t_29ce960fbd67a4 1-40
+src/test/java/com/parsejet/sql/benchmark/DmlParseBenchmark.java
+  s_cc44cef3118940::t_a74b0bec18df63 3-4,16-17,32-33,44-46,48-49,57-66
+src/test/java/com/parsejet/baseline/javacc/JavaCcBaselineParser.java
+  s_8e39768403432b::t_731779964d6223 7,25,29-32
+src/test/javacc/SelectBaseline.jj
+  s_cc44cef3118940::t_89a44e2ef433c8 11,14,21,24,26,82-84,96-97,99-226,350,353,363-364,392-397,403-405
+src/test/java/com/parsejet/sql/benchmark/DmlCorpusEquivalenceValidator.java
+  s_8e39768403432b::t_aa325779a1ae37 4,21-36
+src/test/antlr4/com/parsejet/baseline/antlr/SelectBaseline.g4
+  s_cc44cef3118940::t_2211431acf688f 8-10,13-54,138,165,253,262-268
+docs/benchmarks/antlr4-baseline.md
+  s_cc44cef3118940::t_561c2a21de61df 12-14,18,36
+.github/workflows/dml-jmh.yml
+  s_cc44cef3118940::t_e3cb7f7c995c91 34
+src/test/java/com/parsejet/baseline/antlr/AntlrBaselineParser.java
+  s_8e39768403432b::t_5efe6560afc959 7,32,53-68,73-103,135-139,141,143
+src/test/java/com/parsejet/sql/benchmark/AntlrCorpusEquivalenceTest.java
+  s_cc44cef3118940::t_1fd96d4faef1f1 4,8-12,14,41-51
+src/test/java/com/parsejet/baseline/antlr/AntlrAstBuilder.java
+  s_cc44cef3118940::t_35e8363d29b0ba 4,6,17,19,27-36,41-119,121-125,195-200,204,207-212,214,382-387
+docs/benchmarks/javacc-baseline.md
+  s_cc44cef3118940::t_5078239ad666cc 13-17,19,23,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3e7e39a57eb39c957ca0e706c62e4c1dda66d53c",
+  "prompts": {},
+  "sessions": {
+    "s_8e39768403432b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a258a4-335b-7233-86c5-6dab129b1013",
+        "model": "minimax-cn/MiniMax-M3.1-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    },
+    "s_cc44cef3118940": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e90-802a-7733-9cde-486a5b8d984c",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

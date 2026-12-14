@@ -16,6 +16,7 @@ class ExpressionArgumentTest {
                 Expression.function("count", List.of(Expression.star(List.of())), null),
                 "total"));
 
-        assertEquals("SELECT count(*) AS total FROM example", SqlGenerator.generate(ast));
+        assertEquals("SELECT count(*) AS total FROM example",
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 }

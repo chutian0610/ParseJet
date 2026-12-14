@@ -36,7 +36,7 @@ class PostgreSqlQueryFamilyTest {
         assertEquals("SELECT u.id, count(o.id) AS orders FROM users AS u JOIN orders AS o"
                 + " ON u.id = o.user_id WHERE u.status = 'active' GROUP BY u.id"
                 + " HAVING count(o.id) > 1 ORDER BY orders DESC NULLS LAST LIMIT 10 OFFSET 5",
-                SqlGenerator.generate(ast));
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test
@@ -55,7 +55,7 @@ class PostgreSqlQueryFamilyTest {
                         + " FROM (SELECT user_id, sum(amount) AS total FROM orders"
                         + " GROUP BY user_id) AS totals"
                         + " WHERE totals.total > (SELECT avg(total) FROM totals)",
-                SqlGenerator.generate(ast));
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test
@@ -79,7 +79,7 @@ class PostgreSqlQueryFamilyTest {
                 + " FROM payments GROUP BY user_id)"
                 + " SELECT user_id, ranking, row_number() OVER"
                 + " (PARTITION BY user_id ORDER BY total DESC) AS rank FROM monthly",
-                SqlGenerator.generate(ast));
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test
@@ -99,7 +99,8 @@ class PostgreSqlQueryFamilyTest {
         assertEquals("UNION", union.operator());
         assertEquals("ALL", union.quantifier());
         assertEquals("SELECT id FROM users UNION ALL SELECT user_id FROM admins"
-                + " EXCEPT SELECT id FROM archived_users", SqlGenerator.generate(ast));
+                + " EXCEPT SELECT id FROM archived_users",
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test

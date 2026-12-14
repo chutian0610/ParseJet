@@ -14,6 +14,9 @@ Shared vocabulary for the parser API, benchmarks and agent reviews. Add a term w
 | Dialect | Immutable parse and generate configuration: PostgreSQL 18 default semantics or MySQL 8.4 default SQL mode. |
 | Ast | Successful `ParseResult` carrying its dialect, `Statement`, and `Statement kind`. |
 | ParseError | Failed `ParseResult` carrying a stable error kind, diagnostic reason, UTF-16 source offsets, one-based line and column, statement index, and unsupported-statement family where applicable. |
+| GenerationResult | Sealed generation outcome carrying either `GeneratedSql` or `GenerationError`. |
+| GeneratedSql | Successful generation result exposing dialect-aware SQL text and preserving original lexical forms. |
+| GenerationError | Failed generation result carrying a stable diagnostic reason, immutable `Construct path`, and AST `Dialect`; it emits no SQL. |
 | MultiStatementAst | Successful ordered result carrying every parsed statement and its source boundary. |
 | ParsedStatement | One entry in a `MultiStatementAst`, combining its `Ast`, `Statement kind`, index, and source boundary. |
 | ParseOptions | Immutable caller configuration for input length, nesting depth, and statement-count limits. |

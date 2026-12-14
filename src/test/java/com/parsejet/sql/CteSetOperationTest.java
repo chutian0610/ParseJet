@@ -19,7 +19,8 @@ class CteSetOperationTest {
             for (String operator : List.of("UNION ALL", "INTERSECT", "EXCEPT")) {
                 String sql = "WITH c AS (SELECT 1 AS id) SELECT id FROM c " + operator + " SELECT 2";
                 Ast ast = assertInstanceOf(Ast.class, parser.parseSingle(sql));
-                assertEquals(sql, SqlGenerator.generate(ast), ast.dialect().name());
+                assertEquals(sql, TestResultFactory.generatedSql(SqlGenerator.generate(ast)),
+                        ast.dialect().name());
             }
         }
     }
@@ -35,10 +36,10 @@ class CteSetOperationTest {
             SelectBody cteBody = assertInstanceOf(SelectBody.class, query.ctes().get(0).query().body());
             cteBody.items().set(0, SelectItem.of(Expression.numericLiteral("3"), "id"));
 
-            String rewritten = SqlGenerator.generate(ast);
+            String rewritten = TestResultFactory.generatedSql(SqlGenerator.generate(ast));
             assertEquals("WITH c AS (SELECT 3 AS id)" + suffix, rewritten);
             Ast reparsed = assertInstanceOf(Ast.class, parser.parseSingle(rewritten));
-            assertEquals(rewritten, SqlGenerator.generate(reparsed));
+            assertEquals(rewritten, TestResultFactory.generatedSql(SqlGenerator.generate(reparsed)));
         }
     }
 }

@@ -14,7 +14,7 @@ class SqlParserContractTest {
     void parseSingleWithoutOptionsUsesBoundedDefaults() {
         Ast ast = assertInstanceOf(Ast.class, SqlParser.postgreSql18().parseSingle("SELECT 1"));
 
-        assertEquals("SELECT 1", SqlGenerator.generate(ast));
+        assertEquals("SELECT 1", TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test
@@ -62,8 +62,8 @@ class SqlParserContractTest {
                 .maxStatements(1)
                 .build();
 
-        assertEquals("SELECT 1", SqlGenerator.generate(
-                assertInstanceOf(Ast.class, SqlParser.postgreSql18().parseSingle("SELECT 1", options))));
+        assertEquals("SELECT 1", TestResultFactory.generatedSql(SqlGenerator.generate(
+                assertInstanceOf(Ast.class, SqlParser.postgreSql18().parseSingle("SELECT 1", options)))));
     }
 
     @Test

@@ -74,12 +74,13 @@ class ExpressionPrecedenceEquivalenceTest {
         Expression parsed = select.where().orElseThrow();
         assertEquals(structure(expected), structure(parsed), sql);
 
-        String generated = SqlGenerator.generate(ast);
+        String generated = TestResultFactory.generatedSql(SqlGenerator.generate(ast));
         Ast reparsed = assertInstanceOf(Ast.class, parser.parseSingle(generated), generated);
         SelectBody reparsedSelect = assertInstanceOf(
                 SelectBody.class, reparsed.asSelectStatement().query().body(), generated);
         assertEquals(structure(parsed), structure(reparsedSelect.where().orElseThrow()), generated);
-        assertEquals(generated, SqlGenerator.generate(reparsed), generated);
+        assertEquals(generated,
+                TestResultFactory.generatedSql(SqlGenerator.generate(reparsed)), generated);
     }
 
     private static List<Expression> expressionPool() {

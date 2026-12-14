@@ -18,7 +18,7 @@ class DialectLexicalCorrectnessTest {
         ParseResult commentResult = postgreSql.parseSingle(sql);
         Ast ast = assertInstanceOf(Ast.class, commentResult, failureDescription(commentResult));
 
-        assertEquals("SELECT 1", SqlGenerator.generate(ast));
+        assertEquals("SELECT 1", TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test
@@ -26,7 +26,7 @@ class DialectLexicalCorrectnessTest {
         Ast ast = assertInstanceOf(Ast.class,
                 postgreSql.parseSingle("SELECT 1 /* contains ; semicolon */"));
 
-        assertEquals("SELECT 1", SqlGenerator.generate(ast));
+        assertEquals("SELECT 1", TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test
@@ -48,9 +48,9 @@ class DialectLexicalCorrectnessTest {
         Ast conditional = assertInstanceOf(Ast.class, mySql.parseSingle("SELECT 1 -- trailing comment"),
                 "MySQL conditional line comments should be ignored");
 
-        assertEquals("SELECT 1", SqlGenerator.generate(hash));
-        assertEquals("SELECT 1", SqlGenerator.generate(block));
-        assertEquals("SELECT 1", SqlGenerator.generate(conditional));
+        assertEquals("SELECT 1", TestResultFactory.generatedSql(SqlGenerator.generate(hash)));
+        assertEquals("SELECT 1", TestResultFactory.generatedSql(SqlGenerator.generate(block)));
+        assertEquals("SELECT 1", TestResultFactory.generatedSql(SqlGenerator.generate(conditional)));
     }
 
     @Test
@@ -91,7 +91,8 @@ class DialectLexicalCorrectnessTest {
         ParseResult result = postgreSql.parseSingle("SELECT " + literal);
         Ast ast = assertInstanceOf(Ast.class, result, failureDescription(result));
 
-        assertEquals("SELECT " + literal, SqlGenerator.generate(ast));
+        assertEquals("SELECT " + literal,
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test
@@ -118,16 +119,19 @@ class DialectLexicalCorrectnessTest {
         Ast emptyTag = assertInstanceOf(Ast.class, postgreSql.parseSingle("SELECT $$body$$"));
         Ast unicodeTag = assertInstanceOf(Ast.class, postgreSql.parseSingle("SELECT $行$value$行$"));
 
-        assertEquals("SELECT " + literal, SqlGenerator.generate(tagged));
-        assertEquals("SELECT $$body$$", SqlGenerator.generate(emptyTag));
-        assertEquals("SELECT $行$value$行$", SqlGenerator.generate(unicodeTag));
+        assertEquals("SELECT " + literal,
+                TestResultFactory.generatedSql(SqlGenerator.generate(tagged)));
+        assertEquals("SELECT $$body$$",
+                TestResultFactory.generatedSql(SqlGenerator.generate(emptyTag)));
+        assertEquals("SELECT $行$value$行$",
+                TestResultFactory.generatedSql(SqlGenerator.generate(unicodeTag)));
     }
 
     @Test
     void postgreSqlTreatsOrdinaryStringBackslashAsLiteral() {
         String sql = "SELECT 'a\\b''c'";
         Ast ast = assertInstanceOf(Ast.class, postgreSql.parseSingle(sql));
-        assertEquals(sql, SqlGenerator.generate(ast));
+        assertEquals(sql, TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test
@@ -171,7 +175,7 @@ class DialectLexicalCorrectnessTest {
     void trailingCommentAfterSingleStatementSemicolonIsIgnored() {
         Ast ast = assertInstanceOf(Ast.class, postgreSql.parseSingle("SELECT 1; -- done"));
 
-        assertEquals("SELECT 1", SqlGenerator.generate(ast));
+        assertEquals("SELECT 1", TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     private String failureDescription(ParseResult result) {

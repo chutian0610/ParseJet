@@ -23,7 +23,7 @@ class PostgreSqlRoundTripTest {
         ));
 
         assertEquals("SELECT user.account_id, status FROM user WHERE user.account_id = 7",
-                SqlGenerator.generate(ast));
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test
@@ -67,7 +67,7 @@ class PostgreSqlRoundTripTest {
         }
 
         assertEquals("SELECT status FROM user WHERE status = 7",
-                SqlGenerator.generate(ast));
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test

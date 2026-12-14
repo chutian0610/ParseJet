@@ -31,7 +31,7 @@ class MySqlQueryFamilyTest {
         assertEquals("SELECT u.id, count(o.id) AS orders FROM users AS u JOIN orders AS o"
                 + " ON u.id = o.user_id WHERE u.status = 'active' GROUP BY u.id"
                 + " HAVING count(o.id) > 1 ORDER BY orders DESC LIMIT 10 OFFSET 5",
-                SqlGenerator.generate(ast));
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test
@@ -63,7 +63,7 @@ class MySqlQueryFamilyTest {
                 + " FROM (SELECT user_id, sum(amount) AS total FROM orders GROUP BY user_id) AS totals"
                 + " JOIN ranked ON totals.user_id = ranked.user_id"
                 + " WHERE totals.total > (SELECT avg(total) FROM totals)",
-                SqlGenerator.generate(ast));
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test
@@ -81,7 +81,8 @@ class MySqlQueryFamilyTest {
         assertEquals("EXCEPT", operation.operator());
         assertEquals("DISTINCT", operation.quantifier());
         assertEquals("SELECT id FROM users UNION ALL SELECT user_id FROM admins"
-                + " EXCEPT DISTINCT SELECT id FROM archived_users", SqlGenerator.generate(ast));
+                + " EXCEPT DISTINCT SELECT id FROM archived_users",
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test

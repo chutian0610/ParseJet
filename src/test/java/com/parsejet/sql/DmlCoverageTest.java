@@ -33,7 +33,8 @@ class DmlCoverageTest {
 
         assertEquals(dmlCase.normalized(), ast.asStatement().generate());
         dmlCase.rewrite().accept(ast);
-        assertEquals(dmlCase.rewritten(), SqlGenerator.generate(ast));
+        assertEquals(dmlCase.rewritten(),
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     private static void assertError(DmlCase dmlCase) {

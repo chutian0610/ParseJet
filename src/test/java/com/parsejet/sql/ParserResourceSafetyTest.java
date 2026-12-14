@@ -31,7 +31,7 @@ class ParserResourceSafetyTest {
             Ast ast = assertInstanceOf(Ast.class, result);
             assertEquals(index % 2 == 0 ? "SELECT \"" + "user" + "\".id, status FROM \"user\" WHERE user.id = " + index
                             : "SELECT `user`.id, status FROM `user` WHERE user.id = " + index,
-                    SqlGenerator.generate(ast));
+                    TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
         }
     }
 

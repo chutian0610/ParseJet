@@ -10,6 +10,10 @@ public final class TestResultFactory {
         return new Ast(dialect, statement);
     }
 
+    public static String generatedSql(GenerationResult result) {
+        return ((GeneratedSql) result).text();
+    }
+
     public static ParseError syntaxError(String sql, int offset, String reason) {
         return new ParseError(sql, ParseErrorKind.SYNTAX, offset, reason, null, 0, null);
     }

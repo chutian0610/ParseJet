@@ -4,6 +4,7 @@ import com.parsejet.sql.Ast;
 import com.parsejet.sql.Dialect;
 import com.parsejet.sql.SqlGenerator;
 import com.parsejet.sql.SqlParser;
+import com.parsejet.sql.TestResultFactory;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.Level;
 import org.openjdk.jmh.annotations.Param;
@@ -39,6 +40,6 @@ public class DmlPhasesBenchmark {
 
     @Benchmark
     public String generateSql() {
-        return SqlGenerator.generate(ast);
+        return TestResultFactory.generatedSql(SqlGenerator.generate(ast));
     }
 }

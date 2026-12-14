@@ -24,7 +24,7 @@ class MySqlRoundTripTest {
         ));
 
         assertEquals("SELECT `order`.account_id, status FROM `order` WHERE `order`.account_id = 7",
-                SqlGenerator.generate(ast));
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test

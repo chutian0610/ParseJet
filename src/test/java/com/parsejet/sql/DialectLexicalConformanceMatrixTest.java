@@ -14,7 +14,8 @@ class DialectLexicalConformanceMatrixTest {
     void approvedLexicalFormsTokenizeAndRoundTrip(LexicalForm row) {
         Ast ast = assertInstanceOf(Ast.class, parser(row.dialect()).parseSingle(row.sql()),
                 row.approvedRule());
-        assertEquals(row.generatedSql(), SqlGenerator.generate(ast), row.approvedRule());
+        assertEquals(row.generatedSql(),
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)), row.approvedRule());
     }
 
     @ParameterizedTest(name = "{0}: {2}")

@@ -63,7 +63,7 @@ class ExpressionGroupingTest {
             product.right().replaceWith(Expression.binary(
                     Expression.numericLiteral("1"), "-", Expression.numericLiteral("2")));
 
-            String rewritten = SqlGenerator.generate(ast);
+            String rewritten = TestResultFactory.generatedSql(SqlGenerator.generate(ast));
             assertEquals("SELECT 5 * (1 - 2)", rewritten);
             assertRoundTrip(parser, rewritten, rewritten);
         }
@@ -77,7 +77,7 @@ class ExpressionGroupingTest {
             Expression.Unary negation = assertInstanceOf(Expression.Unary.class, select.items().get(0).expression());
             negation.operand().replaceWith(Expression.numericLiteral("-5"));
 
-            String rewritten = SqlGenerator.generate(ast);
+            String rewritten = TestResultFactory.generatedSql(SqlGenerator.generate(ast));
             assertEquals("SELECT -(-5)", rewritten);
             assertRoundTrip(parser, rewritten, rewritten);
         }
@@ -89,9 +89,9 @@ class ExpressionGroupingTest {
 
     private static void assertRoundTrip(SqlParser parser, String input, String expected) {
         Ast ast = assertInstanceOf(Ast.class, parser.parseSingle(input));
-        String generated = SqlGenerator.generate(ast);
+        String generated = TestResultFactory.generatedSql(SqlGenerator.generate(ast));
         assertEquals(expected, generated);
         Ast reparsed = assertInstanceOf(Ast.class, parser.parseSingle(generated));
-        assertEquals(generated, SqlGenerator.generate(reparsed));
+        assertEquals(generated, TestResultFactory.generatedSql(SqlGenerator.generate(reparsed)));
     }
 }

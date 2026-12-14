@@ -4,6 +4,7 @@ import com.parsejet.sql.Ast;
 import com.parsejet.sql.Dialect;
 import com.parsejet.sql.SqlGenerator;
 import com.parsejet.sql.SqlParser;
+import com.parsejet.sql.TestResultFactory;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.SelectBody;
 import com.parsejet.sql.ast.SelectItem;
@@ -65,6 +66,6 @@ public class SelectPhasesBenchmark {
 
     @Benchmark
     public String generateSql() {
-        return SqlGenerator.generate(ast);
+        return TestResultFactory.generatedSql(SqlGenerator.generate(ast));
     }
 }

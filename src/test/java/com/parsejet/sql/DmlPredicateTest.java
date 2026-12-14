@@ -3,7 +3,6 @@ package com.parsejet.sql;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.parsejet.sql.ast.Expression;
@@ -18,7 +17,8 @@ class DmlPredicateTest {
         Ast ast = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
                 .parseSingle("SELECT x FROM t WHERE x \u0130N 'a'"));
 
-        assertEquals("SELECT x FROM t WHERE x LIKE 'a'", SqlGenerator.generate(ast));
+        assertEquals("SELECT x FROM t WHERE x LIKE 'a'",
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test
@@ -26,7 +26,7 @@ class DmlPredicateTest {
         String sql = "UPDATE account SET id = 7 LIMIT 1";
         Ast parsed = assertInstanceOf(Ast.class, SqlParser.mySql84().parseSingle(sql));
 
-        assertEquals(sql, SqlGenerator.generate(parsed));
+        assertEquals(sql, TestResultFactory.generatedSql(SqlGenerator.generate(parsed)));
     }
 
     @Test
@@ -80,7 +80,7 @@ class DmlPredicateTest {
 
         assertEquals("INSERT INTO account (id, status) SELECT id, status FROM source "
                         + "WHERE id IN (1, 2) AND score BETWEEN 1 AND 5 AND name LIKE 'A%'",
-                SqlGenerator.generate(ast));
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
     @Test
@@ -101,7 +101,7 @@ class DmlPredicateTest {
             String update = "UPDATE account SET status = 'closed' WHERE " + predicate;
             for (String sql : List.of(select, update)) {
                 Ast ast = assertInstanceOf(Ast.class, parser.parseSingle(sql.replace("NOT", "nOt")));
-                assertEquals(sql, SqlGenerator.generate(ast));
+                assertEquals(sql, TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
             }
         }
     }
@@ -129,7 +129,7 @@ class DmlPredicateTest {
             Expression.Unary not = assertInstanceOf(Expression.Unary.class, body.where().orElseThrow());
             assertEquals("NOT", not.operator());
             assertEquals("id IN (1, 2)", not.operand().generate());
-            assertEquals(sql, SqlGenerator.generate(ast));
+            assertEquals(sql, TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
         }
     }
 
@@ -172,10 +172,10 @@ class DmlPredicateTest {
         assertSame(predicate, replacement.parent().orElseThrow());
         assertTrue(originalOperand.parent().isEmpty());
 
-        String rewritten = SqlGenerator.generate(ast);
+        String rewritten = TestResultFactory.generatedSql(SqlGenerator.generate(ast));
         assertEquals("SELECT id FROM account WHERE \"account_id\" NOT IN (1, 2)", rewritten);
         Ast reparsed = assertInstanceOf(Ast.class, parser.parseSingle(rewritten));
-        assertEquals(rewritten, SqlGenerator.generate(reparsed));
+        assertEquals(rewritten, TestResultFactory.generatedSql(SqlGenerator.generate(reparsed)));
     }
 
     @Test
@@ -185,9 +185,11 @@ class DmlPredicateTest {
         ((UpdateStatement) ast.asStatement()).returning()
                 .add(Expression.identifier(null, "id"));
 
-        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
-                () -> SqlGenerator.generate(ast));
+        GenerationError error = assertInstanceOf(GenerationError.class,
+                SqlGenerator.generate(ast));
 
-        assertEquals("RETURNING is only supported by PostgreSQL", error.getMessage());
+        assertEquals("RETURNING is only supported by PostgreSQL", error.reason());
+        assertEquals(Dialect.MYSQL_8_4, error.dialect());
+        assertEquals(List.of("ast", "statement.update", "returning[0]"), error.constructPath());
     }
 }

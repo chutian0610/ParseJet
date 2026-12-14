@@ -9,6 +9,7 @@ import com.parsejet.sql.Ast;
 import com.parsejet.sql.Dialect;
 import com.parsejet.sql.ParseError;
 import com.parsejet.sql.SqlGenerator;
+import com.parsejet.sql.TestResultFactory;
 import com.parsejet.sql.ast.SelectBody;
 import com.parsejet.sql.ast.SetOperation;
 import java.util.List;
@@ -36,7 +37,8 @@ class JavaCcCorpusEquivalenceTest {
         assertEquals(2, complexBody.ctes().size());
         assertEquals(3, assertInstanceOf(SelectBody.class,
                 complexBody.ctes().get(0).query().body()).items().size());
-        assertTrue(SqlGenerator.generate(complex).contains("OVER (PARTITION BY"));
+        assertTrue(TestResultFactory.generatedSql(SqlGenerator.generate(complex))
+                .contains("OVER (PARTITION BY"));
         assertInstanceOf(SetOperation.class, parseSuccess("mysql-set-operation")
                 .asSelectStatement().query().body());
 
@@ -49,7 +51,8 @@ class JavaCcCorpusEquivalenceTest {
     void mysqlTreatsDoubleQuotesAsStrings() {
         JavaCcBaselineParser parser = JavaCcBaselineParser.forDialect(Dialect.MYSQL_8_4);
         Ast literal = assertInstanceOf(Ast.class, parser.parseSingle("SELECT \"user\""));
-        assertTrue(SqlGenerator.generate(literal).contains("\"user\""));
+        assertTrue(TestResultFactory.generatedSql(SqlGenerator.generate(literal))
+                .contains("\"user\""));
 
         ParseError invalidQualification = assertInstanceOf(ParseError.class,
                 parser.parseSingle("SELECT \"user\".id FROM users"));

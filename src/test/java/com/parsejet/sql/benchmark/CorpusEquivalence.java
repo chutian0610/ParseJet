@@ -6,6 +6,7 @@ import com.parsejet.sql.ParseError;
 import com.parsejet.sql.ParseResult;
 import com.parsejet.sql.SqlGenerator;
 import com.parsejet.sql.SqlParser;
+import com.parsejet.sql.TestResultFactory;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -35,7 +36,7 @@ final class CorpusEquivalence {
             throw new AssertionError(id + ": expected AST, got " + result);
         }
         checkStatement.accept(ast);
-        String normalizedSql = SqlGenerator.generate(ast);
+        String normalizedSql = TestResultFactory.generatedSql(SqlGenerator.generate(ast));
         if (normalizedSql == null || normalizedSql.isBlank()) {
             throw new AssertionError(id + ": blank normalized SQL");
         }
@@ -43,7 +44,7 @@ final class CorpusEquivalence {
             throw new AssertionError(id + ": AST dialect does not match sample");
         }
         rewrite.accept(ast);
-        String rewrittenSql = SqlGenerator.generate(ast);
+        String rewrittenSql = TestResultFactory.generatedSql(SqlGenerator.generate(ast));
         checkRewrittenSql.accept(rewrittenSql);
         return new Output(normalizedSql, rewrittenSql);
     }

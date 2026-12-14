@@ -52,7 +52,7 @@ class DmlCoverageTest {
                                 SqlParser.postgreSql18(),
                                 "INSERT INTO account (id, name) VALUES (1, 'Ada'), (2, NULL)",
                                 insert(
-                                        new Table("account", null),
+                                        Table.of("account", null),
                                         List.of("id", "name"),
                                         List.of(
                                                 List.of(Expression.numericLiteral("1"),
@@ -69,7 +69,7 @@ class DmlCoverageTest {
                         new DmlCase(
                                 SqlParser.postgreSql18(),
                                 "INSERT INTO audit (id, name) SELECT id, name FROM account",
-                                insertFromSelect(new Table("audit", null), List.of("id", "name")),
+                                insertFromSelect(Table.of("audit", null), List.of("id", "name")),
                                 "INSERT INTO audit (id, name) SELECT id, name FROM account",
                                 ast -> {
                                     SelectBody body = (SelectBody) ((InsertStatement) ast.asStatement())
@@ -84,7 +84,7 @@ class DmlCoverageTest {
                                 SqlParser.postgreSql18(),
                                 "UPDATE account SET status = 'active' WHERE id = 7 RETURNING id",
                                 update(
-                                        new Table("account", null),
+                                        Table.of("account", null),
                                         List.of(new UpdateStatement.Assignment("status", Expression.stringLiteral("active",
         Expression.QuoteStyle.SINGLE))),
                                         Expression.binary(
@@ -101,7 +101,7 @@ class DmlCoverageTest {
                                 SqlParser.postgreSql18(),
                                 "DELETE FROM account WHERE status = 'closed' RETURNING id",
                                 delete(
-                                        new Table("account", null),
+                                        Table.of("account", null),
                                         Expression.binary(
                                                 Expression.identifier(null, "status"), "=",
                                                 Expression.stringLiteral("closed",
@@ -120,7 +120,7 @@ class DmlCoverageTest {
                                 SqlParser.mySql84(),
                                 "INSERT INTO `order` (id, name) VALUES (1, 'Ada')",
                                 insert(
-                                        new Table("`order`", null),
+                                        Table.of("`order`", null),
                                         List.of("id", "name"),
                                         List.of(List.of(Expression.numericLiteral("1"),
                                                 Expression.stringLiteral("Ada",
@@ -134,7 +134,7 @@ class DmlCoverageTest {
                         new DmlCase(
                                 SqlParser.mySql84(),
                                 "INSERT INTO `order` VALUES (1, 'Ada')",
-                                insert(new Table("`order`", null), List.of(), List.of(
+                                insert(Table.of("`order`", null), List.of(), List.of(
                                         List.of(Expression.numericLiteral("1"),
                                                 Expression.stringLiteral("Ada",
                                                         Expression.QuoteStyle.SINGLE)))),
@@ -148,7 +148,7 @@ class DmlCoverageTest {
                                 SqlParser.mySql84(),
                                 "UPDATE `order` SET status = 'open' WHERE id = 7",
                                 update(
-                                        new Table("`order`", null),
+                                        Table.of("`order`", null),
                                         List.of(new UpdateStatement.Assignment("status",
                                                 Expression.stringLiteral("open",
                                                         Expression.QuoteStyle.SINGLE))),
@@ -167,7 +167,7 @@ class DmlCoverageTest {
                                 SqlParser.mySql84(),
                                 "DELETE FROM `order` WHERE status = 'closed'",
                                 delete(
-                                        new Table("`order`", null),
+                                        Table.of("`order`", null),
                                         Expression.binary(
                                                 Expression.identifier(null, "status"), "=",
                                                 Expression.stringLiteral("closed",
@@ -185,7 +185,7 @@ class DmlCoverageTest {
                                 SqlParser.mySql84(),
                                 "UPDATE `order` SET status = 'open' WHERE id = 7 LIMIT 1",
                                 update(
-                                        new Table("`order`", null),
+                                        Table.of("`order`", null),
                                         List.of(new UpdateStatement.Assignment("status", Expression.stringLiteral("open",
         Expression.QuoteStyle.SINGLE))),
                                         Expression.binary(
@@ -203,7 +203,7 @@ class DmlCoverageTest {
                                 SqlParser.mySql84(),
                                 "DELETE FROM `order` WHERE status = 'closed' LIMIT 1",
                                 delete(
-                                        new Table("`order`", null),
+                                        Table.of("`order`", null),
                                         Expression.binary(
                                                 Expression.identifier(null, "status"), "=",
                                                 Expression.stringLiteral("closed",
@@ -270,7 +270,7 @@ class DmlCoverageTest {
     private static InsertStatement insert(Table table,
                                           List<String> columns,
                                           List<List<Expression>> values) {
-        InsertStatement statement = new InsertStatement(table);
+        InsertStatement statement = InsertStatement.of(table);
         statement.columns().addAll(columns);
         values.forEach(row -> statement.values().add(List.copyOf(row)));
         return statement;
@@ -278,11 +278,11 @@ class DmlCoverageTest {
 
     private static InsertStatement insertFromSelect(Table table, List<String> columns) {
         InsertStatement statement = insert(table, columns, List.of());
-        SelectBody select = new SelectBody(false);
+        SelectBody select = SelectBody.of(false);
         select.items().add(SelectItem.of(Expression.identifier(null, "id")));
         select.items().add(SelectItem.of(Expression.identifier(null, "name")));
-        select.from(new Table("account", null));
-        statement.query(new Query(select));
+        select.from(Table.of("account", null));
+        statement.query(Query.of(select));
         return statement;
     }
 
@@ -290,7 +290,7 @@ class DmlCoverageTest {
                                           List<UpdateStatement.Assignment> assignments,
                                           Expression where,
                                           List<Expression> returning) {
-        UpdateStatement statement = new UpdateStatement(target);
+        UpdateStatement statement = UpdateStatement.of(target);
         statement.assignments().addAll(assignments);
         statement.where(where);
         statement.returning().addAll(returning);
@@ -300,7 +300,7 @@ class DmlCoverageTest {
     private static DeleteStatement delete(Table target,
                                           Expression where,
                                           List<Expression> returning) {
-        DeleteStatement statement = new DeleteStatement(target);
+        DeleteStatement statement = DeleteStatement.of(target);
         statement.where(where);
         statement.returning().addAll(returning);
         return statement;

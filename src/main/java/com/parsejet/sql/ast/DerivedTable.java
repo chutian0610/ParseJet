@@ -6,7 +6,12 @@ public final class DerivedTable extends Relation {
     private final Query query;
     private String alias;
 
-    public DerivedTable(Query query, String alias) {
+    public static DerivedTable of(Query query, String alias) {
+        require(query, "query");
+        return new DerivedTable(query, alias);
+    }
+
+    DerivedTable(Query query, String alias) {
         this.query = query;
         this.alias = alias;
     }
@@ -27,5 +32,9 @@ public final class DerivedTable extends Relation {
     public String generate() {
         String sql = "(" + query.generate() + ")";
         return alias == null ? sql : sql + " AS " + alias;
+    }
+
+    private static void require(Object value, String name) {
+        AstRequirements.required(value, name);
     }
 }

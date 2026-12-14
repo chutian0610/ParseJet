@@ -35,12 +35,12 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
             return buildDelete(context.statementBody().deleteStatement());
         }
         Query builtQuery = visitStatementBody(context.statementBody());
-        return new SelectStatement(builtQuery);
+        return SelectStatement.of(builtQuery);
     }
 
     private Statement buildInsert(SelectBaselineParser.InsertStatementContext context) {
-        InsertStatement statement = new InsertStatement(
-                new Table(identifierText(context.identifier()), aliasText(context.alias())));
+        InsertStatement statement = InsertStatement.of(
+                Table.of(identifierText(context.identifier()), aliasText(context.alias())));
         if (context.insertColumns() != null) {
             for (var identifier : context.insertColumns().identifier()) {
                 statement.columns().add(identifierText(identifier));
@@ -61,8 +61,8 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
     }
 
     private Statement buildUpdate(SelectBaselineParser.UpdateStatementContext context) {
-        UpdateStatement statement = new UpdateStatement(
-                new Table(identifierText(context.identifier()), aliasText(context.alias())));
+        UpdateStatement statement = UpdateStatement.of(
+                Table.of(identifierText(context.identifier()), aliasText(context.alias())));
         statement.assignments().add(assignment(context.updateAssignment(0)));
         for (int index = 1; index < context.updateAssignment().size(); index++) {
             statement.assignments().add(assignment(context.updateAssignment(index)));
@@ -78,8 +78,8 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
     }
 
     private Statement buildDelete(SelectBaselineParser.DeleteStatementContext context) {
-        DeleteStatement statement = new DeleteStatement(
-                new Table(identifierText(context.identifier()), aliasText(context.alias())));
+        DeleteStatement statement = DeleteStatement.of(
+                Table.of(identifierText(context.identifier()), aliasText(context.alias())));
         if (context.whereClause() != null) {
             statement.where(visitExpression(context.whereClause().expression()));
         }
@@ -112,7 +112,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
 
     private Query queryFromTerm(SelectBaselineParser.QueryTermContext context) {
         QueryBody body = visitQueryTerm(context);
-        Query query = new Query(body);
+        Query query = Query.of(body);
         applyQueryTermTail(query, context);
         return query;
     }
@@ -130,7 +130,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
         QueryBody body = context.cte().isEmpty()
                 ? visitQueryExpression(context.queryExpression())
                 : visitWithCtes(context);
-        query = new Query(body);
+        query = Query.of(body);
         applyQueryTail(query, context.queryExpression());
         return query;
     }
@@ -150,7 +150,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
     @Override
     public Cte visitCte(SelectBaselineParser.CteContext context) {
         Query cteQuery = visitStatementBody(context.statementBody());
-        return new Cte(identifierText(context.identifier()), cteQuery);
+        return Cte.of(identifierText(context.identifier()), cteQuery);
     }
 
     @Override
@@ -162,7 +162,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
             String quantifier = operator.setQuantifier() == null
                     ? null
                     : operator.setQuantifier().getText().toUpperCase(java.util.Locale.ROOT);
-            left = new SetOperation(operator.getChild(0).getText().toUpperCase(java.util.Locale.ROOT),
+            left = SetOperation.of(operator.getChild(0).getText().toUpperCase(java.util.Locale.ROOT),
                     quantifier, left, right);
         }
         return left;
@@ -170,7 +170,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
 
     @Override
     public QueryBody visitQueryTerm(SelectBaselineParser.QueryTermContext context) {
-        SelectBody body = new SelectBody(context.DISTINCT() != null);
+        SelectBody body = SelectBody.of(context.DISTINCT() != null);
         for (SelectBaselineParser.SelectItemContext item : context.selectItem()) {
             body.items().add(visitSelectItem(item));
         }
@@ -236,14 +236,14 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
             SelectBaselineParser.JoinClauseContext joinContext = context.joinClause(index);
             Relation right = visitPrimaryRelation(joinContext.primaryRelation());
             if (joinContext.COMMA() != null) {
-                left = new Join(",", left, right, null);
+                left = Join.of(",", left, right, null);
                 continue;
             }
             String type = joinContext.joinType().getText().toUpperCase(java.util.Locale.ROOT);
             Expression condition = joinContext.expression() == null
                     ? null
                     : visitExpression(joinContext.expression());
-            left = new Join(type, left, right, condition);
+            left = Join.of(type, left, right, condition);
         }
         return left;
     }
@@ -253,10 +253,10 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
         if (context.statementBody() != null) {
             Query derivedQuery = visitStatementBody(context.statementBody());
             String alias = context.alias() == null ? null : context.alias().identifier().getText();
-            return new DerivedTable(derivedQuery, alias);
+            return DerivedTable.of(derivedQuery, alias);
         }
         String alias = context.alias() == null ? null : context.alias().identifier().getText();
-        return new Table(identifierText(context.identifier()), alias);
+        return Table.of(identifierText(context.identifier()), alias);
     }
 
     @Override
@@ -346,7 +346,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
             SelectBaselineParser.PrimaryExpressionContext context) {
         if (context.subqueryExpression() != null) {
             SelectBaselineParser.SubqueryExpressionContext subquery = context.subqueryExpression();
-            SelectBody body = new SelectBody(subquery.DISTINCT() != null);
+            SelectBody body = SelectBody.of(subquery.DISTINCT() != null);
             for (SelectBaselineParser.SelectItemContext item : subquery.selectItem()) {
                 body.items().add(visitSelectItem(item));
             }
@@ -356,7 +356,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
             if (subquery.whereClause() != null) {
                 body.where(visitExpression(subquery.whereClause().expression()));
             }
-            Query subqueryQuery = new Query(body);
+            Query subqueryQuery = Query.of(body);
             if (subquery.orderClause() != null) {
                 for (var item : subquery.orderClause().orderItem()) {
                     subqueryQuery.orderBy().add(visitOrderItem(item));
@@ -399,7 +399,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
         }
         WindowSpecification window = null;
         if (context.OVER() != null) {
-            window = new WindowSpecification();
+            window = WindowSpecification.of();
             if (context.identifier() != null) {
                 window.referencedName(identifierText(context.identifier()));
             } else {
@@ -485,7 +485,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
     @Override
     public OrderItem visitOrderItem(SelectBaselineParser.OrderItemContext context) {
         String direction = context.ASC() != null ? "ASC" : context.DESC() != null ? "DESC" : null;
-        return new OrderItem(visitExpression(context.expression()), direction, null);
+        return OrderItem.of(visitExpression(context.expression()), direction, null);
     }
 
     private List<String> qualifiers(SelectBaselineParser.QualifiedNameContext context) {

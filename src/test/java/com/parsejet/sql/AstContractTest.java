@@ -1,0 +1,524 @@
+package com.parsejet.sql;
+
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.Objects;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.parsejet.sql.ast.Expression;
+import com.parsejet.sql.ast.Cte;
+import com.parsejet.sql.ast.DeleteStatement;
+import com.parsejet.sql.ast.DerivedTable;
+import com.parsejet.sql.ast.InsertStatement;
+import com.parsejet.sql.ast.Join;
+import com.parsejet.sql.ast.OrderItem;
+import com.parsejet.sql.ast.Query;
+import com.parsejet.sql.ast.SelectBody;
+import com.parsejet.sql.ast.SelectStatement;
+import com.parsejet.sql.ast.SetOperation;
+import com.parsejet.sql.ast.Table;
+import com.parsejet.sql.ast.UpdateStatement;
+import com.parsejet.sql.ast.WindowSpecification;
+import com.parsejet.sql.ast.SelectItem;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+
+class AstContractTest {
+    @Test
+    void preservedLiteralFactoryRejectsNullLexicalForm() {
+        assertThrows(IllegalArgumentException.class, () -> Expression.preservedLiteral(null));
+    }
+
+    @Test
+    void preservedLiteralSetLexicalFormRejectsNull() {
+        var literal = assertInstanceOf(Expression.PreservedLiteral.class,
+                Expression.preservedLiteral("$$body$$"));
+
+        assertThrows(IllegalArgumentException.class, () -> literal.setLexicalForm(null));
+        assertEquals("$$body$$", literal.lexicalForm());
+    }
+
+    @Test
+    void preservedLiteralSupportsApprovedMutation() {
+        var literal = assertInstanceOf(Expression.PreservedLiteral.class,
+                Expression.preservedLiteral("E'old'"));
+
+        literal.setLexicalForm("E'new'");
+
+        assertEquals("E'new'", literal.generate());
+    }
+
+    @Test
+    void literalFactoryAndSetterRejectNullRequiredReferences() {
+        assertThrows(IllegalArgumentException.class,
+                () -> Expression.stringLiteral(null, Expression.QuoteStyle.SINGLE));
+
+        var literal = assertInstanceOf(Expression.Literal.class, Expression.numericLiteral("1"));
+        assertThrows(IllegalArgumentException.class, () -> literal.setValue(null));
+    }
+
+    @Test
+    void literalSupportsApprovedMutation() {
+        var literal = assertInstanceOf(Expression.Literal.class, Expression.numericLiteral("1"));
+
+        literal.setValue("2");
+
+        assertEquals("2", literal.generate());
+    }
+
+    @Test
+    void identifierFactoryAndSetterRejectNullRequiredReferences() {
+        assertThrows(IllegalArgumentException.class, () -> Expression.identifier(null, null));
+        assertThrows(IllegalArgumentException.class, () -> Expression.quotedIdentifier(null, '"'));
+
+        var identifier = assertInstanceOf(Expression.Identifier.class,
+                Expression.identifier("table", "column"));
+        assertThrows(IllegalArgumentException.class, () -> identifier.setName(null));
+    }
+
+    @Test
+    void identifierSupportsApprovedMutation() {
+        var identifier = assertInstanceOf(Expression.Identifier.class,
+                Expression.identifier("table", "column"));
+
+        identifier.setName("renamed");
+
+        assertEquals("table.renamed", identifier.generate());
+    }
+
+    @Test
+    void castFactoryAndSetterRejectNullRequiredReferences() {
+        Expression operand = Expression.numericLiteral("1");
+        assertThrows(IllegalArgumentException.class, () -> Expression.cast(null, "integer"));
+        assertThrows(IllegalArgumentException.class, () -> Expression.cast(operand, null));
+
+        var cast = assertInstanceOf(Expression.Cast.class,
+                Expression.cast(Expression.numericLiteral("1"), "integer"));
+        assertThrows(IllegalArgumentException.class, () -> cast.operand(null));
+    }
+
+    @Test
+    void castSupportsApprovedMutation() {
+        var cast = assertInstanceOf(Expression.Cast.class,
+                Expression.cast(Expression.numericLiteral("1"), "integer"));
+
+        cast.operand(Expression.numericLiteral("2"));
+
+        assertEquals("CAST(2 AS integer)", cast.generate());
+    }
+
+    @Test
+    void unaryFactoryAndSetterRejectNullRequiredReferences() {
+        assertThrows(IllegalArgumentException.class, () -> Expression.unary(null, Expression.numericLiteral("1")));
+        assertThrows(IllegalArgumentException.class, () -> Expression.unary("-", null));
+
+        var unary = assertInstanceOf(Expression.Unary.class,
+                Expression.unary("-", Expression.numericLiteral("1")));
+        assertThrows(IllegalArgumentException.class, () -> unary.operand(null));
+    }
+
+    @Test
+    void unarySupportsApprovedMutation() {
+        var unary = assertInstanceOf(Expression.Unary.class,
+                Expression.unary("-", Expression.numericLiteral("1")));
+
+        unary.operand(Expression.numericLiteral("2"));
+
+        assertEquals("-2", unary.generate());
+    }
+
+    @Test
+    void binaryFactoryAndSettersRejectNullRequiredReferences() {
+        Expression operand = Expression.numericLiteral("1");
+        assertThrows(IllegalArgumentException.class,
+                () -> Expression.binary(null, "=", Expression.numericLiteral("2")));
+        assertThrows(IllegalArgumentException.class, () -> Expression.binary(operand, null, operand));
+        assertThrows(IllegalArgumentException.class,
+                () -> Expression.binary(operand, "=", null));
+
+        var binary = assertInstanceOf(Expression.Binary.class,
+                Expression.binary(operand, "=", Expression.numericLiteral("2")));
+        assertThrows(IllegalArgumentException.class, () -> binary.left(null));
+        assertThrows(IllegalArgumentException.class, () -> binary.right(null));
+    }
+
+    @Test
+    void binarySupportsApprovedMutation() {
+        var binary = assertInstanceOf(Expression.Binary.class,
+                Expression.binary(Expression.numericLiteral("1"), "=",
+                        Expression.numericLiteral("2")));
+
+        binary.left(Expression.numericLiteral("3"));
+        binary.right(Expression.numericLiteral("4"));
+
+        assertEquals("3 = 4", binary.generate());
+    }
+
+    @Test
+    void replaceWithRejectsNullAndSupportsApprovedMutation() {
+        var binary = assertInstanceOf(Expression.Binary.class,
+                Expression.binary(Expression.numericLiteral("1"), "=",
+                        Expression.numericLiteral("2")));
+        Expression operand = binary.left();
+
+        assertThrows(IllegalArgumentException.class, () -> operand.replaceWith(null));
+        operand.replaceWith(Expression.numericLiteral("3"));
+
+        assertEquals("3 = 2", binary.generate());
+    }
+
+    @Test
+    void functionFactoryRejectsNullRequiredReferences() {
+        assertThrows(IllegalArgumentException.class,
+                () -> Expression.function(null, List.of(), null));
+        assertThrows(IllegalArgumentException.class,
+                () -> Expression.function("count", null, null));
+    }
+
+    @Test
+    void caseFactoryRejectsNullRequiredReferences() {
+        assertThrows(IllegalArgumentException.class,
+                () -> Expression.caseExpression(null, null, null));
+    }
+
+    @Test
+    void predicateFactoriesRejectNullRequiredReferences() {
+        assertThrows(IllegalArgumentException.class,
+                () -> Expression.in(null, List.of(), false));
+        assertThrows(IllegalArgumentException.class,
+                () -> Expression.in(Expression.numericLiteral("1"), null, false));
+        assertThrows(IllegalArgumentException.class,
+                () -> Expression.inSubquery(null, null, false));
+        assertThrows(IllegalArgumentException.class,
+                () -> Expression.between(null, null, null, false));
+        assertThrows(IllegalArgumentException.class,
+                () -> Expression.pattern(null, null, false));
+        assertThrows(IllegalArgumentException.class,
+                () -> Expression.isNull(null, false));
+    }
+
+    @Test
+    void predicateSupportsApprovedMutation() {
+        var predicate = assertInstanceOf(Expression.Predicate.class,
+                Expression.in(Expression.numericLiteral("1"), List.of(Expression.numericLiteral("2")),
+                        false));
+        Expression operand = predicate.operand();
+
+        operand.replaceWith(Expression.numericLiteral("3"));
+
+        assertEquals("3 IN (2)", predicate.generate());
+    }
+
+    @Test
+    void caseSupportsApprovedMutation() {
+        var caseExpression = assertInstanceOf(Expression.Case.class,
+                Expression.caseExpression(Expression.numericLiteral("1"),
+                        List.of(new Expression.WhenClause(Expression.booleanLiteral(true),
+                                Expression.numericLiteral("2"))),
+                        Expression.numericLiteral("3")));
+
+        caseExpression.operand(null);
+        caseExpression.defaultValue(Expression.numericLiteral("4"));
+
+        assertEquals("CASE WHEN true THEN 2 ELSE 4 END", caseExpression.generate());
+    }
+
+    @Test
+    void recordContainersRejectNullRequiredReferences() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Expression.WhenClause(null, Expression.numericLiteral("1")));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Expression.WhenClause(Expression.numericLiteral("1"), null));
+        assertThrows(IllegalArgumentException.class,
+                () -> new UpdateStatement.Assignment(null, Expression.numericLiteral("1")));
+        assertThrows(IllegalArgumentException.class,
+                () -> new UpdateStatement.Assignment("status", null));
+    }
+
+    @Test
+    void cteFactoryRejectsNullRequiredReferences() {
+        Query query = Query.of(SelectBody.of(false));
+        assertThrows(IllegalArgumentException.class, () -> Cte.of(null, query));
+        assertThrows(IllegalArgumentException.class, () -> Cte.of("cte", null));
+    }
+
+    @Test
+    void queryFactoryAndBodySetterRejectNullRequiredReferences() {
+        SelectBody body = SelectBody.of(false);
+        assertThrows(IllegalArgumentException.class, () -> Query.of(null));
+
+        Query query = Query.of(body);
+        assertThrows(IllegalArgumentException.class, () -> query.body(null));
+        query.body(SelectBody.of(true));
+        assertTrue(assertInstanceOf(SelectBody.class, query.body()).distinct());
+    }
+
+    @Test
+    void queryLimitAndOffsetSupportApprovedMutation() {
+        Query query = Query.of(selectBody(false));
+
+        query.limit(Expression.numericLiteral("1"));
+        query.offset(Expression.numericLiteral("2"));
+
+        assertEquals("SELECT * LIMIT 1 OFFSET 2", query.generate());
+    }
+
+    @Test
+    void tableFactoryRejectsNullNameAndAliasSupportsMutation() {
+        assertThrows(IllegalArgumentException.class, () -> Table.of(null, null));
+
+        Table table = Table.of("account", null);
+        table.alias("a");
+
+        assertEquals("account AS a", table.generate());
+    }
+
+    @Test
+    void derivedTableFactoryRejectsNullQueryAndAliasSupportsMutation() {
+        Query query = Query.of(selectBody(false));
+        assertThrows(IllegalArgumentException.class, () -> DerivedTable.of(null, null));
+
+        DerivedTable table = DerivedTable.of(query, null);
+        table.alias("derived");
+
+        assertEquals("(SELECT *) AS derived", table.generate());
+    }
+
+    @Test
+    void joinFactoryAndSettersRejectNullRequiredReferences() {
+        Table left = Table.of("left_table", null);
+        Table right = Table.of("right_table", null);
+        assertThrows(IllegalArgumentException.class, () -> Join.of(null, left, right, null));
+        assertThrows(IllegalArgumentException.class, () -> Join.of("JOIN", null, right, null));
+        assertThrows(IllegalArgumentException.class, () -> Join.of("JOIN", left, null, null));
+
+        Join join = Join.of("JOIN", left, right, null);
+        assertThrows(IllegalArgumentException.class, () -> join.left(null));
+        assertThrows(IllegalArgumentException.class, () -> join.right(null));
+        join.condition(Expression.booleanLiteral(true));
+        assertEquals("left_table JOIN right_table ON true", join.generate());
+    }
+
+    @Test
+    void orderItemFactoryAndSetterRejectNullRequiredReferences() {
+        assertThrows(IllegalArgumentException.class, () -> OrderItem.of(null, null, null));
+
+        OrderItem item = OrderItem.of(Expression.numericLiteral("1"), "ASC", "FIRST");
+        assertThrows(IllegalArgumentException.class, () -> item.expression(null));
+        item.expression(Expression.numericLiteral("2"));
+        assertEquals("2 ASC NULLS FIRST", item.generate());
+    }
+
+    @Test
+    void selectBodyOptionalRelationsSupportApprovedMutation() {
+        SelectBody body = selectBody(false);
+
+        body.from(Table.of("account", null));
+        body.where(Expression.booleanLiteral(true));
+        body.having(Expression.booleanLiteral(true));
+        body.from(null);
+        body.where(null);
+        body.having(null);
+
+        assertEquals("SELECT *", body.generate());
+    }
+
+    @Test
+    void selectItemFactoriesAndSetterRejectRequiredNullReferences() {
+        assertThrows(IllegalArgumentException.class, () -> SelectItem.star(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> SelectItem.star(java.util.Arrays.asList((String) null)));
+        assertThrows(IllegalArgumentException.class, () -> SelectItem.of(null));
+        assertThrows(IllegalArgumentException.class, () -> SelectItem.of(null, "alias"));
+
+        var item = SelectItem.of(Expression.numericLiteral("1"));
+        item.alias("value");
+        assertEquals("1 AS value", item.generate());
+    }
+
+    @Test
+    void setOperationFactoryAndSettersRejectNullRequiredReferences() {
+        SelectBody left = selectBody(false);
+        SelectBody right = selectBody(true);
+        assertThrows(IllegalArgumentException.class,
+                () -> SetOperation.of(null, null, left, right));
+        assertThrows(IllegalArgumentException.class,
+                () -> SetOperation.of("UNION", null, null, right));
+        assertThrows(IllegalArgumentException.class,
+                () -> SetOperation.of("UNION", null, left, null));
+
+        SetOperation operation = SetOperation.of("UNION", null, left, right);
+        assertThrows(IllegalArgumentException.class, () -> operation.left(null));
+        assertThrows(IllegalArgumentException.class, () -> operation.right(null));
+        operation.left(SelectBody.of(true));
+        operation.right(SelectBody.of(false));
+        operation.left(selectBody(true));
+        operation.right(selectBody(false));
+        assertEquals("SELECT DISTINCT * UNION SELECT *", operation.generate());
+    }
+
+    @Test
+    void selectStatementFactoryRejectsNullQuery() {
+        assertThrows(IllegalArgumentException.class, () -> SelectStatement.of(null));
+    }
+
+    @Test
+    void insertStatementFactoryAndReturningRejectNullRequiredReferences() {
+        Table table = Table.of("account", null);
+        assertThrows(IllegalArgumentException.class, () -> InsertStatement.of(null));
+
+        InsertStatement statement = InsertStatement.of(table);
+        assertThrows(IllegalArgumentException.class, () -> statement.returning(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> statement.returning(java.util.Arrays.asList((Expression) null)));
+        statement.returning(List.of(Expression.identifier(null, "id")));
+        assertEquals("INSERT INTO account RETURNING id", statement.generate());
+    }
+
+    @Test
+    void insertQuerySupportsApprovedMutation() {
+        InsertStatement statement = InsertStatement.of(Table.of("account", null));
+
+        statement.query(Query.of(SelectBody.of(false)));
+        statement.query(null);
+
+        assertEquals("INSERT INTO account", statement.generate());
+    }
+
+    @Test
+    void updateStatementFactoryAndReturningRejectNullRequiredReferences() {
+        Table target = Table.of("account", null);
+        assertThrows(IllegalArgumentException.class, () -> UpdateStatement.of(null));
+
+        UpdateStatement statement = UpdateStatement.of(target);
+        statement.assignments().add(new UpdateStatement.Assignment(
+                "status", Expression.stringLiteral("active", Expression.QuoteStyle.SINGLE)));
+        assertThrows(IllegalArgumentException.class, () -> statement.returning(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> statement.returning(java.util.Arrays.asList((Expression) null)));
+        statement.returning(List.of(Expression.identifier(null, "id")));
+        assertEquals("UPDATE account SET status = 'active' RETURNING id", statement.generate());
+    }
+
+    @Test
+    void updateOptionalClausesSupportApprovedMutation() {
+        UpdateStatement statement = UpdateStatement.of(Table.of("account", null));
+        statement.assignments().add(new UpdateStatement.Assignment(
+                "status", Expression.stringLiteral("active", Expression.QuoteStyle.SINGLE)));
+
+        statement.where(Expression.booleanLiteral(true));
+        statement.limit(Expression.numericLiteral("1"));
+        statement.where(null);
+        statement.limit(null);
+
+        assertEquals("UPDATE account SET status = 'active'", statement.generate());
+    }
+
+    @Test
+    void deleteStatementFactoryAndReturningRejectNullRequiredReferences() {
+        Table target = Table.of("account", null);
+        assertThrows(IllegalArgumentException.class, () -> DeleteStatement.of(null));
+
+        DeleteStatement statement = DeleteStatement.of(target);
+        assertThrows(IllegalArgumentException.class, () -> statement.returning(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> statement.returning(java.util.Arrays.asList((Expression) null)));
+        statement.returning(List.of(Expression.identifier(null, "id")));
+        assertEquals("DELETE FROM account RETURNING id", statement.generate());
+    }
+
+    @Test
+    void deleteOptionalClausesSupportApprovedMutation() {
+        DeleteStatement statement = DeleteStatement.of(Table.of("account", null));
+
+        statement.where(Expression.booleanLiteral(true));
+        statement.limit(Expression.numericLiteral("1"));
+        statement.where(null);
+        statement.limit(null);
+
+        assertEquals("DELETE FROM account", statement.generate());
+    }
+
+    @Test
+    void windowReferencedNameSupportsApprovedMutation() {
+        WindowSpecification window = WindowSpecification.of();
+
+        window.referencedName("named_window");
+
+        assertEquals("named_window", window.referencedName());
+    }
+
+    private static SelectBody selectBody(boolean distinct) {
+        SelectBody body = SelectBody.of(distinct);
+        body.items().add(SelectItem.star());
+        return body;
+    }
+
+    @Test
+    void publicAstNodeClassesDoNotExposePublicConstructors() throws IOException, URISyntaxException {
+        List<Class<?>> astNodeClasses = publicAstNodeClasses();
+
+        assertFalse(astNodeClasses.isEmpty());
+        for (Class<?> astNodeClass : astNodeClasses) {
+            assertFalse(Arrays.stream(astNodeClass.getConstructors()).findAny().isPresent(),
+                    astNodeClass.getName() + " must not expose a public constructor");
+        }
+    }
+
+    private static List<Class<?>> publicAstNodeClasses() throws IOException, URISyntaxException {
+        String resourcePath = "com/parsejet/sql/ast";
+        var packageUrl = Thread.currentThread().getContextClassLoader().getResource(resourcePath);
+        Objects.requireNonNull(packageUrl, () -> resourcePath + " was not found on the classpath");
+
+        List<Class<?>> classes = new ArrayList<>();
+        try (var paths = Files.walk(Path.of(packageUrl.toURI()))) {
+            paths.filter(path -> path.toString().endsWith(".class"))
+                    .filter(path -> !path.toString().contains("package-info"))
+                    .map(path -> className(path, resourcePath))
+                    .forEach(className -> addPublicClasses(classes, className));
+        }
+        return List.copyOf(classes);
+    }
+
+    private static String className(Path path, String resourcePath) {
+        String filePath = path.toString().substring(path.toString().indexOf(resourcePath));
+        return filePath
+                .substring(0, filePath.length() - ".class".length())
+                .replace('/', '.');
+    }
+
+    private static void addPublicClasses(List<Class<?>> classes, String className) {
+        try {
+            Class<?> type = Class.forName(className, false, AstContractTest.class.getClassLoader());
+            if (isDeliberatePublicRecordContainer(type) || type.isEnum() || type.isInterface()
+                    || type.isAnonymousClass()
+                    || type.isHidden()) {
+                return;
+            }
+            if (java.lang.reflect.Modifier.isPublic(type.getModifiers()) && !classes.contains(type)) {
+                classes.add(type);
+            }
+            Arrays.stream(type.getDeclaredClasses())
+                    .forEach(nestedClass -> addPublicClasses(classes, nestedClass.getName()));
+        } catch (ClassNotFoundException | NoClassDefFoundError exception) {
+            throw new IllegalStateException("Unable to load AST contract class: " + className, exception);
+        }
+    }
+
+    private static boolean isDeliberatePublicRecordContainer(Class<?> type) {
+        return Set.of(
+                "com.parsejet.sql.ast.Expression$WhenClause",
+                "com.parsejet.sql.ast.UpdateStatement$Assignment"
+        ).contains(type.getName());
+    }
+}

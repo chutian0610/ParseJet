@@ -17,12 +17,14 @@ public final class SelectItem {
     }
 
     public static SelectItem star(List<String> qualifiers) {
+        AstRequirements.requiredList(qualifiers, "qualifiers");
         SelectItem item = new SelectItem();
         item.starQualifiers.addAll(qualifiers);
         return item;
     }
 
     public static SelectItem of(Expression expression) {
+        AstRequirements.required(expression, "expression");
         SelectItem item = new SelectItem();
         item.expression = expression;
         return item;
@@ -65,4 +67,5 @@ public final class SelectItem {
         String expressionText = expression.generate();
         return alias == null ? expressionText : expressionText + " AS " + alias;
     }
+
 }

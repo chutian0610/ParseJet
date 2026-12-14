@@ -6,7 +6,12 @@ public final class Table extends Relation {
     private final String name;
     private String alias;
 
-    public Table(String name, String alias) {
+    public static Table of(String name, String alias) {
+        require(name, "name");
+        return new Table(name, alias);
+    }
+
+    Table(String name, String alias) {
         this.name = name;
         this.alias = alias;
     }
@@ -26,5 +31,9 @@ public final class Table extends Relation {
     @Override
     public String generate() {
         return alias == null ? name : name + " AS " + alias;
+    }
+
+    private static void require(Object value, String name) {
+        AstRequirements.required(value, name);
     }
 }

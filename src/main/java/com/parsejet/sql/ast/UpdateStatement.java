@@ -11,7 +11,12 @@ public final class UpdateStatement implements Statement {
     private Expression limit;
     private final List<Expression> returning = new ArrayList<>();
 
-    public UpdateStatement(Table target) {
+    public static UpdateStatement of(Table target) {
+        require(target, "target");
+        return new UpdateStatement(target);
+    }
+
+    UpdateStatement(Table target) {
         this.target = target;
     }
 
@@ -44,6 +49,7 @@ public final class UpdateStatement implements Statement {
     }
 
     public void returning(List<Expression> expressions) {
+        AstRequirements.requiredList(expressions, "expressions");
         returning.clear();
         returning.addAll(expressions);
     }
@@ -62,6 +68,14 @@ public final class UpdateStatement implements Statement {
         return SqlText.appendReturning(sql, returning);
     }
 
+    private static void require(Object value, String name) {
+        AstRequirements.required(value, name);
+    }
+
     public record Assignment(String column, Expression value) {
+        public Assignment {
+            AstRequirements.required(column, "column");
+            AstRequirements.required(value, "value");
+        }
     }
 }

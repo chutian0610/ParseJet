@@ -99,7 +99,7 @@ Statement Statement() :
   (
     LOOKAHEAD(2)
     statement = DmlStatement() <EOF> { return statement; }
-  | query = QueryExpression() <EOF> { return new SelectStatement(query); }
+  | query = QueryExpression() <EOF> { return SelectStatement.of(query); }
   )
 }
 
@@ -134,10 +134,10 @@ InsertStatement InsertStatement() :
   (
     <VALUES> row = ValuesRow() { rows.add(row); }
     ( <COMMA> row = ValuesRow() { rows.add(row); } )*
-    { statement = new InsertStatement(new Table(String.join(".", name), alias));
+    { statement = InsertStatement.of(Table.of(String.join(".", name), alias));
       statement.columns().addAll(columns); statement.values().addAll(rows); }
   | query = QueryExpression()
-    { statement = new InsertStatement(new Table(String.join(".", name), alias));
+    { statement = InsertStatement.of(Table.of(String.join(".", name), alias));
       statement.columns().addAll(columns); statement.query(query); }
   )
   [ Returning(statement.returning()) ]
@@ -164,7 +164,7 @@ UpdateStatement UpdateStatement() :
 }
 {
   <UPDATE> name = Name() [ <AS> alias = Identifier() ] <SET>
-  assignment = Assignment() { statement = new UpdateStatement(new Table(String.join(".", name), alias));
+  assignment = Assignment() { statement = UpdateStatement.of(Table.of(String.join(".", name), alias));
     statement.assignments().add(assignment); }
   ( <COMMA> assignment = Assignment() { statement.assignments().add(assignment); } )*
   [ <WHERE> expression = Expression() { statement.where(expression); } ]
@@ -192,7 +192,7 @@ DeleteStatement DeleteStatement() :
 }
 {
   <DELETE> <FROM> name = Name() [ <AS> alias = Identifier() ]
-  { statement = new DeleteStatement(new Table(String.join(".", name), alias)); }
+  { statement = DeleteStatement.of(Table.of(String.join(".", name), alias)); }
   [ <WHERE> expression = Expression() { statement.where(expression); } ]
   [
     limit = DmlLimit() { statement.limit(limit); }
@@ -243,7 +243,7 @@ Query QueryExpression() :
     [ quantifier = <ALL> | quantifier = <DISTINCT> ]
     right = Select()
     {
-      body = new SetOperation(operation.image.toUpperCase(Locale.ROOT),
+      body = SetOperation.of(operation.image.toUpperCase(Locale.ROOT),
           quantifier == null ? null : quantifier.image.toUpperCase(Locale.ROOT),
           query.body(), right);
       query.body(body);
@@ -261,20 +261,20 @@ Query QueryStart() :
   [ <WITH> cte = Cte() { ctes.add(cte); }
     ( <COMMA> cte = Cte() { ctes.add(cte); } )*
   ]
-  body = Select() { body.ctes().addAll(ctes); return new Query(body); }
+  body = Select() { body.ctes().addAll(ctes); return Query.of(body); }
 }
 
 Cte Cte() :
 { String name; Query query; }
 {
   name = Identifier() <AS> <LPAREN> query = QueryExpression() <RPAREN>
-  { return new Cte(name, query); }
+  { return Cte.of(name, query); }
 }
 
 SelectBody Select() :
-{ SelectBody body = new SelectBody(false); SelectItem item; Relation relation; Expression expression; }
+{ SelectBody body = SelectBody.of(false); SelectItem item; Relation relation; Expression expression; }
 {
-  <SELECT> [ <DISTINCT> { body = new SelectBody(true); } ]
+  <SELECT> [ <DISTINCT> { body = SelectBody.of(true); } ]
   item = Projection() { body.items().add(item); }
   ( <COMMA> item = Projection() { body.items().add(item); } )*
   [ <FROM> relation = RelationExpression() { body.from(relation); } ]
@@ -300,9 +300,9 @@ Relation RelationExpression() :
 {
   left = PrimaryRelation()
   (
-    <COMMA> right = PrimaryRelation() { left = new Join(",", left, right, null); }
+    <COMMA> right = PrimaryRelation() { left = Join.of(",", left, right, null); }
   | type = JoinType() right = PrimaryRelation() [ <ON> condition = Expression() ]
-    { left = new Join(type, left, right, condition); condition = null; }
+    { left = Join.of(type, left, right, condition); condition = null; }
   )*
   { return left; }
 }
@@ -324,9 +324,9 @@ Relation PrimaryRelation() :
 { Query query; List<String> name; String alias = null; }
 {
   ( <LPAREN> query = QueryExpression() <RPAREN> [ <AS> alias = Identifier() ]
-    { return new DerivedTable(query, alias); }
+    { return DerivedTable.of(query, alias); }
   | name = Name() [ <AS> alias = Identifier() ]
-    { return new Table(String.join(".", name), alias); }
+    { return Table.of(String.join(".", name), alias); }
   )
 }
 
@@ -342,7 +342,7 @@ OrderItem OrderItem() :
 { Expression expression; Token direction = null; }
 {
   expression = Expression() [ direction = <ASC> | direction = <DESC> ]
-  { return new OrderItem(expression,
+  { return OrderItem.of(expression,
       direction == null ? null : direction.image.toUpperCase(Locale.ROOT), null); }
 }
 
@@ -488,7 +488,7 @@ Expression Primary() :
 }
 
 WindowSpecification Window() :
-{ WindowSpecification window = new WindowSpecification(); Expression expression; List<OrderItem> order; String name; }
+{ WindowSpecification window = WindowSpecification.of(); Expression expression; List<OrderItem> order; String name; }
 {
   ( name = Identifier() { window.referencedName(name); }
   | <LPAREN>

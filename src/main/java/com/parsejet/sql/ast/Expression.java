@@ -3,11 +3,13 @@ package com.parsejet.sql.ast;
 import com.parsejet.sql.ExpressionPrecedence;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 public abstract class Expression {
     private Expression parent;
+
+    Expression() {
+    }
 
     public abstract String generate();
 
@@ -16,6 +18,7 @@ public abstract class Expression {
     }
 
     public void replaceWith(Expression replacement) {
+        required(replacement, "replacement");
         if (parent == null) {
             throw new UnsupportedOperationException("root expression cannot be replaced through replaceWith");
         }
@@ -72,11 +75,13 @@ public abstract class Expression {
     }
 
     public static Expression stringLiteral(String value, QuoteStyle quote) {
+        required(value, "value");
+        required(quote, "quote");
         return new Literal(value, Literal.Style.STRING, quote);
     }
 
     public static Expression preservedLiteral(String lexicalForm) {
-        return new PreservedLiteral(Objects.requireNonNull(lexicalForm));
+        return new PreservedLiteral(required(lexicalForm, "lexicalForm"));
     }
 
     public static Expression booleanLiteral(boolean value) {
@@ -88,58 +93,82 @@ public abstract class Expression {
     }
 
     public static Expression identifier(String qualifier, String name) {
+        required(name, "name");
         return new Identifier(qualifier, name, null);
     }
 
     public static Expression quotedIdentifier(String name, char quote) {
+        required(name, "name");
         return new Identifier(null, name, quote);
     }
 
     public static Expression star(List<String> qualifiers) {
+        requiredList(qualifiers, "qualifiers");
         return new Identifier(String.join(".", qualifiers), "*", null);
     }
 
     public static Expression function(String name, List<Expression> arguments, WindowSpecification window) {
+        required(name, "name");
+        requiredList(arguments, "arguments");
         return new Function(name, arguments, window);
     }
 
     public static Expression cast(Expression operand, String typeName) {
+        required(operand, "operand");
+        required(typeName, "typeName");
         return new Cast(operand, typeName);
     }
 
     public static Expression caseExpression(Expression operand, List<WhenClause> whenClauses, Expression defaultValue) {
+        requiredList(whenClauses, "whenClauses");
         return new Case(operand, whenClauses, defaultValue);
     }
 
     public static Expression subquery(Query query) {
+        required(query, "query");
         return new Subquery(query);
     }
 
     public static Expression in(Expression operand, List<Expression> values, boolean negated) {
+        required(operand, "operand");
+        requiredList(values, "values");
         return new Predicate(PredicateShape.IN, negated, operand, values, null);
     }
 
     public static Expression inSubquery(Expression operand, Query subquery, boolean negated) {
-        return new Predicate(PredicateShape.IN, negated, operand, List.of(), Objects.requireNonNull(subquery));
+        required(operand, "operand");
+        required(subquery, "subquery");
+        return new Predicate(PredicateShape.IN, negated, operand, List.of(), subquery);
     }
 
     public static Expression between(Expression operand, Expression low, Expression high, boolean negated) {
+        required(operand, "operand");
+        required(low, "low");
+        required(high, "high");
         return new Predicate(PredicateShape.BETWEEN, negated, operand, List.of(low, high), null);
     }
 
     public static Expression pattern(Expression operand, Expression pattern, boolean negated) {
+        required(operand, "operand");
+        required(pattern, "pattern");
         return new Predicate(PredicateShape.LIKE, negated, operand, List.of(pattern), null);
     }
 
     public static Expression unary(String operator, Expression operand) {
+        required(operator, "operator");
+        required(operand, "operand");
         return new Unary(operator, operand);
     }
 
     public static Expression binary(Expression left, String operator, Expression right) {
+        required(left, "left");
+        required(operator, "operator");
+        required(right, "right");
         return new Binary(left, operator, right);
     }
 
     public static Expression isNull(Expression operand, boolean negated) {
+        required(operand, "operand");
         return new Predicate(PredicateShape.IS_NULL, negated, operand, List.of(), null);
     }
 
@@ -152,6 +181,10 @@ public abstract class Expression {
     }
 
     public record WhenClause(Expression condition, Expression result) {
+        public WhenClause {
+            required(condition, "condition");
+            required(result, "result");
+        }
     }
 
     public enum QuoteStyle {
@@ -163,6 +196,14 @@ public abstract class Expression {
         QuoteStyle(char character) {
             this.character = character;
         }
+    }
+
+    private static <T> T required(T value, String name) {
+        return AstRequirements.required(value, name);
+    }
+
+    private static <T> List<T> requiredList(List<T> values, String name) {
+        return AstRequirements.requiredList(values, name);
     }
 
     public static final class Literal extends Expression {
@@ -185,6 +226,7 @@ public abstract class Expression {
         }
 
         public void setValue(String value) {
+        required(value, "value");
             this.value = value;
         }
 
@@ -225,7 +267,8 @@ public abstract class Expression {
         }
 
         public void setLexicalForm(String lexicalForm) {
-            this.lexicalForm = Objects.requireNonNull(lexicalForm);
+        required(lexicalForm, "lexicalForm");
+        this.lexicalForm = lexicalForm;
         }
 
         @Override
@@ -254,6 +297,7 @@ public abstract class Expression {
         }
 
         public void setName(String name) {
+        required(name, "name");
             this.name = name;
         }
 
@@ -324,6 +368,7 @@ public abstract class Expression {
         }
 
         public void operand(Expression operand) {
+            required(operand, "operand");
             this.operand = operand;
         }
 
@@ -427,6 +472,7 @@ public abstract class Expression {
         }
 
         public void operand(Expression operand) {
+        required(operand, "operand");
             this.operand = operand;
             operand.attach(this);
         }
@@ -481,11 +527,13 @@ public abstract class Expression {
         }
 
         public void left(Expression left) {
+        required(left, "left");
             this.left = left;
             left.attach(this);
         }
 
         public void right(Expression right) {
+        required(right, "right");
             this.right = right;
             right.attach(this);
         }
@@ -565,7 +613,7 @@ public abstract class Expression {
             if (child != operand) {
                 throw new IllegalArgumentException("expression is not a direct child");
             }
-            Objects.requireNonNull(replacement);
+            required(replacement, "replacement");
             operand.attach(null);
             operand = replacement;
             operand.attach(this);

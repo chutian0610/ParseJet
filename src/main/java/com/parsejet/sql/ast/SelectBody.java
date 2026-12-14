@@ -16,7 +16,11 @@ public final class SelectBody extends QueryBody {
     private final Map<String, WindowSpecification> windows = new LinkedHashMap<>();
     private final List<Cte> ctes = new ArrayList<>();
 
-    public SelectBody(boolean distinct) {
+    public static SelectBody of(boolean distinct) {
+        return new SelectBody(distinct);
+    }
+
+    SelectBody(boolean distinct) {
         this.distinct = distinct;
     }
 
@@ -92,5 +96,9 @@ public final class SelectBody extends QueryBody {
             sql.append(" WINDOW ").append(SqlText.joinMap(windows));
         }
         return sql.toString();
+    }
+
+    private static void require(Object value, String name) {
+        AstRequirements.required(value, name);
     }
 }

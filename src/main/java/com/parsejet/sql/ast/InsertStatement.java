@@ -11,7 +11,12 @@ public final class InsertStatement implements Statement {
     private Query query;
     private final List<Expression> returning = new ArrayList<>();
 
-    public InsertStatement(Table table) {
+    public static InsertStatement of(Table table) {
+        require(table, "table");
+        return new InsertStatement(table);
+    }
+
+    InsertStatement(Table table) {
         this.table = table;
     }
 
@@ -40,6 +45,7 @@ public final class InsertStatement implements Statement {
     }
 
     public void returning(List<Expression> expressions) {
+        AstRequirements.requiredList(expressions, "expressions");
         returning.clear();
         returning.addAll(expressions);
     }
@@ -57,5 +63,9 @@ public final class InsertStatement implements Statement {
             sql.append(" ").append(query.generate());
         }
         return SqlText.appendReturning(sql, returning);
+    }
+
+    private static void require(Object value, String name) {
+        AstRequirements.required(value, name);
     }
 }

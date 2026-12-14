@@ -124,7 +124,7 @@ public final class SqlParser {
         private Query parseQuery(boolean allowLimit) {
             enter();
             try {
-                Query query = current.isKeyword("WITH") ? parseQueryWithCtes() : new Query(parseSetOperations());
+                Query query = current.isKeyword("WITH") ? parseQueryWithCtes() : Query.of(parseSetOperations());
                 parseOrderLimitOffset(query, allowLimit);
                 return query;
             } finally {
@@ -142,14 +142,14 @@ public final class SqlParser {
             if (current.isKeyword("DELETE")) {
                 return parseDelete();
             }
-            return new SelectStatement(parseQuery());
+            return SelectStatement.of(parseQuery());
         }
 
         private InsertStatement parseInsert() {
             expectKeyword("INSERT");
             expectKeyword("INTO");
             Table table = parseTableTarget("INSERT INTO");
-            InsertStatement statement = new InsertStatement(table);
+            InsertStatement statement = InsertStatement.of(table);
             if (consume(TokenType.LEFT_PAREN)) {
                 do {
                     Token column = expectIdentifier();
@@ -183,7 +183,7 @@ public final class SqlParser {
         private UpdateStatement parseUpdate() {
             expectKeyword("UPDATE");
             Table target = parseTableTarget("UPDATE");
-            UpdateStatement statement = new UpdateStatement(target);
+            UpdateStatement statement = UpdateStatement.of(target);
             expectKeyword("SET");
             do {
                 Token column = expectIdentifier();
@@ -207,7 +207,7 @@ public final class SqlParser {
             expectKeyword("DELETE");
             expectKeyword("FROM");
             Table target = parseTableTarget("DELETE FROM");
-            DeleteStatement statement = new DeleteStatement(target);
+            DeleteStatement statement = DeleteStatement.of(target);
             if (current.isKeyword("WHERE")) {
                 next();
                 statement.where(parseExpression(0));
@@ -229,7 +229,7 @@ public final class SqlParser {
             }
             Token name = next();
             String alias = parseAlias();
-            return new Table(name.text(), alias);
+            return Table.of(name.text(), alias);
         }
 
         private void rejectUnsupportedDmlClause(DmlClause clause) {
@@ -260,11 +260,11 @@ public final class SqlParser {
                 expect(TokenType.LEFT_PAREN, "expected ( after CTE name");
                 Query cteQuery = parseQuery();
                 expect(TokenType.RIGHT_PAREN, "expected ) after CTE query");
-                ctes.add(new Cte(name.text(), cteQuery));
+                ctes.add(Cte.of(name.text(), cteQuery));
             } while (consume(TokenType.COMMA));
 
             QueryBody body = parseSetOperations();
-            Query query = new Query(body);
+            Query query = Query.of(body);
             if (body instanceof SelectBody selectBody) {
                 // Keep the existing CTE access path for single SELECT bodies.
                 selectBody.ctes().addAll(ctes);
@@ -288,7 +288,7 @@ public final class SqlParser {
                     next();
                 }
                 QueryBody right = parseSelect();
-                left = new SetOperation(operator, quantifier, left, right);
+                left = SetOperation.of(operator, quantifier, left, right);
             }
             return left;
         }
@@ -300,7 +300,7 @@ public final class SqlParser {
                 distinct = true;
                 next();
             }
-            SelectBody body = new SelectBody(distinct);
+            SelectBody body = SelectBody.of(distinct);
             do {
                 body.items().add(parseSelectItem());
             } while (consume(TokenType.COMMA));
@@ -357,7 +357,7 @@ public final class SqlParser {
             Relation left = parsePrimaryRelation();
             while (true) {
                 if (consume(TokenType.COMMA)) {
-                    left = new Join(",", left, parsePrimaryRelation(), null);
+                    left = Join.of(",", left, parsePrimaryRelation(), null);
                     continue;
                 }
                 String joinType = parseJoinType();
@@ -380,9 +380,9 @@ public final class SqlParser {
                         }
                     } while (consume(TokenType.COMMA));
                     expect(TokenType.RIGHT_PAREN, "expected ) after USING columns");
-                    return new Join(joinType, left, right, null);
+                    return Join.of(joinType, left, right, null);
                 }
-                left = new Join(joinType, left, right, condition);
+                left = Join.of(joinType, left, right, condition);
             }
         }
 
@@ -422,11 +422,11 @@ public final class SqlParser {
                 Query query = parseQuery();
                 expect(TokenType.RIGHT_PAREN, "expected ) after derived table");
                 String alias = parseAlias();
-                return new DerivedTable(query, alias);
+                return DerivedTable.of(query, alias);
             }
             Token name = expectIdentifier();
             String alias = parseAlias();
-            return new Table(name.text(), alias);
+            return Table.of(name.text(), alias);
         }
 
         private void parseOrderLimitOffset(Query query, boolean allowLimit) {
@@ -448,7 +448,7 @@ public final class SqlParser {
                             next();
                         }
                     }
-                    query.orderBy().add(new OrderItem(expression, direction, nullOrder));
+                    query.orderBy().add(OrderItem.of(expression, direction, nullOrder));
                 } while (consume(TokenType.COMMA));
             }
             if (current.isKeyword("LIMIT")) {
@@ -661,7 +661,7 @@ public final class SqlParser {
                         expect(TokenType.RIGHT_PAREN, "expected ) after OVER");
                     } else {
                         Token name = expectIdentifier();
-                        window = new WindowSpecification();
+                        window = WindowSpecification.of();
                         window.referencedName(name.text());
                     }
                 }
@@ -693,7 +693,7 @@ public final class SqlParser {
         }
 
         private WindowSpecification parseWindowSpecification(boolean inline) {
-            WindowSpecification window = new WindowSpecification();
+            WindowSpecification window = WindowSpecification.of();
             if (!inline && current.type() == TokenType.RIGHT_PAREN) {
                 return window;
             }
@@ -714,7 +714,7 @@ public final class SqlParser {
                         direction = current.text().toUpperCase(java.util.Locale.ROOT);
                         next();
                     }
-                    window.orderBy().add(new OrderItem(expression, direction, null));
+                    window.orderBy().add(OrderItem.of(expression, direction, null));
                 } while (consume(TokenType.COMMA));
             }
             return window;

@@ -8,6 +8,13 @@ public final class WindowSpecification {
     private final List<OrderItem> orderBy = new ArrayList<>();
     private String referencedName;
 
+    public static WindowSpecification of() {
+        return new WindowSpecification();
+    }
+
+    private WindowSpecification() {
+    }
+
     public List<Expression> partitionBy() {
         return partitionBy;
     }

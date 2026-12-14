@@ -89,9 +89,9 @@ class ExpressionPrecedenceEquivalenceTest {
         Expression a = Expression.identifier(null, "a");
         Expression b = Expression.identifier(null, "b");
         Expression text = Expression.stringLiteral("x", Expression.QuoteStyle.SINGLE);
-        SelectBody subqueryBody = new SelectBody(false);
+        SelectBody subqueryBody = SelectBody.of(false);
         subqueryBody.items().add(SelectItem.of(Expression.binary(a, "+", b)));
-        subqueryBody.from(new Table("lookup", null));
+        subqueryBody.from(Table.of("lookup", null));
         List<Expression> bases = List.of(
                 one,
                 two,
@@ -104,7 +104,7 @@ class ExpressionPrecedenceEquivalenceTest {
                 Expression.caseExpression(a,
                         List.of(new Expression.WhenClause(Expression.booleanLiteral(true), one)),
                         Expression.binary(two, "+", three)),
-                Expression.subquery(new Query(subqueryBody)));
+                Expression.subquery(Query.of(subqueryBody)));
         List<Expression> expressions = new ArrayList<>(bases);
 
         for (Expression base : bases) {

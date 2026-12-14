@@ -6,7 +6,14 @@ public final class SetOperation extends QueryBody {
     private QueryBody left;
     private QueryBody right;
 
-    public SetOperation(String operator, String quantifier, QueryBody left, QueryBody right) {
+    public static SetOperation of(String operator, String quantifier, QueryBody left, QueryBody right) {
+        require(operator, "operator");
+        require(left, "left");
+        require(right, "right");
+        return new SetOperation(operator, quantifier, left, right);
+    }
+
+    SetOperation(String operator, String quantifier, QueryBody left, QueryBody right) {
         this.operator = operator;
         this.quantifier = quantifier;
         this.left = left;
@@ -30,10 +37,12 @@ public final class SetOperation extends QueryBody {
     }
 
     public void left(QueryBody left) {
+        require(left, "left");
         this.left = left;
     }
 
     public void right(QueryBody right) {
+        require(right, "right");
         this.right = right;
     }
 
@@ -41,5 +50,9 @@ public final class SetOperation extends QueryBody {
     public String generate() {
         String quantifierText = quantifier == null ? "" : " " + quantifier;
         return left.generate() + " " + operator + quantifierText + " " + right.generate();
+    }
+
+    private static void require(Object value, String name) {
+        AstRequirements.required(value, name);
     }
 }

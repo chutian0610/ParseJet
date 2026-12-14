@@ -7,7 +7,12 @@ public final class OrderItem {
     private final String direction;
     private final String nullOrder;
 
-    public OrderItem(Expression expression, String direction, String nullOrder) {
+    public static OrderItem of(Expression expression, String direction, String nullOrder) {
+        require(expression, "expression");
+        return new OrderItem(expression, direction, nullOrder);
+    }
+
+    OrderItem(Expression expression, String direction, String nullOrder) {
         this.expression = expression;
         this.direction = direction;
         this.nullOrder = nullOrder;
@@ -26,6 +31,7 @@ public final class OrderItem {
     }
 
     public void expression(Expression expression) {
+        require(expression, "expression");
         this.expression = expression;
     }
 
@@ -38,5 +44,9 @@ public final class OrderItem {
             sql += " NULLS " + nullOrder;
         }
         return sql;
+    }
+
+    private static void require(Object value, String name) {
+        AstRequirements.required(value, name);
     }
 }

@@ -11,7 +11,12 @@ public final class Query {
     private Expression limit;
     private Expression offset;
 
-    public Query(QueryBody body) {
+    public static Query of(QueryBody body) {
+        require(body, "body");
+        return new Query(body);
+    }
+
+    Query(QueryBody body) {
         this.body = body;
     }
 
@@ -36,6 +41,7 @@ public final class Query {
     }
 
     public void body(QueryBody body) {
+        require(body, "body");
         this.body = body;
     }
 
@@ -63,5 +69,9 @@ public final class Query {
             sql.append(" OFFSET ").append(offset.generate());
         }
         return sql.toString();
+    }
+
+    private static void require(Object value, String name) {
+        AstRequirements.required(value, name);
     }
 }

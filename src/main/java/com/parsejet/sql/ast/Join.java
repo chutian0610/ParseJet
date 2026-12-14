@@ -11,7 +11,14 @@ public final class Join extends Relation {
     private Expression condition;
     private final List<String> usingColumns = new ArrayList<>();
 
-    public Join(String type, Relation left, Relation right, Expression condition) {
+    public static Join of(String type, Relation left, Relation right, Expression condition) {
+        require(type, "type");
+        require(left, "left");
+        require(right, "right");
+        return new Join(type, left, right, condition);
+    }
+
+    Join(String type, Relation left, Relation right, Expression condition) {
         this.type = type;
         this.left = left;
         this.right = right;
@@ -39,10 +46,12 @@ public final class Join extends Relation {
     }
 
     public void left(Relation left) {
+        require(left, "left");
         this.left = left;
     }
 
     public void right(Relation right) {
+        require(right, "right");
         this.right = right;
     }
 
@@ -59,5 +68,9 @@ public final class Join extends Relation {
             sql += " USING (" + String.join(", ", usingColumns) + ")";
         }
         return sql;
+    }
+
+    private static void require(Object value, String name) {
+        AstRequirements.required(value, name);
     }
 }

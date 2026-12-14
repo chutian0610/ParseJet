@@ -10,7 +10,12 @@ public final class DeleteStatement implements Statement {
     private Expression limit;
     private final List<Expression> returning = new ArrayList<>();
 
-    public DeleteStatement(Table target) {
+    public static DeleteStatement of(Table target) {
+        require(target, "target");
+        return new DeleteStatement(target);
+    }
+
+    DeleteStatement(Table target) {
         this.target = target;
     }
 
@@ -39,6 +44,7 @@ public final class DeleteStatement implements Statement {
     }
 
     public void returning(List<Expression> expressions) {
+        AstRequirements.requiredList(expressions, "expressions");
         returning.clear();
         returning.addAll(expressions);
     }
@@ -53,5 +59,9 @@ public final class DeleteStatement implements Statement {
             sql.append(" LIMIT ").append(limit.generate());
         }
         return SqlText.appendReturning(sql, returning);
+    }
+
+    private static void require(Object value, String name) {
+        AstRequirements.required(value, name);
     }
 }

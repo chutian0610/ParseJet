@@ -1,0 +1,14 @@
+.gitignore
+  h_205d64aac01f81 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3b61fdd66827ebbcf5ec670af7c2917add33115c",
+  "prompts": {},
+  "humans": {
+    "h_205d64aac01f81": {
+      "author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

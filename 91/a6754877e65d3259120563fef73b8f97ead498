@@ -1,0 +1,143 @@
+src/main/java/com/parsejet/sql/ast/AstRequirements.java
+  s_bf60553f7faf43::t_79d896d8af681d 1-24
+src/main/java/com/parsejet/sql/ast/UpdateStatement.java
+  s_bf60553f7faf43::t_af96f4709d0447 77-78
+  s_bf60553f7faf43::t_8bfacfaa61f5f4 14-19,71,73
+  s_bf60553f7faf43::t_ab3bf2f3f688e8 52
+  s_bf60553f7faf43::t_79d896d8af681d 72
+  s_bf60553f7faf43::t_2a44428d82d625 76,79
+  s_bf60553f7faf43::t_79d7a90dcde9c7 74
+src/main/java/com/parsejet/sql/ast/DeleteStatement.java
+  s_bf60553f7faf43::t_8bfacfaa61f5f4 13-18,63-64,66
+  s_bf60553f7faf43::t_ab3bf2f3f688e8 47
+  s_bf60553f7faf43::t_79d896d8af681d 65
+src/test/java/com/parsejet/sql/AstContractTest.java
+  s_bf60553f7faf43::t_299e9e5544b061 18-30,246-262,264-267,269-287,289-308,310-323,325-338,341-350,353-364,368-382,384-403,406-407,409,411-415,418-423,425-434,436-458
+  s_bf60553f7faf43::t_4ade1c0dab0337 408
+  s_bf60553f7faf43::t_2a44428d82d625 44-45,53-54,208-232,234-245
+  s_bf60553f7faf43::t_374bb0b16a2527 32,34,49-52,55-207
+  s_bf60553f7faf43::t_1878f585292279 505
+  s_bf60553f7faf43::t_3cc74869c63e8c 15
+  s_bf60553f7faf43::t_a0afdcfb39addf 339-340,351-352,365-367,383,410,424,435
+  s_bf60553f7faf43::t_3bccdbc07f5f22 10
+  s_bf60553f7faf43::t_5fc4f1ea4bca09 233
+  s_bf60553f7faf43::t_a51dfdae2c6ca6 503-504,516-522
+  s_bf60553f7faf43::t_9d2df2733841dd 1-2,12,14,16-17,33,35-43,46-48,523-524
+  s_bf60553f7faf43::t_5bb43f2c9f211d 3-9,11,13,31,465-502,506-515
+  s_bf60553f7faf43::t_f0bdd15b80dce4 268,288,309,324,404-405,416-417,459-464
+  s_bf60553f7faf43::t_b705ddf569be57 263
+src/main/java/com/parsejet/sql/ast/WindowSpecification.java
+  s_bf60553f7faf43::t_02018a30919397 11-17
+src/main/java/com/parsejet/sql/ast/SelectStatement.java
+  s_bf60553f7faf43::t_02018a30919397 6-13
+src/test/java/com/parsejet/baseline/antlr/AntlrAstBuilder.java
+  s_bf60553f7faf43::t_690a42029d09b9 38,42-43,64-65,81-82,115,133,153,165,173,239,246,256,259,349,359,402,488
+src/main/java/com/parsejet/sql/ast/SelectItem.java
+  s_bf60553f7faf43::t_ab3bf2f3f688e8 20,27
+  s_bf60553f7faf43::t_6fc8aa7cbb97b9 70
+src/main/java/com/parsejet/sql/ast/OrderItem.java
+  s_bf60553f7faf43::t_79d896d8af681d 50
+  s_bf60553f7faf43::t_fe09d6b4dde98a 10-15,34,48-49,51
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_bf60553f7faf43::t_06a2d5fb724c95 371
+  s_bf60553f7faf43::t_d2a210695368eb 21,78-79,84,96,101,106,111-112,117-118,123,128,133-134,139-141,145-147,152-153,158-159,164-166,171,184-187,201,203-205,207
+  s_bf60553f7faf43::t_7b7b7b0e7f8ae8 11-13
+  s_bf60553f7faf43::t_2272a77f5ae3f8 229,270,300,475,530,536,616
+  s_bf60553f7faf43::t_4687406a384803 271
+  s_bf60553f7faf43::t_d5b928006109c0 202,206
+  s_bf60553f7faf43::t_6cf9dffba2cf4e 208
+src/main/java/com/parsejet/sql/ast/QueryBody.java
+  s_bf60553f7faf43::t_7b7b7b0e7f8ae8 4-6
+src/main/java/com/parsejet/sql/ast/Cte.java
+  s_bf60553f7faf43::t_02018a30919397 7-13,25-26,28
+  s_bf60553f7faf43::t_79d896d8af681d 27
+src/main/java/com/parsejet/sql/ast/SetOperation.java
+  s_bf60553f7faf43::t_fe09d6b4dde98a 9-16,40,45,54-55,57
+  s_bf60553f7faf43::t_79d896d8af681d 56
+src/main/java/com/parsejet/sql/ast/Table.java
+  s_bf60553f7faf43::t_12a2b8c54275a3 9-14,35-36,38
+  s_bf60553f7faf43::t_79d896d8af681d 37
+src/main/java/com/parsejet/sql/ast/DerivedTable.java
+  s_bf60553f7faf43::t_79d896d8af681d 38
+  s_bf60553f7faf43::t_12a2b8c54275a3 9-14,36-37,39
+src/main/java/com/parsejet/sql/ast/SelectBody.java
+  s_bf60553f7faf43::t_fe09d6b4dde98a 19-23,100-101,103
+  s_bf60553f7faf43::t_79d896d8af681d 102
+src/test/java/com/parsejet/sql/ExpressionPrecedenceEquivalenceTest.java
+  s_bf60553f7faf43::t_0d1d1584ea8e94 92,94,107
+src/main/java/com/parsejet/sql/ast/Relation.java
+  s_bf60553f7faf43::t_7b7b7b0e7f8ae8 4-6
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_bf60553f7faf43::t_e6063c28f31664 127,145,152,186,210,232,263,267,291,303,360,383,385,425,429,451,664,696,717
+src/test/java/com/parsejet/sql/DmlCoverageTest.java
+  s_bf60553f7faf43::t_082c26ecd165ee 55,72,87,104,123,137,151,170,188,206,273,281,284-285,293,303
+src/test/javacc/SelectBaseline.jj
+  s_bf60553f7faf43::t_a94b8067b14da1 102,137,140,167,195,246,264,271,275,277,303,305,327,329,345,491
+src/main/java/com/parsejet/sql/ast/Join.java
+  s_bf60553f7faf43::t_12a2b8c54275a3 14-21,49,54,72-73,75
+  s_bf60553f7faf43::t_79d896d8af681d 74
+src/main/java/com/parsejet/sql/ast/InsertStatement.java
+  s_bf60553f7faf43::t_79d896d8af681d 69
+  s_bf60553f7faf43::t_8bfacfaa61f5f4 14-19,67-68,70
+  s_bf60553f7faf43::t_ab3bf2f3f688e8 48
+src/main/java/com/parsejet/sql/ast/Query.java
+  s_bf60553f7faf43::t_fe09d6b4dde98a 14-19,44,73-74,76
+  s_bf60553f7faf43::t_79d896d8af681d 75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "91a6754877e65d3259120563fef73b8f97ead498",
+  "prompts": {},
+  "sessions": {
+    "s_bf60553f7faf43": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2728a-c31a-7821-9279-179fc12c2363",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_02018a30919397": 4,
+    "t_06a2d5fb724c95": 4,
+    "t_082c26ecd165ee": 4,
+    "t_0d1d1584ea8e94": 4,
+    "t_12a2b8c54275a3": 4,
+    "t_1878f585292279": 4,
+    "t_1bf1f625aeada6": 4,
+    "t_2272a77f5ae3f8": 4,
+    "t_299e9e5544b061": 4,
+    "t_2a44428d82d625": 4,
+    "t_374bb0b16a2527": 4,
+    "t_3bccdbc07f5f22": 4,
+    "t_3cc74869c63e8c": 4,
+    "t_465174df1d7cb7": 4,
+    "t_4687406a384803": 4,
+    "t_4ade1c0dab0337": 4,
+    "t_57494ad6abd1b8": 4,
+    "t_5bb43f2c9f211d": 4,
+    "t_5fc4f1ea4bca09": 4,
+    "t_690a42029d09b9": 4,
+    "t_6fc8aa7cbb97b9": 4,
+    "t_79d896d8af681d": 4,
+    "t_7b7b7b0e7f8ae8": 4,
+    "t_8bfacfaa61f5f4": 4,
+    "t_9d2df2733841dd": 4,
+    "t_a08b8874a906c2": 4,
+    "t_a0afdcfb39addf": 4,
+    "t_a51dfdae2c6ca6": 4,
+    "t_a94b8067b14da1": 4,
+    "t_ab3053e10b7d6f": 4,
+    "t_ab3bf2f3f688e8": 4,
+    "t_af96f4709d0447": 4,
+    "t_afac26ff9aeb70": 66,
+    "t_b705ddf569be57": 4,
+    "t_d2a210695368eb": 4,
+    "t_d5b928006109c0": 4,
+    "t_e6063c28f31664": 4,
+    "t_f0bdd15b80dce4": 4,
+    "t_fe09d6b4dde98a": 4
+  }
+}

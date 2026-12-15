@@ -1,0 +1,39 @@
+docs/benchmarks/jmh/v0.1.0/dml/README.md
+  s_352d533633c1d7::t_5a98581d09e3dd 8-10
+docs/release-evidence-v0.1.0/artifact-inspection.txt
+  s_352d533633c1d7::t_8016bdbf4ad1af 1-155
+docs/benchmarks/jmh/v0.1.0/select/README.md
+  s_352d533633c1d7::t_5a98581d09e3dd 8-10
+docs/benchmarks/jmh/v0.1.0/dml/build-command.txt
+  s_352d533633c1d7::t_5a98581d09e3dd 1-2
+docs/release-evidence-v0.1.0.md
+  s_352d533633c1d7::t_5a98581d09e3dd 4-5,30-32,50-52,73-80,96-103,110,113-114
+docs/release-evidence-v0.1.0/test-dependency-inventory.tsv
+  s_352d533633c1d7::t_5a98581d09e3dd 1-14
+docs/benchmarks/jmh/v0.1.0/select/build-command.txt
+  s_352d533633c1d7::t_5a98581d09e3dd 1-2
+docs/release-evidence-v0.1.0/offline-verify.log
+  s_352d533633c1d7::t_8016bdbf4ad1af 1-120
+docs/release-checklist.md
+  s_352d533633c1d7::t_5a98581d09e3dd 4-6,164,166,172-177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "0f4cde8702333cef66760686fb77c06081514360",
+  "prompts": {},
+  "sessions": {
+    "s_352d533633c1d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731b-2cdc-7aa2-a48c-6a553883082e",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_5a98581d09e3dd": 22,
+    "t_8016bdbf4ad1af": 22
+  }
+}

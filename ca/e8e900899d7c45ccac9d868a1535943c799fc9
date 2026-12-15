@@ -1,0 +1,22 @@
+.gitignore
+  s_352d533633c1d7::t_bc9e136db87c10 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "cae8e900899d7c45ccac9d868a1535943c799fc9",
+  "prompts": {},
+  "sessions": {
+    "s_352d533633c1d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731b-2cdc-7aa2-a48c-6a553883082e",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": null
+    }
+  },
+  "trace_turns": {
+    "t_bc9e136db87c10": 17
+  }
+}

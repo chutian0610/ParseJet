@@ -1,0 +1,155 @@
+$ mvn -B -ntp clean package
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< com.parsejet:parsejet >------------------------
+[INFO] Building ParseJet 0.1.0
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:2.5:clean (default-clean) @ parsejet ---
+[INFO] Deleting /private/tmp/parsejet-clean-verify/target
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ parsejet ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /private/tmp/parsejet-clean-verify/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ parsejet ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 40 source files with javac [debug release 17] to target/classes
+[INFO] 
+[INFO] --- javacc-maven-plugin:3.1.0:javacc (javacc-test-baseline) @ parsejet ---
+Java Compiler Compiler Version 7.0.13 (Parser Generator)
+(type "javacc" with no arguments for help)
+Reading from file /private/tmp/parsejet-clean-verify/src/test/javacc/SelectBaseline.jj . . .
+File "TokenMgrError.java" does not exist.  Will create one.
+File "ParseException.java" does not exist.  Will create one.
+File "Token.java" does not exist.  Will create one.
+File "SimpleCharStream.java" does not exist.  Will create one.
+Parser generated successfully.
+[INFO] Processed 1 grammar
+[INFO] 
+[INFO] --- antlr4-maven-plugin:4.13.2:antlr4 (default) @ parsejet ---
+[INFO] ANTLR 4: Processing source directory /private/tmp/parsejet-clean-verify/src/test/antlr4
+[INFO] Processing grammar: com/parsejet/baseline/antlr/SelectBaseline.g4
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.6.0:add-test-source (add-generated-parser-test-sources) @ parsejet ---
+[INFO] Test Source directory: /private/tmp/parsejet-clean-verify/target/generated-test-sources/antlr4/com/parsejet/baseline/antlr added.
+[INFO] Test Source directory: /private/tmp/parsejet-clean-verify/target/generated-test-sources/javacc added.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ parsejet ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /private/tmp/parsejet-clean-verify/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ parsejet ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 55 source files with javac [debug release 17] to target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ parsejet ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.parsejet.sql.benchmark.DmlCorpusEquivalenceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in com.parsejet.sql.benchmark.DmlCorpusEquivalenceTest
+[INFO] Running com.parsejet.sql.benchmark.SelectCorpusEquivalenceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in com.parsejet.sql.benchmark.SelectCorpusEquivalenceTest
+[INFO] Running com.parsejet.sql.benchmark.DmlBaselineEquivalenceTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.078 s -- in com.parsejet.sql.benchmark.DmlBaselineEquivalenceTest
+[INFO] Running com.parsejet.sql.benchmark.AntlrCorpusEquivalenceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in com.parsejet.sql.benchmark.AntlrCorpusEquivalenceTest
+[INFO] Running com.parsejet.sql.benchmark.JavaCcCorpusEquivalenceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.071 s -- in com.parsejet.sql.benchmark.JavaCcCorpusEquivalenceTest
+[INFO] Running com.parsejet.sql.StrictCoreCoverageTableTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.parsejet.sql.StrictCoreCoverageTableTest
+[INFO] Running com.parsejet.sql.MySqlRoundTripTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.parsejet.sql.MySqlRoundTripTest
+[INFO] Running com.parsejet.sql.ExpressionGroupingTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.parsejet.sql.ExpressionGroupingTest
+[INFO] Running com.parsejet.sql.DmlPredicateTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.parsejet.sql.DmlPredicateTest
+[INFO] Running com.parsejet.sql.InSubqueryTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.parsejet.sql.InSubqueryTest
+[INFO] Running com.parsejet.sql.PostgreSqlQueryFamilyTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.parsejet.sql.PostgreSqlQueryFamilyTest
+[INFO] Running com.parsejet.sql.UnsupportedStatementClassificationTest
+[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.parsejet.sql.UnsupportedStatementClassificationTest
+[INFO] Running com.parsejet.sql.ExpressionPrecedenceEquivalenceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.076 s -- in com.parsejet.sql.ExpressionPrecedenceEquivalenceTest
+[INFO] Running com.parsejet.sql.GenerationResultTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.parsejet.sql.GenerationResultTest
+[INFO] Running com.parsejet.sql.ExpressionArgumentTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.parsejet.sql.ExpressionArgumentTest
+[INFO] Running com.parsejet.sql.DialectLexicalConformanceMatrixTest
+[INFO] Tests run: 37, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.parsejet.sql.DialectLexicalConformanceMatrixTest
+[INFO] Running com.parsejet.sql.DmlCoverageTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.parsejet.sql.DmlCoverageTest
+[INFO] Running com.parsejet.sql.MultiStatementParsingTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.parsejet.sql.MultiStatementParsingTest
+[INFO] Running com.parsejet.sql.DialectLexicalCorrectnessTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.parsejet.sql.DialectLexicalCorrectnessTest
+[INFO] Running com.parsejet.sql.CteSetOperationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.parsejet.sql.CteSetOperationTest
+[INFO] Running com.parsejet.sql.PostgreSqlRoundTripTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.parsejet.sql.PostgreSqlRoundTripTest
+[INFO] Running com.parsejet.sql.AstContractTest
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.parsejet.sql.AstContractTest
+[INFO] Running com.parsejet.sql.MySqlQueryFamilyTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.parsejet.sql.MySqlQueryFamilyTest
+[INFO] Running com.parsejet.sql.ParserResourceSafetyTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in com.parsejet.sql.ParserResourceSafetyTest
+[INFO] Running com.parsejet.sql.SqlParserContractTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.parsejet.sql.SqlParserContractTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 298, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ parsejet ---
+[INFO] Building jar: /private/tmp/parsejet-clean-verify/target/parsejet-0.1.0.jar
+[INFO] 
+[INFO] --- maven-source-plugin:3.3.1:jar-no-fork (attach-sources) @ parsejet ---
+[INFO] Building jar: /private/tmp/parsejet-clean-verify/target/parsejet-0.1.0-sources.jar
+[INFO] 
+[INFO] --- maven-javadoc-plugin:3.11.2:jar (attach-javadocs) @ parsejet ---
+[INFO] No previous run data found, generating javadoc.
+[INFO] Building jar: /private/tmp/parsejet-clean-verify/target/parsejet-0.1.0-javadoc.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.575 s
+[INFO] Finished at: 2026-12-15T13:26:29+08:00
+[INFO] ------------------------------------------------------------------------
+
+$ unzip -p target/parsejet-0.1.0.jar META-INF/MANIFEST.MF
+Manifest-Version: 1.0
+Created-By: Maven JAR Plugin 3.4.2
+Build-Jdk-Spec: 17
+Automatic-Module-Name: com.parsejet.sql
+Implementation-Title: ParseJet
+Implementation-Vendor: ParseJet Maintainers
+Implementation-Version: 0.1.0
+
+
+$ mvn -B -ntp dependency:tree -Dscope=runtime
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< com.parsejet:parsejet >------------------------
+[INFO] Building ParseJet 0.1.0
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-dependency-plugin:2.8:tree (default-cli) @ parsejet ---
+[INFO] com.parsejet:parsejet:jar:0.1.0
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.290 s
+[INFO] Finished at: 2026-12-15T13:26:30+08:00
+[INFO] ------------------------------------------------------------------------
+
+$ jar tf target/parsejet-0.1.0.jar | grep -E "baseline|jmh|junit|antlr"
+
+$ shasum -a 256 target/parsejet-0.1.0.jar target/parsejet-0.1.0-sources.jar target/parsejet-0.1.0-javadoc.jar
+c8c3384eb41168cd45a3838fdfa3739aea18c1de7e6759eca13685fdd4341eee  target/parsejet-0.1.0.jar
+190ca01b6c58a07cc3b6b3c262f821deae687f7c806f3c8d960f80ead91dc05f  target/parsejet-0.1.0-sources.jar
+459a84fb8affbfa5e5415892665c6301c5c5a0c45f0364c1f6bc4f82541517e5  target/parsejet-0.1.0-javadoc.jar

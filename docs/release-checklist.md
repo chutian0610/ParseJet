@@ -1,12 +1,9 @@
 # v0.1.0 release checklist
 
-Use this checklist for the release candidate. Record commands, tool versions,
-commit, artifact hashes, and evidence links in the release issue or artifact
-bundle. Publication and tagging are maintainer-gated.
-
-Candidate packaging is exercised with `0.1.0-SNAPSHOT`. Before recording final
-release artifact hashes, maintainers must set the POM version to `0.1.0` and
-repeat the build and artifact checks.
+Use this checklist for the release candidate. The release-candidate POM version
+is `0.1.0`. Tagging, publication, pushing, and merging remain maintainer-gated.
+Record commands, tool versions, commit, artifact hashes, and evidence links in
+the release issue or artifact bundle.
 
 ## 1. Verify the clean checkout
 
@@ -20,6 +17,7 @@ The run must include:
 
 - parser, AST, round-trip, precedence, and resource-safety tests
 - SELECT and DML corpus equivalence tests
+- `StrictCoreCoverageTableTest`
 - dialect lexical and unsupported-boundary tests
 - ANTLR4 and JavaCC test-only baselines
 - Java 17 main, sources, and javadoc artifact builds
@@ -29,7 +27,7 @@ Record the Java version, Maven version, operating system, and build command.
 ## 2. Build release artifacts
 
 ```bash
-VERSION=0.1.0-SNAPSHOT
+VERSION=0.1.0
 mvn -B -ntp clean package
 ```
 
@@ -163,15 +161,20 @@ shasum -a 256 "target/parsejet-${VERSION}.jar" \
 
 Record the hashes with the documented JDK, Maven, OS, build command, and commit.
 
-## 10. Gate version, tag, and publication
+## 10. Gate version, tag, push, publication, and merge
 
-Before publication, maintainers must explicitly confirm:
+Maintainers must explicitly confirm each release action separately:
 
 1. all earlier checklist items pass for the same commit
 2. the release version is set in `pom.xml`
 3. release notes reference the commit and evidence bundle
 4. the tag name is `v0.1.0`
-5. the tag, commit, and artifacts are ready to push or publish
+5. `tagging` may proceed only after maintainer confirmation
+6. `pushing` the tag or release artifacts may proceed only after maintainer
+   confirmation
+7. `publication` may proceed only after maintainer confirmation
+8. `merging` the release-candidate pull request may proceed only after
+   maintainer confirmation
 
 Do not delete or retag a published release without an explicit maintainer
 decision. Publication to Maven Central itself is out of scope for v0.1.0.

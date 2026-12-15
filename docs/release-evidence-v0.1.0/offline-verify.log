@@ -1,0 +1,120 @@
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-----------------------< [0;36mcom.parsejet:parsejet[0;1m >------------------------[m
+[[1;34mINFO[m] [1mBuilding ParseJet 0.1.0[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-clean-plugin:2.5:clean[m [1m(default-clean)[m @ [36mparsejet[0;1m ---[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36mparsejet[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /private/tmp/parsejet-clean-verify/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36mparsejet[0;1m ---[m
+[[1;34mINFO[m] Recompiling the module because of [1mchanged source code[m.
+[[1;34mINFO[m] Compiling 40 source files with javac [debug release 17] to target/classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mjavacc-maven-plugin:3.1.0:javacc[m [1m(javacc-test-baseline)[m @ [36mparsejet[0;1m ---[m
+Java Compiler Compiler Version 7.0.13 (Parser Generator)
+(type "javacc" with no arguments for help)
+Reading from file /private/tmp/parsejet-clean-verify/src/test/javacc/SelectBaseline.jj . . .
+File "TokenMgrError.java" does not exist.  Will create one.
+File "ParseException.java" does not exist.  Will create one.
+File "Token.java" does not exist.  Will create one.
+File "SimpleCharStream.java" does not exist.  Will create one.
+Parser generated successfully.
+[[1;34mINFO[m] Processed 1 grammar
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mantlr4-maven-plugin:4.13.2:antlr4[m [1m(default)[m @ [36mparsejet[0;1m ---[m
+[[1;34mINFO[m] ANTLR 4: Processing source directory /private/tmp/parsejet-clean-verify/src/test/antlr4
+[[1;34mINFO[m] Processing grammar: com/parsejet/baseline/antlr/SelectBaseline.g4
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mbuild-helper-maven-plugin:3.6.0:add-test-source[m [1m(add-generated-parser-test-sources)[m @ [36mparsejet[0;1m ---[m
+[[1;34mINFO[m] Test Source directory: /private/tmp/parsejet-clean-verify/target/generated-test-sources/antlr4/com/parsejet/baseline/antlr added.
+[[1;34mINFO[m] Test Source directory: /private/tmp/parsejet-clean-verify/target/generated-test-sources/javacc added.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36mparsejet[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /private/tmp/parsejet-clean-verify/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36mparsejet[0;1m ---[m
+[[1;34mINFO[m] Recompiling the module because of [1mchanged dependency[m.
+[[1;34mINFO[m] Compiling 55 source files with javac [debug release 17] to target/test-classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36mparsejet[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m] Running com.parsejet.sql.benchmark.[1mDmlCorpusEquivalenceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in com.parsejet.sql.benchmark.[1mDmlCorpusEquivalenceTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.benchmark.[1mSelectCorpusEquivalenceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in com.parsejet.sql.benchmark.[1mSelectCorpusEquivalenceTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.benchmark.[1mDmlBaselineEquivalenceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m25[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.082 s -- in com.parsejet.sql.benchmark.[1mDmlBaselineEquivalenceTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.benchmark.[1mAntlrCorpusEquivalenceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.107 s -- in com.parsejet.sql.benchmark.[1mAntlrCorpusEquivalenceTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.benchmark.[1mJavaCcCorpusEquivalenceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.073 s -- in com.parsejet.sql.benchmark.[1mJavaCcCorpusEquivalenceTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mStrictCoreCoverageTableTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m10[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.parsejet.sql.[1mStrictCoreCoverageTableTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mMySqlRoundTripTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.parsejet.sql.[1mMySqlRoundTripTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mExpressionGroupingTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.parsejet.sql.[1mExpressionGroupingTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mDmlPredicateTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m13[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.parsejet.sql.[1mDmlPredicateTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mInSubqueryTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m7[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.parsejet.sql.[1mInSubqueryTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mPostgreSqlQueryFamilyTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m6[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.parsejet.sql.[1mPostgreSqlQueryFamilyTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mUnsupportedStatementClassificationTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m41[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.parsejet.sql.[1mUnsupportedStatementClassificationTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mExpressionPrecedenceEquivalenceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.086 s -- in com.parsejet.sql.[1mExpressionPrecedenceEquivalenceTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mGenerationResultTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m15[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.parsejet.sql.[1mGenerationResultTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mExpressionArgumentTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.parsejet.sql.[1mExpressionArgumentTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mDialectLexicalConformanceMatrixTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m37[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.parsejet.sql.[1mDialectLexicalConformanceMatrixTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mDmlCoverageTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m18[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.parsejet.sql.[1mDmlCoverageTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mMultiStatementParsingTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m15[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.parsejet.sql.[1mMultiStatementParsingTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mDialectLexicalCorrectnessTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m17[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.parsejet.sql.[1mDialectLexicalCorrectnessTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mCteSetOperationTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.parsejet.sql.[1mCteSetOperationTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mPostgreSqlRoundTripTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m8[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.parsejet.sql.[1mPostgreSqlRoundTripTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mAstContractTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m39[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.parsejet.sql.[1mAstContractTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mMySqlQueryFamilyTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.parsejet.sql.[1mMySqlQueryFamilyTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mParserResourceSafetyTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.parsejet.sql.[1mParserResourceSafetyTest[m
+[[1;34mINFO[m] Running com.parsejet.sql.[1mSqlParserContractTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m12[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.parsejet.sql.[1mSqlParserContractTest[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1;32mTests run: 298, Failures: 0, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-jar-plugin:3.4.2:jar[m [1m(default-jar)[m @ [36mparsejet[0;1m ---[m
+[[1;34mINFO[m] Building jar: /private/tmp/parsejet-clean-verify/target/parsejet-0.1.0.jar
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-source-plugin:3.3.1:jar-no-fork[m [1m(attach-sources)[m @ [36mparsejet[0;1m ---[m
+[[1;34mINFO[m] Building jar: /private/tmp/parsejet-clean-verify/target/parsejet-0.1.0-sources.jar
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-javadoc-plugin:3.11.2:jar[m [1m(attach-javadocs)[m @ [36mparsejet[0;1m ---[m
+[[1;34mINFO[m] No previous run data found, generating javadoc.
+[[1;34mINFO[m] Building jar: /private/tmp/parsejet-clean-verify/target/parsejet-0.1.0-javadoc.jar
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;32mBUILD SUCCESS[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  3.633 s
+[[1;34mINFO[m] Finished at: 2026-12-15T13:26:00+08:00
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m

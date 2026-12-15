@@ -1,0 +1,2 @@
+mvn -B -ntp clean verify
+mvn -B -ntp dependency:build-classpath -DincludeScope=test -Dmdep.outputFile=target/jmh-classpath.txt

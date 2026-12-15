@@ -6,7 +6,7 @@
 
   <groupId>com.parsejet</groupId>
   <artifactId>parsejet</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <packaging>jar</packaging>
   <url>https://github.com/chutian0610/ParseJet</url>
   <inceptionYear>2026</inceptionYear>

@@ -1,12 +1,9 @@
 # v0.1.0 release checklist
 
-Use this checklist for the release candidate. Record commands, tool versions,
-commit, artifact hashes, and evidence links in the release issue or artifact
-bundle. Publication and tagging are maintainer-gated.
-
-Candidate packaging is exercised with `0.1.0-SNAPSHOT`. Before recording final
-release artifact hashes, maintainers must set the POM version to `0.1.0` and
-repeat the build and artifact checks.
+Use this checklist for the release candidate. The release-candidate POM version
+is `0.1.0`; tagging and publication remain maintainer-gated. Record commands,
+tool versions, commit, artifact hashes, and evidence links in the release issue
+or artifact bundle.
 
 ## 1. Verify the clean checkout
 
@@ -20,6 +17,7 @@ The run must include:
 
 - parser, AST, round-trip, precedence, and resource-safety tests
 - SELECT and DML corpus equivalence tests
+- `StrictCoreCoverageTableTest`
 - dialect lexical and unsupported-boundary tests
 - ANTLR4 and JavaCC test-only baselines
 - Java 17 main, sources, and javadoc artifact builds
@@ -29,7 +27,7 @@ Record the Java version, Maven version, operating system, and build command.
 ## 2. Build release artifacts
 
 ```bash
-VERSION=0.1.0-SNAPSHOT
+VERSION=0.1.0
 mvn -B -ntp clean package
 ```
 

@@ -1,0 +1,81 @@
+src/test/java/com/parsejet/sql/MultiStatementParsingTest.java
+  s_352d533633c1d7::t_aae7dc9892a762 7,37-48
+  s_352d533633c1d7::t_5f2773edd588d8 50-52,54-58,60-61
+  s_352d533633c1d7::t_c2112e0caac68b 86-88
+  s_352d533633c1d7::t_88d2d1f55f6dbd 170
+  s_352d533633c1d7::t_2a577597f9c214 5
+  s_352d533633c1d7::t_3e7800a677019e 171
+  s_352d533633c1d7::t_883cd8f94d53f7 62-74
+  s_352d533633c1d7::t_4b12f2d4d671c2 174-176,178-184
+  s_352d533633c1d7::t_ef30b7a91554d3 101-102
+  s_352d533633c1d7::t_8033cf6b4d152c 1-4,6,8-9,11-36,49,185
+  s_352d533633c1d7::t_f74d7ced5be9ff 162-169,172-173
+  s_352d533633c1d7::t_c8baf942de6337 177
+  s_352d533633c1d7::t_30b180bd63d9bf 116-133
+  s_352d533633c1d7::t_fbe7fbfd66296c 75-85,89
+  s_352d533633c1d7::t_a8ac1cb430e7a7 104-115
+  s_352d533633c1d7::t_e98892d596aa73 53,59
+  s_352d533633c1d7::t_38ca419258163b 134-148
+  s_352d533633c1d7::t_fa435851d7217c 10
+  s_352d533633c1d7::t_7ad6bde378958d 90-100,103
+  s_352d533633c1d7::t_e4e3a8a61424dd 149-161
+src/main/java/com/parsejet/sql/MultiStatementAst.java
+  s_352d533633c1d7::t_efff46efed368e 1-18
+src/main/java/com/parsejet/sql/ParseError.java
+  s_352d533633c1d7::t_efff46efed368e 5
+src/main/java/com/parsejet/sql/StatementKind.java
+  s_352d533633c1d7::t_efff46efed368e 1-8
+src/main/java/com/parsejet/sql/MultiStatementResult.java
+  s_352d533633c1d7::t_efff46efed368e 1-4
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_352d533633c1d7::t_7d4b9a9d8d9874 97-100
+  s_352d533633c1d7::t_efff46efed368e 78-96,101-135,140-198
+  s_352d533633c1d7::t_32b48213d1f3a9 199
+GLOSSARY.md
+  s_352d533633c1d7::t_5a8830a7c48c20 17
+src/main/java/com/parsejet/sql/ParsedStatement.java
+  s_352d533633c1d7::t_efff46efed368e 1-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "1ba2d969a91a0a9809a1759b9411b92967eb5dfc",
+  "prompts": {},
+  "sessions": {
+    "s_352d533633c1d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731b-2cdc-7aa2-a48c-6a553883082e",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_2a577597f9c214": 17,
+    "t_30b180bd63d9bf": 17,
+    "t_38ca419258163b": 17,
+    "t_3e7800a677019e": 17,
+    "t_4b12f2d4d671c2": 17,
+    "t_5a8830a7c48c20": 17,
+    "t_5f2773edd588d8": 17,
+    "t_7753b7e9aae7b9": 17,
+    "t_7ad6bde378958d": 17,
+    "t_7d4b9a9d8d9874": 17,
+    "t_8033cf6b4d152c": 17,
+    "t_883cd8f94d53f7": 17,
+    "t_88d2d1f55f6dbd": 17,
+    "t_a8ac1cb430e7a7": 17,
+    "t_aae7dc9892a762": 17,
+    "t_bb656bbc624c9b": 17,
+    "t_c2112e0caac68b": 17,
+    "t_c8baf942de6337": 17,
+    "t_e4e3a8a61424dd": 17,
+    "t_e98892d596aa73": 17,
+    "t_ef30b7a91554d3": 17,
+    "t_efff46efed368e": 17,
+    "t_f74d7ced5be9ff": 17,
+    "t_fa435851d7217c": 17,
+    "t_fbe7fbfd66296c": 17
+  }
+}

@@ -22,7 +22,7 @@ Use the single-context layout. See `docs/agents/domain.md`.
 ### Specification and benchmarks
 
 Parser requirements, dialect scope and acceptance criteria live in `docs/superpowers/specs/`. Benchmark corpora, reports and runner instructions live in `docs/benchmarks/`; run SELECT with `scripts/run-select-jmh.sh` and DML with `scripts/run-dml-jmh.sh`. Shared terms are defined in `GLOSSARY.md`.
-When changing expression precedence, AST grouping or dialect binding, read `docs/expression-precedence.md`.
+When changing expression precedence, AST grouping or dialect binding, read `docs/reference/expression-precedence.md`.
 
 ### Refactor verification and review
 

@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "docs" / "benchmarks" / "select-corpus-v1"
+TARGET = ROOT / "docs" / "benchmarks" / "corpus" / "select-v1"
 ITEMS = 10_000
 
 

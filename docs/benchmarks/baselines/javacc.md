@@ -10,7 +10,7 @@
 
 ## 覆盖范围
 
-基线运行 `docs/benchmarks/select-corpus-v1` 和 `docs/benchmarks/dml-corpus-v1`
+基线运行 `docs/benchmarks/corpus/select-v1` 和 `docs/benchmarks/corpus/dml-v1`
 的全部正反例。SELECT 语料有 12 个样本；DML 语料有 12 个样本，包括 INSERT VALUES、
 INSERT SELECT、UPDATE、DELETE、PostgreSQL `RETURNING`、MySQL `LIMIT`、方言反例和
 不完整 DELETE。语法覆盖语料用到的投影、CTE、JOIN、表达式、`IN`、窗口、排序、

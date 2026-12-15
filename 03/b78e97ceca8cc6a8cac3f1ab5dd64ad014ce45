@@ -1,0 +1,27 @@
+src/test/java/com/parsejet/sql/MultiStatementParsingTest.java
+  s_352d533633c1d7::t_d1b3d987e985ad 156
+  s_352d533633c1d7::t_4d4870334b9b0c 150-155,157-169
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_352d533633c1d7::t_bf8369acaedc1c 94-100,153-157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "03b78e97ceca8cc6a8cac3f1ab5dd64ad014ce45",
+  "prompts": {},
+  "sessions": {
+    "s_352d533633c1d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731b-2cdc-7aa2-a48c-6a553883082e",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_4d4870334b9b0c": 17,
+    "t_bf8369acaedc1c": 17,
+    "t_d1b3d987e985ad": 17
+  }
+}

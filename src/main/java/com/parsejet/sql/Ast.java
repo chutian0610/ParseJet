@@ -1,6 +1,9 @@
 package com.parsejet.sql;
 
 import com.parsejet.sql.ast.SelectStatement;
+import com.parsejet.sql.ast.InsertStatement;
+import com.parsejet.sql.ast.UpdateStatement;
+import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.Statement;
 import java.util.NoSuchElementException;
 public final class Ast implements ParseResult {
@@ -20,6 +23,22 @@ public final class Ast implements ParseResult {
 
     public Dialect dialect() {
         return dialect;
+    }
+
+    public StatementKind kind() {
+        if (statement instanceof SelectStatement) {
+            return StatementKind.SELECT;
+        }
+        if (statement instanceof InsertStatement) {
+            return StatementKind.INSERT;
+        }
+        if (statement instanceof UpdateStatement) {
+            return StatementKind.UPDATE;
+        }
+        if (statement instanceof DeleteStatement) {
+            return StatementKind.DELETE;
+        }
+        throw new IllegalArgumentException("unsupported statement kind");
     }
 
     public SelectStatement asSelectStatement() {

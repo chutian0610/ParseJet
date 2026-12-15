@@ -50,6 +50,10 @@ public final class SqlParser {
             return error(sql, ParseErrorKind.RESOURCE_LIMIT, 0,
                     "input exceeds maximum supported length");
         }
+        ParseError unsupportedStatement = unsupportedStatementError(sql, scanStatementBounds(sql, 0), 0);
+        if (unsupportedStatement != null) {
+            return unsupportedStatement;
+        }
         Parser parser = new Parser(new Lexer(sql, dialect), dialect, options.maxNestingDepth());
         try {
             Statement statement = parser.parseStatement();
@@ -113,6 +117,10 @@ public final class SqlParser {
                 return error(sql, ParseErrorKind.RESOURCE_LIMIT, bounds.startOffset(),
                         "statement count exceeds maximum supported", statementIndex);
             }
+            ParseError unsupportedStatement = unsupportedStatementError(sql, bounds, statementIndex);
+            if (unsupportedStatement != null) {
+                return unsupportedStatement;
+            }
 
             try {
                 Ast ast = parseStatementAt(sql.substring(bounds.startOffset(), bounds.endOffset()),
@@ -120,7 +128,7 @@ public final class SqlParser {
                 statements.add(new ParsedStatement(
                         statementIndex,
                         dialect,
-                        statementKind(ast.asStatement()),
+                        ast.kind(),
                         ast.asStatement(),
                         ast,
                         bounds.startOffset(),
@@ -157,8 +165,117 @@ public final class SqlParser {
         return new Ast(dialect, statement);
     }
 
+    private ParseError unsupportedStatementError(String sql, StatementBounds bounds, int statementIndex) {
+        UnsupportedStatement statement = classifyUnsupportedStatement(sql, bounds);
+        if (statement == null) {
+            return null;
+        }
+        return new ParseError(
+                sql,
+                ParseErrorKind.UNSUPPORTED_STATEMENT,
+                statement.offset(),
+                statement.family() + " statements are not supported by the strict core",
+                bounds.endOffset(),
+                statementIndex,
+                statement.family());
+    }
+
+    private UnsupportedStatement classifyUnsupportedStatement(String sql, StatementBounds bounds) {
+        if (bounds.startOffset() < 0) {
+            return null;
+        }
+        Lexer lexer = new Lexer(sql.substring(bounds.startOffset()), dialect, true);
+        Token first = lexer.next();
+        if (first.type() != TokenType.IDENTIFIER) {
+            return null;
+        }
+        UnsupportedStatementFamily family = unsupportedFamily(first.text());
+        if (family != null) {
+            return new UnsupportedStatement(family, bounds.startOffset() + first.offset());
+        }
+        if (isAsciiKeyword(first.text(), "WITH")) {
+            return classifyUnsupportedWithStatement(sql, bounds.startOffset());
+        }
+        return null;
+    }
+
+    private UnsupportedStatement classifyUnsupportedWithStatement(String sql, int statementStart) {
+        Lexer lexer = new Lexer(sql.substring(statementStart), dialect, true);
+        Token token = lexer.next();
+        token = lexer.next();
+        if (isAsciiKeyword(token.text(), "RECURSIVE")) {
+            token = lexer.next();
+        }
+        do {
+            if (token.type() != TokenType.IDENTIFIER) {
+                return null;
+            }
+            token = lexer.next();
+            if (token.type() == TokenType.LEFT_PAREN) {
+                token = skipParentheses(lexer);
+            }
+            if (!isAsciiKeyword(token.text(), "AS")) {
+                return null;
+            }
+            token = lexer.next();
+            if (token.type() != TokenType.LEFT_PAREN) {
+                return null;
+            }
+            token = skipParentheses(lexer);
+        } while (token.type() == TokenType.COMMA);
+
+        if (token.type() == TokenType.IDENTIFIER
+                && (isAsciiKeyword(token.text(), "INSERT")
+                || isAsciiKeyword(token.text(), "UPDATE")
+                || isAsciiKeyword(token.text(), "DELETE"))) {
+            return new UnsupportedStatement(
+                    UnsupportedStatementFamily.OTHER_UNSUPPORTED,
+                    statementStart + token.offset());
+        }
+        return null;
+    }
+
+    private Token skipParentheses(Lexer lexer) {
+        int depth = 1;
+        while (true) {
+            Token token = lexer.next();
+            if (token.type() == TokenType.END) {
+                return token;
+            }
+            if (token.type() == TokenType.LEFT_PAREN) {
+                depth++;
+                continue;
+            }
+            if (token.type() == TokenType.RIGHT_PAREN && --depth == 0) {
+                return lexer.next();
+            }
+        }
+    }
+
+    private UnsupportedStatementFamily unsupportedFamily(String text) {
+        if (isAnyAsciiKeyword(text, "CREATE", "ALTER", "DROP", "TRUNCATE", "RENAME", "COMMENT")) {
+            return UnsupportedStatementFamily.DDL;
+        }
+        if (isAnyAsciiKeyword(text,
+                "BEGIN", "START", "COMMIT", "ROLLBACK", "SAVEPOINT", "RELEASE")) {
+            return UnsupportedStatementFamily.TRANSACTION_CONTROL;
+        }
+        if (isAnyAsciiKeyword(text, "SET", "RESET", "USE", "SHOW")) {
+            return UnsupportedStatementFamily.SESSION_CONTROL;
+        }
+        if (isAnyAsciiKeyword(text, "GRANT", "REVOKE")) {
+            return UnsupportedStatementFamily.PRIVILEGE_CONTROL;
+        }
+        if (isAnyAsciiKeyword(text,
+                "EXPLAIN", "ANALYZE", "VACUUM", "CHECKPOINT", "CALL", "COPY", "LOCK",
+                "KILL", "LISTEN", "NOTIFY", "DESCRIBE", "DESC")) {
+            return UnsupportedStatementFamily.UTILITY;
+        }
+        return null;
+    }
+
     private StatementBounds scanStatementBounds(String sql, int scanStart) {
-        Lexer lexer = new Lexer(sql.substring(scanStart), dialect);
+        Lexer lexer = new Lexer(sql.substring(scanStart), dialect, true);
         int startOffset = -1;
         int endOffset = -1;
         int terminatorOffset = -1;
@@ -188,23 +305,10 @@ public final class SqlParser {
         return scanStart;
     }
 
-    private StatementKind statementKind(Statement statement) {
-        if (statement instanceof com.parsejet.sql.ast.SelectStatement) {
-            return StatementKind.SELECT;
-        }
-        if (statement instanceof com.parsejet.sql.ast.InsertStatement) {
-            return StatementKind.INSERT;
-        }
-        if (statement instanceof com.parsejet.sql.ast.UpdateStatement) {
-            return StatementKind.UPDATE;
-        }
-        if (statement instanceof com.parsejet.sql.ast.DeleteStatement) {
-            return StatementKind.DELETE;
-        }
-        throw new IllegalArgumentException("unsupported statement kind");
+    private record StatementBounds(int startOffset, int endOffset, int terminatorOffset) {
     }
 
-    private record StatementBounds(int startOffset, int endOffset, int terminatorOffset) {
+    private record UnsupportedStatement(UnsupportedStatementFamily family, int offset) {
     }
 
     private static <T> T requireRequired(T value, String name) {
@@ -212,6 +316,30 @@ public final class SqlParser {
             throw new IllegalArgumentException(name + " must not be null");
         }
         return value;
+    }
+
+    private static boolean isAnyAsciiKeyword(String text, String... keywords) {
+        for (String keyword : keywords) {
+            if (isAsciiKeyword(text, keyword)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isAsciiKeyword(String text, String keyword) {
+        if (text.length() != keyword.length()) {
+            return false;
+        }
+        for (int index = 0; index < text.length(); index++) {
+            char actual = text.charAt(index);
+            char expected = keyword.charAt(index);
+            if (actual != expected
+                    && (actual | 0x20) != (expected | 0x20)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static final class ParseException extends RuntimeException {
@@ -301,7 +429,15 @@ public final class SqlParser {
                 } while (consume(TokenType.COMMA));
             }
             if (current.isKeyword("ON")) {
-                throw unsupported("INSERT clause", current);
+                Token afterOn = lexer.peek();
+                boolean namedInsertConflict = (dialect != Dialect.POSTGRESQL_18
+                        && afterOn.isKeyword("CONFLICT"))
+                        || (dialect != Dialect.MYSQL_8_4
+                        && afterOn.isKeyword("DUPLICATE"));
+                if (namedInsertConflict) {
+                    throw unsupported("INSERT clause", current);
+                }
+                throw new ParseException(current.offset(), "INSERT clause");
             }
             rejectUnsupportedDmlClause(DmlClause.RETURNING);
             parseReturning(statement.returning());
@@ -376,7 +512,7 @@ public final class SqlParser {
         }
 
         private ParseException unsupported(String clause, Token token) {
-            return new ParseException(token.offset(), clause);
+        return new ParseException(token.offset(), clause, ParseErrorKind.UNSUPPORTED_CONSTRUCT);
         }
 
         private Query parseQueryWithCtes() {
@@ -1035,7 +1171,8 @@ public final class SqlParser {
         SINGLE_QUOTED_TEXT,
         DOUBLE_QUOTED_TEXT,
         ESCAPED_TEXT,
-        DOLLAR_QUOTED_TEXT
+        DOLLAR_QUOTED_TEXT,
+        OPAQUE_LEXICAL_FORM
     }
 
     private record Token(TokenType type, String text, int offset) {
@@ -1047,11 +1184,17 @@ public final class SqlParser {
     private static final class Lexer {
         private final String sql;
         private final Dialect dialect;
+        private final boolean boundary;
         private int offset;
 
         private Lexer(String sql, Dialect dialect) {
+            this(sql, dialect, false);
+        }
+
+        private Lexer(String sql, Dialect dialect, boolean boundary) {
             this.sql = sql;
             this.dialect = dialect;
+            this.boundary = boundary;
         }
 
         private int offset() {
@@ -1074,12 +1217,21 @@ public final class SqlParser {
             }
             char first = sql.charAt(offset);
             int start = offset;
+            if (boundary && dialect == Dialect.MYSQL_8_4 && isExecutableCommentStart(start)) {
+                return executableMySqlComment(start);
+            }
             if (dialect == Dialect.POSTGRESQL_18 && (first == 'E' || first == 'e')
                     && offset + 1 < sql.length() && sql.charAt(offset + 1) == '\'') {
                 return postgresEscapeString(start);
             }
+            if (boundary && dialect == Dialect.POSTGRESQL_18 && isUnicodeStringStart(start)) {
+                return unicodeString(start);
+            }
             if (first == '$') {
                 if (dialect != Dialect.POSTGRESQL_18) {
+                    if (boundary) {
+                        return postgresDollarQuotedString(start);
+                    }
                     throw new ParseException(start, "dollar-quoted strings are only supported by PostgreSQL");
                 }
                 return postgresDollarQuotedString(start);
@@ -1223,6 +1375,9 @@ public final class SqlParser {
                 } else if (dialect == Dialect.MYSQL_8_4 && first == '#') {
                     skipToLineEnd(start + 1);
                 } else if (first == '/' && offset + 1 < sql.length() && sql.charAt(offset + 1) == '*') {
+                    if (boundary && dialect == Dialect.MYSQL_8_4 && isExecutableCommentStart(start)) {
+                        return;
+                    }
                     if (dialect == Dialect.POSTGRESQL_18) {
                         skipPostgreSqlBlockComment(start);
                     } else {
@@ -1265,6 +1420,9 @@ public final class SqlParser {
                     offset++;
                 }
             }
+            if (boundary) {
+                return;
+            }
             throw new ParseException(start, "unterminated block comment");
         }
 
@@ -1279,12 +1437,74 @@ public final class SqlParser {
                 offset++;
             }
             if (offset >= sql.length()) {
+                if (boundary) {
+                    return;
+                }
                 throw new ParseException(start, "unterminated block comment");
             }
             offset += 2;
         }
 
+        private boolean isExecutableCommentStart(int start) {
+            return start + 2 < sql.length()
+                    && sql.startsWith("/*", start)
+                    && (sql.charAt(start + 2) == '!' || sql.charAt(start + 2) == '+');
+        }
+
+        private Token executableMySqlComment(int start) {
+            offset = start + 2;
+            while (offset < sql.length() && !sql.startsWith("*/", offset)) {
+                offset++;
+            }
+            if (offset < sql.length()) {
+                offset += 2;
+            }
+            return new Token(TokenType.OPAQUE_LEXICAL_FORM, sql.substring(start, offset), start);
+        }
+
+        private boolean isUnicodeStringStart(int start) {
+            return start + 2 < sql.length()
+                    && (sql.charAt(start) == 'U' || sql.charAt(start) == 'u')
+                    && sql.charAt(start + 1) == '&'
+                    && sql.charAt(start + 2) == '\'';
+        }
+
+        private Token unicodeString(int start) {
+            offset = start + 3;
+            while (offset < sql.length()) {
+                if (sql.charAt(offset) == '\'') {
+                    if (offset + 1 < sql.length() && sql.charAt(offset + 1) == '\'') {
+                        offset += 2;
+                        continue;
+                    }
+                    offset++;
+                    return new Token(TokenType.SINGLE_QUOTED_TEXT, sql.substring(start, offset), start);
+                }
+                offset++;
+            }
+            return new Token(TokenType.SINGLE_QUOTED_TEXT, sql.substring(start), start);
+        }
+
         private Token postgresEscapeString(int start) {
+            if (boundary) {
+                offset = start + 2;
+                while (offset < sql.length()) {
+                    if (sql.charAt(offset) == '\'') {
+                        if (offset + 1 < sql.length() && sql.charAt(offset + 1) == '\'') {
+                            offset += 2;
+                            continue;
+                        }
+                        offset++;
+                        return new Token(TokenType.ESCAPED_TEXT, sql.substring(start, offset), start);
+                    }
+                    if (sql.charAt(offset) == '\\' && offset + 1 < sql.length()) {
+                        offset += 2;
+                        continue;
+                    }
+                    offset++;
+                }
+                return new Token(TokenType.ESCAPED_TEXT, sql.substring(start), start);
+            }
             offset = start + 2;
             while (offset < sql.length()) {
                 char character = sql.charAt(offset);
@@ -1364,6 +1584,10 @@ public final class SqlParser {
                 tag = "";
             } else {
                 if (offset >= sql.length() || !isPostgreSqlIdentifierStart(sql.charAt(offset))) {
+                    if (boundary) {
+                        offset = sql.length();
+                        return new Token(TokenType.DOLLAR_QUOTED_TEXT, sql.substring(start), start);
+                    }
                     throw new ParseException(start, dollarTagDiagnostic(sql, offset));
                 }
                 int tagStart = offset;
@@ -1373,6 +1597,10 @@ public final class SqlParser {
                     offset++;
                 }
                 if (offset >= sql.length() || sql.charAt(offset) != '$') {
+                    if (boundary) {
+                        offset = sql.length();
+                        return new Token(TokenType.DOLLAR_QUOTED_TEXT, sql.substring(start), start);
+                    }
                     throw new ParseException(start, dollarTagDiagnostic(sql, offset));
                 }
                 tag = sql.substring(tagStart, offset);
@@ -1381,6 +1609,10 @@ public final class SqlParser {
             String closing = "$" + tag + "$";
             int closingOffset = sql.indexOf(closing, offset);
             if (closingOffset < 0) {
+                if (boundary) {
+                    offset = sql.length();
+                    return new Token(TokenType.DOLLAR_QUOTED_TEXT, sql.substring(start), start);
+                }
                 throw new ParseException(start, "unterminated dollar-quoted string");
             }
             offset = closingOffset + closing.length();
@@ -1418,6 +1650,9 @@ public final class SqlParser {
                     return new Token(type, sql.substring(start, offset), start);
                 }
                 offset++;
+            }
+            if (boundary) {
+                return new Token(type, sql.substring(start), start);
             }
             throw new ParseException(start, "unterminated quoted token");
         }

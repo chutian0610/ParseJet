@@ -1,0 +1,46 @@
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_352d533633c1d7::t_434eee9a9ecd8a 205-206,208-209
+  s_352d533633c1d7::t_433d7543a0958b 432-440
+  s_352d533633c1d7::t_21d1048cdf6fa9 515
+  s_352d533633c1d7::t_9b0b3836ff16a8 1500-1503
+src/test/java/com/parsejet/sql/UnsupportedStatementClassificationTest.java
+  s_352d533633c1d7::t_a95579e517e127 51-66,75-76,78,80-83,90,92-93,95,97-100,151-159,161
+  s_352d533633c1d7::t_bb2516796b98f2 67-74,77,79,84-89,91,94,96
+  s_d9d8e12c7ad680::t_1fb08b5e19dbed 160,162
+src/main/java/com/parsejet/sql/Ast.java
+  s_352d533633c1d7::t_4538d64e9bcc65 38-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "0760e3714dc488c3d934f4ce43b9932c7016924b",
+  "prompts": {},
+  "sessions": {
+    "s_352d533633c1d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731b-2cdc-7aa2-a48c-6a553883082e",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    },
+    "s_d9d8e12c7ad680": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26411-cf16-7de3-b8e0-7cd06208ad7f",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_21d1048cdf6fa9": 17,
+    "t_25a2c0a8ed6426": 17,
+    "t_433d7543a0958b": 17,
+    "t_434eee9a9ecd8a": 17,
+    "t_4538d64e9bcc65": 17,
+    "t_9b0b3836ff16a8": 17,
+    "t_a95579e517e127": 17,
+    "t_bb2516796b98f2": 17
+  }
+}

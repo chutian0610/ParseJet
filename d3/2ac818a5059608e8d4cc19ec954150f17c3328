@@ -1,0 +1,66 @@
+docs/benchmarks/jmh/v0.1.0/dml/environment.txt
+  s_352d533633c1d7::t_6e5583b4c27748 1-85
+docs/benchmarks/jmh/v0.1.0/select/corpus-outcomes.tsv
+  s_352d533633c1d7::t_6e5583b4c27748 1-3
+docs/benchmarks/jmh/v0.1.0/dml/README.md
+  s_352d533633c1d7::t_e3434003c245e5 1-12
+docs/benchmarks/jmh/v0.1.0/dml/ast-phases.json
+  s_352d533633c1d7::t_6e5583b4c27748 1-999
+docs/benchmarks/jmh/v0.1.0/dml/short-sample.json
+  s_352d533633c1d7::t_6e5583b4c27748 1-40031
+docs/benchmarks/jmh/v0.1.0/select/long-throughput-1.json
+  s_352d533633c1d7::t_6e5583b4c27748 1-3586
+docs/benchmarks/jmh/v0.1.0/select/short-average.json
+  s_352d533633c1d7::t_6e5583b4c27748 1-1198
+docs/benchmarks/jmh/v0.1.0/select/long-throughput-4.json
+  s_352d533633c1d7::t_6e5583b4c27748 1-3586
+docs/benchmarks/jmh/v0.1.0/select/long-average.json
+  s_352d533633c1d7::t_6e5583b4c27748 1-3586
+docs/benchmarks/jmh/v0.1.0/select/environment.txt
+  s_352d533633c1d7::t_6e5583b4c27748 1-71
+docs/benchmarks/jmh/v0.1.0/dml/short-average.json
+  s_352d533633c1d7::t_6e5583b4c27748 1-1198
+docs/benchmarks/jmh/v0.1.0/dml/long-list-average.json
+  s_352d533633c1d7::t_6e5583b4c27748 1-1138
+docs/benchmarks/jmh/v0.1.0/select/short-sample.json
+  s_352d533633c1d7::t_6e5583b4c27748 1-42151
+docs/benchmarks/jmh/v0.1.0/dml/corpus-outcomes.tsv
+  s_352d533633c1d7::t_6e5583b4c27748 1-3
+docs/release-evidence-v0.1.0.md
+  s_352d533633c1d7::t_84e6ae60a9ec37 1-91
+docs/benchmarks/jmh/v0.1.0/dml/long-throughput-1.json
+  s_352d533633c1d7::t_6e5583b4c27748 1-2989
+docs/benchmarks/jmh/v0.1.0/select/report.md
+  s_352d533633c1d7::t_6e5583b4c27748 1-213
+docs/benchmarks/jmh/v0.1.0/dml/long-average.json
+  s_352d533633c1d7::t_6e5583b4c27748 1-2989
+docs/benchmarks/jmh/v0.1.0/dml/long-throughput-4.json
+  s_352d533633c1d7::t_6e5583b4c27748 1-2989
+docs/benchmarks/jmh/v0.1.0/dml/report.md
+  s_352d533633c1d7::t_6e5583b4c27748 1-216
+docs/benchmarks/jmh/v0.1.0/select/ast-phases.json
+  s_352d533633c1d7::t_6e5583b4c27748 1-3166
+docs/benchmarks/jmh/v0.1.0/select/README.md
+  s_352d533633c1d7::t_e3434003c245e5 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "d32ac818a5059608e8d4cc19ec954150f17c3328",
+  "prompts": {},
+  "sessions": {
+    "s_352d533633c1d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731b-2cdc-7aa2-a48c-6a553883082e",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_6e5583b4c27748": 22,
+    "t_84e6ae60a9ec37": 22,
+    "t_e3434003c245e5": 22
+  }
+}

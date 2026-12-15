@@ -23,8 +23,8 @@ Both runs used the same candidate commit and completed successfully:
 
 | Suite | Result | Evidence |
 | --- | --- | --- |
-| SELECT JMH | success | [`select`](docs/benchmarks/jmh/v0.1.0/select/README.md) |
-| DML JMH | success | [`dml`](docs/benchmarks/jmh/v0.1.0/dml/README.md) |
+| SELECT JMH | success | [`select`](docs/benchmarks/runs/v0.1.0/select/README.md) |
+| DML JMH | success | [`dml`](docs/benchmarks/runs/v0.1.0/dml/README.md) |
 
 Each evidence directory contains the generated report, environment record,
 workflow build commands, raw JMH JSON, and corpus outcomes. Parser call-stack
@@ -48,7 +48,7 @@ mvn -o clean verify
 - Errors: 0
 
 The complete durable offline verification log is
-[`offline-verify.log`](docs/release-evidence-v0.1.0/offline-verify.log).
+[`offline-verify.log`](evidence/offline-verify.log).
 
 `StrictCoreCoverageTableTest` executes the supported strict-core table for both
 dialects: `SELECT`, `WITH ... SELECT`, `INSERT`, `UPDATE`, and `DELETE`.
@@ -71,7 +71,7 @@ Toolchain:
 | Build command | `mvn -B -ntp clean package` |
 
 The artifact hashes below are from the initial candidate build. The committed
-[`artifact-inspection.txt`](docs/release-evidence-v0.1.0/artifact-inspection.txt)
+[`artifact-inspection.txt`](evidence/artifact-inspection.txt)
 records a second clean rebuild and inspection. Archive timestamps make the
 packaged files byte-different between builds; the manifest, runtime dependency
 graph, class inventory, and hashes from that rebuild are retained as durable
@@ -96,7 +96,7 @@ Inspection confirmed:
 ## Test dependency inventory
 
 The complete test dependency inventory resolved from the candidate POM is
-[`test-dependency-inventory.tsv`](docs/release-evidence-v0.1.0/test-dependency-inventory.tsv).
+[`test-dependency-inventory.tsv`](evidence/test-dependency-inventory.tsv).
 It records the artifact, version, Maven scope, direct or transitive status,
 license, and Maven Central source for all 13 resolved test dependencies. The
 runtime dependency graph remains empty apart from the root artifact.

@@ -14,7 +14,7 @@ import java.util.Map;
 public final class DmlCorpusLoader {
     public static final String VERSION = "dml-corpus-v1";
 
-    private static final Path ROOT = Path.of("docs", "benchmarks", VERSION);
+    private static final Path ROOT = Path.of("docs", "benchmarks", "corpus", "dml-v1");
 
     private DmlCorpusLoader() {
     }

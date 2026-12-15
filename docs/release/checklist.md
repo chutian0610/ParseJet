@@ -128,10 +128,11 @@ Call-stack profiles may remain as GitHub Actions artifacts; do not commit them.
 Review and validate:
 
 - `README.md` quick start and scope summary
-- `docs/security.md` dialects, strict-core scope, errors, limits, thread
+- `docs/reference/security.md` dialects, strict-core scope, errors, limits,
+  thread
   safety, generation, and authorization boundary
-- `docs/benchmarks/select-jmh.md`
-- `docs/benchmarks/dml-jmh.md`
+- `docs/benchmarks/jmh/select.md`
+- `docs/benchmarks/jmh/dml.md`
 - `docs/adr/0001-strict-core-untrusted-sql-boundary.md`
 - POM metadata and license notice
 

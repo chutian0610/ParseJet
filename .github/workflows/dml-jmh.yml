@@ -43,7 +43,7 @@ jobs:
             lscpu
             java -version
             mvn -version
-            sha256sum docs/benchmarks/select-corpus-v1/* docs/benchmarks/dml-corpus-v1/*
+            sha256sum docs/benchmarks/corpus/select-v1/* docs/benchmarks/corpus/dml-v1/*
           } > target/jmh-results/environment.txt 2>&1
       - name: Record corpus outcomes
         run: |

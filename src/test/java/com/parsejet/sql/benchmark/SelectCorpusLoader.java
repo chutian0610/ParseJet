@@ -14,7 +14,7 @@ import java.util.Map;
 public final class SelectCorpusLoader {
     public static final String VERSION = "select-corpus-v1";
 
-    private static final Path ROOT = Path.of("docs", "benchmarks", VERSION);
+    private static final Path ROOT = Path.of("docs", "benchmarks", "corpus", "select-v1");
 
     private SelectCorpusLoader() {
     }

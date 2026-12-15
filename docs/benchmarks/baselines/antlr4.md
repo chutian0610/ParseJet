@@ -9,8 +9,8 @@
 
 ## 覆盖范围
 
-基线覆盖 `docs/benchmarks/select-corpus-v1` 中的 12 个样本和
-`docs/benchmarks/dml-corpus-v1` 中的 12 个正反例。PostgreSQL 与 MySQL 共用语法；
+基线覆盖 `docs/benchmarks/corpus/select-v1` 中的 12 个样本和
+`docs/benchmarks/corpus/dml-v1` 中的 12 个正反例。PostgreSQL 与 MySQL 共用语法；
 语法外的方言差异由 `AntlrBaselineParser` 拒绝：
 
 - MySQL 默认模式拒绝 PostgreSQL 双引号标识符。

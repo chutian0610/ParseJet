@@ -4,6 +4,10 @@ Use this checklist for the release candidate. Record commands, tool versions,
 commit, artifact hashes, and evidence links in the release issue or artifact
 bundle. Publication and tagging are maintainer-gated.
 
+Candidate packaging is exercised with `0.1.0-SNAPSHOT`. Before recording final
+release artifact hashes, maintainers must set the POM version to `0.1.0` and
+repeat the build and artifact checks.
+
 ## 1. Verify the clean checkout
 
 Run from a clean checkout of the release-candidate commit:
@@ -25,14 +29,15 @@ Record the Java version, Maven version, operating system, and build command.
 ## 2. Build release artifacts
 
 ```bash
+VERSION=0.1.0-SNAPSHOT
 mvn -B -ntp clean package
 ```
 
 Confirm these files exist under `target/`:
 
-- `parsejet-0.1.0.jar`
-- `parsejet-0.1.0-sources.jar`
-- `parsejet-0.1.0-javadoc.jar`
+- `parsejet-${VERSION}.jar`
+- `parsejet-${VERSION}-sources.jar`
+- `parsejet-${VERSION}-javadoc.jar`
 
 Do not publish snapshots as release artifacts.
 
@@ -41,13 +46,13 @@ Do not publish snapshots as release artifacts.
 Inspect the main JAR manifest:
 
 ```bash
-unzip -p target/parsejet-0.1.0.jar META-INF/MANIFEST.MF
+unzip -p "target/parsejet-${VERSION}.jar" META-INF/MANIFEST.MF
 ```
 
 Confirm:
 
-- `Automatic-Module-Name` is `com.parsejet`
-- the implementation title and version are present
+- `Automatic-Module-Name` is `com.parsejet.sql`
+- the implementation title, version, and vendor are present
 - no generated test baseline classes are in the main JAR
 
 Inspect the effective Maven metadata:
@@ -70,15 +75,27 @@ mvn -B -ntp dependency:tree -Dscope=runtime
 The graph must be empty: ParseJet's public v0.1.0 artifact has no required
 runtime dependencies. JUnit, ANTLR4 runtime, and JMH remain test-scope-only.
 
+Record the complete test dependency inventory:
+
+```bash
+mvn -B -ntp dependency:list -DincludeScope=test -DoutputFile=target/dependency-list.txt
+cat target/dependency-list.txt
+```
+
+For each test dependency, confirm its artifact, version, scope, transitive
+dependencies, license, and source are recorded. If the project defines an
+approved dependency-vulnerability scanner, run it and retain its report; the
+scanner report must cover the dependencies resolved for the release build.
+
 Additionally inspect the main JAR's packaged classes:
 
 ```bash
-jar tf target/parsejet-0.1.0.jar
+jar tf "target/parsejet-${VERSION}.jar"
 ```
 
-It must contain only `com.parsejet` production classes and metadata. Test
-frameworks, baseline parsers, benchmark classes, and generated baseline sources
-must not leak into the artifact.
+The JAR must contain only `com.parsejet` namespace production classes and
+metadata. Test frameworks, baseline parsers, benchmark classes, and generated
+baseline sources must not leak into the artifact.
 
 ## 5. Run corpus equivalence
 
@@ -138,9 +155,10 @@ After a clean final build:
 
 ```bash
 mvn -B -ntp clean package
-shasum -a 256 target/parsejet-0.1.0.jar \
-  target/parsejet-0.1.0-sources.jar \
-  target/parsejet-0.1.0-javadoc.jar
+VERSION=0.1.0
+shasum -a 256 "target/parsejet-${VERSION}.jar" \
+  "target/parsejet-${VERSION}-sources.jar" \
+  "target/parsejet-${VERSION}-javadoc.jar"
 ```
 
 Record the hashes with the documented JDK, Maven, OS, build command, and commit.

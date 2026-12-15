@@ -35,8 +35,8 @@ comments, and dialect-specific lexical forms remain statement content.
 - Stable source positions and structured generation results
 
 Read [the security boundary guide](docs/security.md) before handling untrusted
-input. See [the release checklist](docs/release.md) for artifact, benchmark,
-and publication checks.
+input. See [the release checklist](docs/release-checklist.md) for artifact,
+benchmark, and publication checks.
 
 ## License
 

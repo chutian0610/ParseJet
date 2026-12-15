@@ -161,7 +161,10 @@
         <configuration>
           <archive>
             <manifestEntries>
-              <Automatic-Module-Name>com.parsejet</Automatic-Module-Name>
+              <Automatic-Module-Name>com.parsejet.sql</Automatic-Module-Name>
+              <Implementation-Title>ParseJet</Implementation-Title>
+              <Implementation-Version>${project.version}</Implementation-Version>
+              <Implementation-Vendor>ParseJet Maintainers</Implementation-Vendor>
             </manifestEntries>
           </archive>
         </configuration>

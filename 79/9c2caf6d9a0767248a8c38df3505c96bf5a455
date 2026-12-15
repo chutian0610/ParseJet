@@ -1,0 +1,48 @@
+.github/workflows/dml-jmh.yml
+  s_352d533633c1d7::t_782ff832c48099 46
+.github/workflows/select-jmh.yml
+  s_352d533633c1d7::t_782ff832c48099 45
+AGENTS.md
+  s_352d533633c1d7::t_782ff832c48099 25
+README.md
+  s_352d533633c1d7::t_782ff832c48099 37-39
+docs/benchmarks/baselines/antlr4.md
+  s_352d533633c1d7::t_782ff832c48099 1-42
+docs/benchmarks/baselines/javacc.md
+  s_352d533633c1d7::t_782ff832c48099 1-27
+src/test/java/com/parsejet/sql/benchmark/SelectCorpusLoader.java
+  s_352d533633c1d7::t_782ff832c48099 17
+src/test/java/com/parsejet/sql/benchmark/DmlCorpusLoader.java
+  s_352d533633c1d7::t_782ff832c48099 17
+scripts/generate-select-corpus.py
+  s_352d533633c1d7::t_782ff832c48099 7
+docs/README.md
+  s_352d533633c1d7::t_782ff832c48099 1-34
+docs/benchmarks/README.md
+  s_352d533633c1d7::t_782ff832c48099 1-20
+GLOSSARY.md
+  s_352d533633c1d7::t_782ff832c48099 25
+docs/release/checklist.md
+  s_352d533633c1d7::t_782ff832c48099 1-181
+docs/release/v0.1.0/evidence.md
+  s_352d533633c1d7::t_782ff832c48099 1-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "799c2caf6d9a0767248a8c38df3505c96bf5a455",
+  "prompts": {},
+  "sessions": {
+    "s_352d533633c1d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731b-2cdc-7aa2-a48c-6a553883082e",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_782ff832c48099": 26
+  }
+}

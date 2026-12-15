@@ -148,6 +148,26 @@ class MultiStatementParsingTest {
     }
 
     @Test
+    void extraTokensWithinStatementBoundaryAreSyntaxFailures() {
+        ParseError error = assertInstanceOf(ParseError.class,
+                SqlParser.postgreSql18().parseAll("SELECT 1 SELECT 2"));
+
+        assertEquals(ParseErrorKind.SYNTAX, error.kind());
+        assertEquals(16, error.offset());
+        assertEquals(Optional.of(0), error.statementIndex());
+    }
+
+    @Test
+    void lexicalFailureDuringBoundaryScanStopsAtTheCorrectIndex() {
+        ParseError error = assertInstanceOf(ParseError.class,
+                SqlParser.postgreSql18().parseAll("SELECT 1; SELECT $tag$unterminated"));
+
+        assertEquals(ParseErrorKind.SYNTAX, error.kind());
+        assertEquals(17, error.offset());
+        assertEquals(Optional.of(1), error.statementIndex());
+    }
+
+    @Test
     @Timeout(5)
     void inputLimitReturnsAResourceFailureForTheWholeBatch() {
         ParseOptions options = ParseOptions.builder().maxInputLength(10).build();

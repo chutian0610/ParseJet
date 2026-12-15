@@ -91,7 +91,13 @@ public final class SqlParser {
         int offset = 0;
         int statementIndex = 0;
         while (offset <= sql.length()) {
-            StatementBounds bounds = scanStatementBounds(sql, offset);
+            StatementBounds bounds;
+            try {
+                bounds = scanStatementBounds(sql, offset);
+            } catch (ParseException exception) {
+                return error(sql, exception.kind, offset + exception.offset,
+                        exception.reason, statementIndex);
+            }
             if (bounds.startOffset() < 0) {
                 if (bounds.terminatorOffset() < 0) {
                     if (statementIndex == 0) {
@@ -144,7 +150,11 @@ public final class SqlParser {
 
     private Ast parseStatementAt(String statementSql, int maxNestingDepth) {
         Parser parser = new Parser(new Lexer(statementSql, dialect), dialect, maxNestingDepth);
-        return new Ast(dialect, parser.parseStatement());
+        Statement statement = parser.parseStatement();
+        if (parser.current().type() != TokenType.END) {
+            throw new ParseException(parser.current().offset(), "unexpected token");
+        }
+        return new Ast(dialect, statement);
     }
 
     private StatementBounds scanStatementBounds(String sql, int scanStart) {

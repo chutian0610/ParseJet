@@ -1,0 +1,28 @@
+docs/release-checklist.md
+  s_352d533633c1d7::t_7c15b2c6d3524e 20
+  s_352d533633c1d7::t_6756b2122b041a 3-6,30
+pom.xml
+  s_352d533633c1d7::t_6756b2122b041a 9
+src/test/java/com/parsejet/sql/StrictCoreCoverageTableTest.java
+  s_352d533633c1d7::t_6756b2122b041a 1-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "721449eee0e2552c4621288c3593829c66754571",
+  "prompts": {},
+  "sessions": {
+    "s_352d533633c1d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731b-2cdc-7aa2-a48c-6a553883082e",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_6756b2122b041a": 22,
+    "t_7c15b2c6d3524e": 22
+  }
+}

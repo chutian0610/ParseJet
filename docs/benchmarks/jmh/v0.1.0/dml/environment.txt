@@ -1,0 +1,85 @@
+Tue Dec 15 04:39:21 UTC 2026
+721449eee0e2552c4621288c3593829c66754571
+Linux runnervmdxvd2 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD EPYC 7763 64-Core Processor
+CPU family:                              25
+Model:                                   1
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+Socket(s):                               1
+Stepping:                                1
+BogoMIPS:                                4890.85
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves user_shstk clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload umip vaes vpclmulqdq rdpid fsrm
+Virtualization:                          AMD-V
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               64 KiB (2 instances)
+L1i cache:                               64 KiB (2 instances)
+L2 cache:                                1 MiB (2 instances)
+L3 cache:                                32 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-3
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Vulnerable: Safe RET, no microcode
+Vulnerability Spec store bypass:         Vulnerable
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Vulnerable: No microcode
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+openjdk version "17.0.21.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+Apache Maven 3.10.2 (61b8bc355f4c4325463c22aa9afe4e7811a290f8)
+Maven home: /usr/share/apache-maven-3.10.2
+Java version: 17.0.21.1, vendor: Eclipse Adoptium, runtime: /usr/lib/jvm/temurin-17-jdk-amd64
+Default locale: en, platform encoding: UTF-8, time zone: Etc/UTC
+OS name: "linux", version: "7.0.0-1020-azure", arch: "amd64", family: "unix"
+cfa30563e43ad5d9b64adf205f9fed093a8479555f864ddfc9e9e69ab170abba  docs/benchmarks/select-corpus-v1/01-postgresql-short-select.json
+02c8d41b7641b0d698f3caeeadcbc4df1b66a222e0fdffa202c3babb753c6969  docs/benchmarks/select-corpus-v1/02-mysql-short-select.json
+8ca700ee2a419fd9321cbbe95db0de6b9424b38ea3319a717c35686d9f1883ea  docs/benchmarks/select-corpus-v1/03-postgresql-complex-long.json
+2062e2325b284178f049805b5f7f1ce76f68c167385a7164b7baa4ee4f4f4338  docs/benchmarks/select-corpus-v1/04-mysql-complex-long.json
+120bd3fe93f67059daedca5332491887bea205a73a577f21d23fb1228bdfbeac  docs/benchmarks/select-corpus-v1/05-postgresql-set-operation.json
+be136227b5230f8686cde1fa9c68d84dbecd3c4e272551f06fe45e3f7c77b5bf  docs/benchmarks/select-corpus-v1/06-mysql-set-operation.json
+6159727855dd159864a26477e74ace41a8e7d40ed7927be357fba92ae4cb87f7  docs/benchmarks/select-corpus-v1/07-mysql-rejects-postgresql-quotes.json
+805e5d885b2b4c339b46eaa87b71d3537deca9c7e1061a99aeb0f69f9a8e7d2f  docs/benchmarks/select-corpus-v1/07-mysql-rejects-postgresql-quotes.sql
+b29d18c184e73d4d25d4dbd9644d46db18b683ce63e8a40fb902bc48595772cc  docs/benchmarks/select-corpus-v1/08-postgresql-rejects-mysql-limit-offset-count.json
+394ef46a4a143fe47afd2492e4990d7aeca3f3d67cfc61067dd9316579fc4816  docs/benchmarks/select-corpus-v1/09-postgresql-incomplete-where.json
+80267243c48f40edb957c471f05763f4657aedd47d322db8c4e2722d89dc762e  docs/benchmarks/select-corpus-v1/10-mysql-incomplete-group-by.json
+035ab91c5cf00c441cc5ac0c2293e196cbdc99a33fac3417647768f6001ef6dd  docs/benchmarks/select-corpus-v1/11-long-list-select.sql
+da8984a7684252e6f69e1a64445371d5bd8d54a525c4a4676867a044060fb889  docs/benchmarks/select-corpus-v1/11-postgresql-long-list.json
+035ab91c5cf00c441cc5ac0c2293e196cbdc99a33fac3417647768f6001ef6dd  docs/benchmarks/select-corpus-v1/12-long-list-select.sql
+e1963d3cf1e39209d3af6f89ff864a75eef1516c5b44e5df67ea9c54270f0890  docs/benchmarks/select-corpus-v1/12-mysql-long-list.json
+83e1f685094eeebec7fa1d8dc68ee156616f931b8c26c158627c0ff7df9f171c  docs/benchmarks/select-corpus-v1/README.md
+6f9a3c4ca9e062db06ea3882f35f379b7efb49bdf84de03285c93320778a754c  docs/benchmarks/dml-corpus-v1/01-postgresql-insert-values.json
+e01db9e7ecceded5e5a60e0dfa23bc11fc19709284e9f9fd85a057884c955af7  docs/benchmarks/dml-corpus-v1/02-mysql-insert-values.json
+6be5a092dcc9c1bbb010fc7a9faa31387932e05a4afbb4c836683239d3490b04  docs/benchmarks/dml-corpus-v1/03-postgresql-insert-select.json
+6954017f00aa2b2c9a107d88688358ebfa43451dfafa53926b417a862a2100ec  docs/benchmarks/dml-corpus-v1/04-mysql-update-limit.json
+f88ae2511476b23ef50c9da85bf9b285a567f0a228d551ce74880d73b80a587f  docs/benchmarks/dml-corpus-v1/05-mysql-delete-limit.json
+0007d6b492d8ba3d5ceda719716674545ae587ffa67b6af50af4feb311a99b3c  docs/benchmarks/dml-corpus-v1/06-postgresql-update-returning.json
+d4f8cdca604ab54227147a62c47f2bf26d69ca05ad715caab52367247031625d  docs/benchmarks/dml-corpus-v1/07-postgresql-delete-returning.json
+1b6c6ea62b4e65c9db25c10d662401ad50cb77cfad56bbf4a00f87331672eaf4  docs/benchmarks/dml-corpus-v1/08-postgresql-rejects-mysql-update-limit.json
+420406794356e1f897d54b084e8feb1062a2b8927ade2487b13dac5b70df5b8a  docs/benchmarks/dml-corpus-v1/09-mysql-rejects-postgresql-returning.json
+fac9e2f492eaa98d792a0f9611d79a85ac0c51810555494357f6aa671ada4216  docs/benchmarks/dml-corpus-v1/10-mysql-incomplete-delete.json
+39c054f663fa8ae1b77c5809e354613b3acbd30a2e617a97a55fea471751883a  docs/benchmarks/dml-corpus-v1/11-long-list-insert.sql
+7f794ce4de0bc80495dddafbc0c4a9893a0df487894d3c6c7408b3b2bd34a6ec  docs/benchmarks/dml-corpus-v1/11-postgresql-long-list.json
+559f1800f6a6959cf591f2c69d3066b4ca7650b419c30f6d491786b4b4a952bb  docs/benchmarks/dml-corpus-v1/12-mysql-long-list.json
+61b5b62bb33eef85a120a8b2cbb8fa998e2a82215f608b0f09473fab76891242  docs/benchmarks/dml-corpus-v1/README.md

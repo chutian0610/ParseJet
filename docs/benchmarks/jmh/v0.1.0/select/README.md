@@ -5,8 +5,9 @@
 - Result: success
 
 `report.md` summarizes the formal run. `environment.txt` records the runner,
-commit, JDK, Maven, corpus hashes, and build command context. The JSON files and
-`corpus-outcomes.tsv` are raw durable evidence.
+commit, JDK, Maven, corpus hashes, and build command context. `build-command.txt`
+records the workflow build commands. The JSON files and `corpus-outcomes.tsv` are
+raw durable evidence.
 
 Parser call-stack profiles and per-step logs remain in the linked GitHub Actions
 artifact and are intentionally not committed.

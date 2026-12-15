@@ -1,7 +1,8 @@
 # ParseJet v0.1.0 release-candidate evidence
 
 This record supports the `v0.1.0` release candidate. It does not publish,
-tag, or create a release. Those steps remain gated on maintainer confirmation.
+tag, push, merge, or create a release. Those steps remain gated on maintainer
+confirmation.
 
 ## Candidate identity
 
@@ -26,8 +27,9 @@ Both runs used the same candidate commit and completed successfully:
 | DML JMH | success | [`dml`](docs/benchmarks/jmh/v0.1.0/dml/README.md) |
 
 Each evidence directory contains the generated report, environment record,
-raw JMH JSON, and corpus outcomes. Parser call-stack profiles and per-step logs
-remain in the linked GitHub Actions artifacts and are not committed.
+workflow build commands, raw JMH JSON, and corpus outcomes. Parser call-stack
+profiles and per-step logs remain in the linked GitHub Actions artifacts and are
+not committed.
 
 The SELECT workflow verified 8 successful samples and 4 rejection samples for
 each parser path. The DML workflow verified 9 successful samples and 3 rejection
@@ -44,6 +46,9 @@ mvn -o clean verify
 - Tests executed: 298
 - Failures: 0
 - Errors: 0
+
+The complete durable offline verification log is
+[`offline-verify.log`](docs/release-evidence-v0.1.0/offline-verify.log).
 
 `StrictCoreCoverageTableTest` executes the supported strict-core table for both
 dialects: `SELECT`, `WITH ... SELECT`, `INSERT`, `UPDATE`, and `DELETE`.
@@ -65,7 +70,14 @@ Toolchain:
 | OS | macOS, Apple silicon (`aarch64`) |
 | Build command | `mvn -B -ntp clean package` |
 
-Artifact hashes:
+The artifact hashes below are from the initial candidate build. The committed
+[`artifact-inspection.txt`](docs/release-evidence-v0.1.0/artifact-inspection.txt)
+records a second clean rebuild and inspection. Archive timestamps make the
+packaged files byte-different between builds; the manifest, runtime dependency
+graph, class inventory, and hashes from that rebuild are retained as durable
+inspection evidence.
+
+Initial candidate-build hashes:
 
 | Artifact | SHA-256 |
 | --- | --- |
@@ -81,11 +93,22 @@ Inspection confirmed:
 - the main JAR has no ANTLR4, JavaCC, JUnit, or JMH classes
 - main, sources, and javadoc artifacts build successfully
 
+## Test dependency inventory
+
+The complete test dependency inventory resolved from the candidate POM is
+[`test-dependency-inventory.tsv`](docs/release-evidence-v0.1.0/test-dependency-inventory.tsv).
+It records the artifact, version, Maven scope, direct or transitive status,
+license, and Maven Central source for all 13 resolved test dependencies. The
+runtime dependency graph remains empty apart from the root artifact.
+
 ## Release gates
 
 All release-candidate evidence is present. The following remain maintainer
 decisions and were **not** performed:
 
 - set a release tag at `v0.1.0`
+- push the release tag or release artifacts
 - create a GitHub release
 - publish artifacts
+- merge this release-candidate pull request without explicit maintainer
+  confirmation

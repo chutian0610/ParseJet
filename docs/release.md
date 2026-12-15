@@ -1,0 +1,159 @@
+# v0.1.0 release checklist
+
+Use this checklist for the release candidate. Record commands, tool versions,
+commit, artifact hashes, and evidence links in the release issue or artifact
+bundle. Publication and tagging are maintainer-gated.
+
+## 1. Verify the clean checkout
+
+Run from a clean checkout of the release-candidate commit:
+
+```bash
+mvn -B -ntp clean verify
+```
+
+The run must include:
+
+- parser, AST, round-trip, precedence, and resource-safety tests
+- SELECT and DML corpus equivalence tests
+- dialect lexical and unsupported-boundary tests
+- ANTLR4 and JavaCC test-only baselines
+- Java 17 main, sources, and javadoc artifact builds
+
+Record the Java version, Maven version, operating system, and build command.
+
+## 2. Build release artifacts
+
+```bash
+mvn -B -ntp clean package
+```
+
+Confirm these files exist under `target/`:
+
+- `parsejet-0.1.0.jar`
+- `parsejet-0.1.0-sources.jar`
+- `parsejet-0.1.0-javadoc.jar`
+
+Do not publish snapshots as release artifacts.
+
+## 3. Inspect packaging identity
+
+Inspect the main JAR manifest:
+
+```bash
+unzip -p target/parsejet-0.1.0.jar META-INF/MANIFEST.MF
+```
+
+Confirm:
+
+- `Automatic-Module-Name` is `com.parsejet`
+- the implementation title and version are present
+- no generated test baseline classes are in the main JAR
+
+Inspect the effective Maven metadata:
+
+```bash
+mvn -B -ntp help:effective-pom | sed -n '/<project>/,/<\\/project>/p'
+```
+
+Confirm the project URL, description, Apache-2.0 license, developer/project
+identity, and SCM details are present.
+
+## 4. Inspect dependencies
+
+Show the runtime dependency graph:
+
+```bash
+mvn -B -ntp dependency:tree -Dscope=runtime
+```
+
+The graph must be empty: ParseJet's public v0.1.0 artifact has no required
+runtime dependencies. JUnit, ANTLR4 runtime, and JMH remain test-scope-only.
+
+Additionally inspect the main JAR's packaged classes:
+
+```bash
+jar tf target/parsejet-0.1.0.jar
+```
+
+It must contain only `com.parsejet` production classes and metadata. Test
+frameworks, baseline parsers, benchmark classes, and generated baseline sources
+must not leak into the artifact.
+
+## 5. Run corpus equivalence
+
+Run the full offline verification suite and record its result. The SELECT and
+DML corpus tests in `mvn clean verify` are the automated equivalence gate.
+
+If a corpus is changed, update its documentation and rerun the suite. A release
+candidate may not change a corpus without a fresh complete verification run.
+
+## 6. Record formal JMH evidence
+
+Run both official benchmark workflows once against the same release-candidate
+commit:
+
+```bash
+bash scripts/run-select-jmh.sh
+bash scripts/run-dml-jmh.sh
+```
+
+For each run, retain:
+
+- the complete report
+- raw JMH JSON
+- corpus outcomes
+- environment information: commit, JDK, Maven, operating system, CPU, and build
+  command
+
+Call-stack profiles may remain as GitHub Actions artifacts; do not commit them.
+
+## 7. Review documentation
+
+Review and validate:
+
+- `README.md` quick start and scope summary
+- `docs/security.md` dialects, strict-core scope, errors, limits, thread
+  safety, generation, and authorization boundary
+- `docs/benchmarks/select-jmh.md`
+- `docs/benchmarks/dml-jmh.md`
+- `docs/adr/0001-strict-core-untrusted-sql-boundary.md`
+- POM metadata and license notice
+
+Check all relative links and commands rendered in the documentation.
+
+## 8. Audit release metadata and source license
+
+Confirm:
+
+- `LICENSE` contains the complete Apache License, Version 2.0 text
+- POM declares Apache-2.0 with the canonical license URL
+- the project URL and SCM point to the ParseJet repository
+- source and javadoc JARs build without warnings that indicate missing sources
+- no credential, token, or local-only configuration is included in artifacts
+
+## 9. Record artifact hashes
+
+After a clean final build:
+
+```bash
+mvn -B -ntp clean package
+shasum -a 256 target/parsejet-0.1.0.jar \
+  target/parsejet-0.1.0-sources.jar \
+  target/parsejet-0.1.0-javadoc.jar
+```
+
+Record the hashes with the documented JDK, Maven, OS, build command, and commit.
+
+## 10. Gate version, tag, and publication
+
+Before publication, maintainers must explicitly confirm:
+
+1. all earlier checklist items pass for the same commit
+2. the release version is set in `pom.xml`
+3. release notes reference the commit and evidence bundle
+4. the tag name is `v0.1.0`
+5. the tag, commit, and artifacts are ready to push or publish
+
+Do not delete or retag a published release without an explicit maintainer
+decision. Publication to Maven Central itself is out of scope for v0.1.0.

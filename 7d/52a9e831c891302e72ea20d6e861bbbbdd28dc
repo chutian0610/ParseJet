@@ -1,0 +1,36 @@
+README.md
+  s_352d533633c1d7::t_672861ccbd7ca8 3-43
+LICENSE
+  s_352d533633c1d7::t_b33985fdf396e8 1-201
+pom.xml
+  s_352d533633c1d7::t_e7b3a42be57d23 11-12,17-39,157-187,189-200
+  s_352d533633c1d7::t_572012f638afee 188
+docs/release.md
+  s_352d533633c1d7::t_9ea38b7006f1d4 1-159
+docs/security.md
+  s_352d533633c1d7::t_43a59a91150034 1-165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "7d52a9e831c891302e72ea20d6e861bbbbdd28dc",
+  "prompts": {},
+  "sessions": {
+    "s_352d533633c1d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731b-2cdc-7aa2-a48c-6a553883082e",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_43a59a91150034": 21,
+    "t_572012f638afee": 21,
+    "t_672861ccbd7ca8": 21,
+    "t_9ea38b7006f1d4": 21,
+    "t_b33985fdf396e8": 21,
+    "t_e7b3a42be57d23": 21
+  }
+}

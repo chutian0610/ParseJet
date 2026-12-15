@@ -2,7 +2,7 @@ package com.parsejet.sql;
 
 import java.util.Optional;
 
-public final class ParseError implements ParseResult {
+public final class ParseError implements ParseResult, MultiStatementResult {
     private final ParseErrorKind kind;
     private final int offset;
     private final String reason;

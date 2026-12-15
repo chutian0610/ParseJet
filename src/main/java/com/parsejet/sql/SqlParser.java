@@ -75,8 +75,136 @@ public final class SqlParser {
         }
     }
 
+    public MultiStatementResult parseAll(String sql) {
+        return parseAll(sql, DEFAULT_OPTIONS);
+    }
+
+    public MultiStatementResult parseAll(String sql, ParseOptions options) {
+        requireRequired(sql, "sql");
+        requireRequired(options, "options");
+        if (sql.length() > options.maxInputLength()) {
+            return error(sql, ParseErrorKind.RESOURCE_LIMIT, 0,
+                    "input exceeds maximum supported length", 0);
+        }
+
+        List<ParsedStatement> statements = new ArrayList<>();
+        int offset = 0;
+        int statementIndex = 0;
+        while (offset <= sql.length()) {
+            StatementBounds bounds;
+            try {
+                bounds = scanStatementBounds(sql, offset);
+            } catch (ParseException exception) {
+                return error(sql, exception.kind, offset + exception.offset,
+                        exception.reason, statementIndex);
+            }
+            if (bounds.startOffset() < 0) {
+                if (bounds.terminatorOffset() < 0) {
+                    if (statementIndex == 0) {
+                        return error(sql, ParseErrorKind.SYNTAX,
+                                emptyStatementOffset(sql, offset), "empty statement", statementIndex);
+                    }
+                    break;
+                }
+                return error(sql, ParseErrorKind.SYNTAX,
+                        emptyStatementOffset(sql, offset), "empty statement", statementIndex);
+            }
+            if (statementIndex >= options.maxStatements()) {
+                return error(sql, ParseErrorKind.RESOURCE_LIMIT, bounds.startOffset(),
+                        "statement count exceeds maximum supported", statementIndex);
+            }
+
+            try {
+                Ast ast = parseStatementAt(sql.substring(bounds.startOffset(), bounds.endOffset()),
+                        options.maxNestingDepth());
+                statements.add(new ParsedStatement(
+                        statementIndex,
+                        dialect,
+                        statementKind(ast.asStatement()),
+                        ast.asStatement(),
+                        ast,
+                        bounds.startOffset(),
+                        bounds.endOffset()));
+            } catch (ParseException exception) {
+                return error(sql, exception.kind, bounds.startOffset() + exception.offset,
+                        exception.reason, statementIndex);
+            }
+
+            statementIndex++;
+            if (bounds.terminatorOffset() < 0) {
+                break;
+            }
+            offset = bounds.terminatorOffset() + 1;
+        }
+        return new MultiStatementAst(statements);
+    }
+
     private ParseError error(String sql, ParseErrorKind kind, int offset, String reason) {
         return new ParseError(sql, kind, offset, reason, null, 0, null);
+    }
+
+    private ParseError error(
+            String sql, ParseErrorKind kind, int offset, String reason, int statementIndex) {
+        return new ParseError(sql, kind, offset, reason, null, statementIndex, null);
+    }
+
+    private Ast parseStatementAt(String statementSql, int maxNestingDepth) {
+        Parser parser = new Parser(new Lexer(statementSql, dialect), dialect, maxNestingDepth);
+        Statement statement = parser.parseStatement();
+        if (parser.current().type() != TokenType.END) {
+            throw new ParseException(parser.current().offset(), "unexpected token");
+        }
+        return new Ast(dialect, statement);
+    }
+
+    private StatementBounds scanStatementBounds(String sql, int scanStart) {
+        Lexer lexer = new Lexer(sql.substring(scanStart), dialect);
+        int startOffset = -1;
+        int endOffset = -1;
+        int terminatorOffset = -1;
+        while (true) {
+            Token token = lexer.next();
+            if (token.type() == TokenType.END) {
+                break;
+            }
+            if (token.type() == TokenType.SEMICOLON) {
+                terminatorOffset = scanStart + token.offset();
+                break;
+            }
+            if (startOffset < 0) {
+                startOffset = scanStart + token.offset();
+            }
+            endOffset = scanStart + token.offset() + token.text().length();
+        }
+        return new StatementBounds(startOffset, endOffset, terminatorOffset);
+    }
+
+    private int emptyStatementOffset(String sql, int scanStart) {
+        for (int offset = scanStart; offset < sql.length(); offset++) {
+            if (!Character.isWhitespace(sql.charAt(offset))) {
+                return offset;
+            }
+        }
+        return scanStart;
+    }
+
+    private StatementKind statementKind(Statement statement) {
+        if (statement instanceof com.parsejet.sql.ast.SelectStatement) {
+            return StatementKind.SELECT;
+        }
+        if (statement instanceof com.parsejet.sql.ast.InsertStatement) {
+            return StatementKind.INSERT;
+        }
+        if (statement instanceof com.parsejet.sql.ast.UpdateStatement) {
+            return StatementKind.UPDATE;
+        }
+        if (statement instanceof com.parsejet.sql.ast.DeleteStatement) {
+            return StatementKind.DELETE;
+        }
+        throw new IllegalArgumentException("unsupported statement kind");
+    }
+
+    private record StatementBounds(int startOffset, int endOffset, int terminatorOffset) {
     }
 
     private static <T> T requireRequired(T value, String name) {

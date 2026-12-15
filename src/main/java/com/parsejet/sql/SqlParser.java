@@ -202,8 +202,11 @@ public final class SqlParser {
     private UnsupportedStatement classifyUnsupportedWithStatement(String sql, int statementStart) {
         Lexer lexer = new Lexer(sql.substring(statementStart), dialect, true);
         Token token = lexer.next();
-        do {
+        token = lexer.next();
+        if (isAsciiKeyword(token.text(), "RECURSIVE")) {
             token = lexer.next();
+        }
+        do {
             if (token.type() != TokenType.IDENTIFIER) {
                 return null;
             }
@@ -426,7 +429,15 @@ public final class SqlParser {
                 } while (consume(TokenType.COMMA));
             }
             if (current.isKeyword("ON")) {
-                throw unsupported("INSERT clause", current);
+                Token afterOn = lexer.peek();
+                boolean namedInsertConflict = (dialect != Dialect.POSTGRESQL_18
+                        && afterOn.isKeyword("CONFLICT"))
+                        || (dialect != Dialect.MYSQL_8_4
+                        && afterOn.isKeyword("DUPLICATE"));
+                if (namedInsertConflict) {
+                    throw unsupported("INSERT clause", current);
+                }
+                throw new ParseException(current.offset(), "INSERT clause");
             }
             rejectUnsupportedDmlClause(DmlClause.RETURNING);
             parseReturning(statement.returning());
@@ -501,7 +512,7 @@ public final class SqlParser {
         }
 
         private ParseException unsupported(String clause, Token token) {
-            return new ParseException(token.offset(), clause);
+        return new ParseException(token.offset(), clause, ParseErrorKind.UNSUPPORTED_CONSTRUCT);
         }
 
         private Query parseQueryWithCtes() {
@@ -1485,6 +1496,10 @@ public final class SqlParser {
                         }
                         offset++;
                         return new Token(TokenType.ESCAPED_TEXT, sql.substring(start, offset), start);
+                    }
+                    if (sql.charAt(offset) == '\\' && offset + 1 < sql.length()) {
+                        offset += 2;
+                        continue;
                     }
                     offset++;
                 }

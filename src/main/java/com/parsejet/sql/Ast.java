@@ -35,7 +35,10 @@ public final class Ast implements ParseResult {
         if (statement instanceof UpdateStatement) {
             return StatementKind.UPDATE;
         }
-        return StatementKind.DELETE;
+        if (statement instanceof DeleteStatement) {
+            return StatementKind.DELETE;
+        }
+        throw new IllegalArgumentException("unsupported statement kind");
     }
 
     public SelectStatement asSelectStatement() {

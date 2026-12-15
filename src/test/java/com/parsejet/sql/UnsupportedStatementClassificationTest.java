@@ -49,6 +49,56 @@ class UnsupportedStatementClassificationTest {
     }
 
     @Test
+    void recursiveWithTopLevelDmlIsAnUnsupportedStatementAtTheStatementKeyword() {
+        String sql = "WITH RECURSIVE c AS (SELECT 1) UPDATE example SET id = 1";
+
+        ParseError error = assertInstanceOf(ParseError.class,
+                SqlParser.postgreSql18().parseSingle(sql));
+
+        assertEquals(ParseErrorKind.UNSUPPORTED_STATEMENT, error.kind());
+        assertEquals(sql.indexOf("UPDATE"), error.offset());
+        assertEquals(Optional.of(sql.length()), error.endOffset());
+        assertEquals(Optional.of(UnsupportedStatementFamily.OTHER_UNSUPPORTED),
+                error.unsupportedFamily());
+    }
+
+    @Test
+    void namedDialectOnlyInsertClausesAreUnsupportedConstructs() {
+        String conflictSql = "INSERT INTO example (id) VALUES (1) "
+                + "ON DUPLICATE KEY UPDATE id = 1";
+        String duplicateSql = "INSERT INTO example (id) VALUES (1) "
+                + "ON CONFLICT DO NOTHING";
+        ParseError conflict = assertInstanceOf(ParseError.class,
+                SqlParser.postgreSql18().parseSingle(conflictSql));
+        ParseError duplicate = assertInstanceOf(ParseError.class,
+                SqlParser.mySql84().parseSingle(duplicateSql));
+
+        assertEquals(ParseErrorKind.UNSUPPORTED_CONSTRUCT, conflict.kind());
+        assertEquals(conflictSql.indexOf("ON DUPLICATE"), conflict.offset());
+        assertEquals(ParseErrorKind.UNSUPPORTED_CONSTRUCT, duplicate.kind());
+        assertEquals(duplicateSql.indexOf("ON CONFLICT"), duplicate.offset());
+    }
+
+    @Test
+    void namedDialectOnlyDmlClausesAreUnsupportedConstructsThroughBothEntryPoints() {
+        String returningSql = "INSERT INTO example (id) VALUES (1) RETURNING id";
+        String limitSql = "UPDATE example SET id = 1 LIMIT 1";
+        ParseError returning = assertInstanceOf(ParseError.class,
+                SqlParser.mySql84().parseSingle(returningSql));
+        ParseError limit = assertInstanceOf(ParseError.class,
+                SqlParser.postgreSql18().parseSingle(limitSql));
+        ParseError batchReturning = assertInstanceOf(ParseError.class, SqlParser.mySql84().parseAll(
+                returningSql + "; SELECT 1"));
+
+        assertEquals(ParseErrorKind.UNSUPPORTED_CONSTRUCT, returning.kind());
+        assertEquals(returningSql.indexOf("RETURNING"), returning.offset());
+        assertEquals(ParseErrorKind.UNSUPPORTED_CONSTRUCT, limit.kind());
+        assertEquals(limitSql.indexOf("LIMIT"), limit.offset());
+        assertEquals(ParseErrorKind.UNSUPPORTED_CONSTRUCT, batchReturning.kind());
+        assertEquals(Optional.of(0), batchReturning.statementIndex());
+    }
+
+    @Test
     void unsupportedStatementStopsTheBatchAtTheCorrectIndex() {
         String sql = "SELECT 1; DROP TABLE example";
 
@@ -95,6 +145,18 @@ class UnsupportedStatementClassificationTest {
 
         assertEquals(ParseErrorKind.UNSUPPORTED_STATEMENT, error.kind());
         assertEquals(Optional.of(sql.length()), error.endOffset());
+        assertEquals(Optional.of(0), error.statementIndex());
+    }
+
+    @Test
+    void postgresEscapeStringsAreOpaqueForBoundaryScanning() {
+        String sql = "CREATE TABLE example (value E'a\\'b;c'); SELECT 1";
+
+        ParseError error = assertInstanceOf(ParseError.class,
+                SqlParser.postgreSql18().parseAll(sql));
+
+        assertEquals(ParseErrorKind.UNSUPPORTED_STATEMENT, error.kind());
+        assertEquals(Optional.of(sql.indexOf(");") + 1), error.endOffset());
         assertEquals(Optional.of(0), error.statementIndex());
     }
 

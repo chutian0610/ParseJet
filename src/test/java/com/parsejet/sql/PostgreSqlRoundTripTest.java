@@ -1,6 +1,8 @@
 package com.parsejet.sql;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.Optional;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.SelectItem;
 import com.parsejet.sql.ast.SelectBody;
@@ -31,8 +33,10 @@ class PostgreSqlRoundTripTest {
         SqlParser parser = SqlParser.postgreSql18();
         ParseError error = (ParseError) parser.parseSingle("CREATE TABLE example (id bigint);");
 
+        assertEquals(ParseErrorKind.UNSUPPORTED_STATEMENT, error.kind());
         assertEquals(0, error.offset());
-        assertEquals("expected SELECT", error.reason());
+        assertEquals("DDL statements are not supported by the strict core", error.reason());
+        assertEquals(Optional.of(UnsupportedStatementFamily.DDL), error.unsupportedFamily());
     }
 
     @Test

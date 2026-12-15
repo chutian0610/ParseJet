@@ -27,11 +27,13 @@ class MultiStatementParsingTest {
         assertEquals(0, first.startOffset());
         assertEquals(8, first.endOffset());
         assertEquals(first.ast().asStatement(), first.statement());
+        assertEquals(StatementKind.SELECT, first.ast().kind());
 
         ParsedStatement second = statements.get(1);
         assertEquals(1, second.statementIndex());
         assertEquals(Dialect.POSTGRESQL_18, second.dialect());
         assertEquals(StatementKind.SELECT, second.kind());
+        assertEquals(StatementKind.SELECT, second.ast().kind());
         assertEquals(10, second.startOffset());
         assertEquals(18, second.endOffset());
     }

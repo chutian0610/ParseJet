@@ -19,7 +19,7 @@ public final class TestResultFactory {
     }
 
     static String sql(Dialect dialect, Statement statement) {
-        return SqlRenderer.render(statement);
+        return generatedSql(SqlGenerator.generate(ast(dialect, statement)));
     }
 
     static String expression(Expression expression) {

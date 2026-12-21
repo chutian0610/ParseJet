@@ -2,14 +2,21 @@ package com.parsejet.sql;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Modifier;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 class SqlParserContractTest {
+    @Test
+    void sqlLexerRemainsPackagePrivate() {
+        assertFalse(Modifier.isPublic(SqlLexer.class.getModifiers()));
+    }
+
     @Test
     void parseSingleWithoutOptionsUsesBoundedDefaults() {
         Ast ast = assertInstanceOf(Ast.class, SqlParser.postgreSql18().parseSingle("SELECT 1"));

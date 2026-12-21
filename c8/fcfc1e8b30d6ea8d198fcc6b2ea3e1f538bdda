@@ -1,0 +1,26 @@
+GLOSSARY.md
+  s_09b7d0d8ca18fb::t_f1ff0d07594f1a 10-11
+docs/adr/0003-ast-container-ownership.md
+  s_09b7d0d8ca18fb::t_f1ff0d07594f1a 1-7
+AGENTS.md
+  s_09b7d0d8ca18fb::t_f1ff0d07594f1a 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "c8fcfc1e8b30d6ea8d198fcc6b2ea3e1f538bdda",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_f1ff0d07594f1a": 58
+  }
+}

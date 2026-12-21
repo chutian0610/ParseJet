@@ -1,6 +1,7 @@
 package com.parsejet.sql;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -18,7 +19,7 @@ class ExpressionOwnershipTest {
         Expression argument = function.arguments().get(0);
         Expression replacement = Expression.numericLiteral("2");
 
-        assertSame(function, argument.parent().orElseThrow());
+        assertTrue(argument.isOwnedBy(function));
         assertThrows(UnsupportedOperationException.class, () -> function.arguments().add(argument));
         var other = (Expression.Binary) Expression.binary(Expression.numericLiteral("3"),
                 "=", Expression.numericLiteral("4"));
@@ -26,8 +27,8 @@ class ExpressionOwnershipTest {
                 () -> function.addArgument(other.left()));
         function.setArgument(0, replacement);
 
-        assertTrue(argument.parent().isEmpty());
-        assertSame(function, replacement.parent().orElseThrow());
+        assertFalse(argument.hasParent());
+        assertTrue(replacement.isOwnedBy(function));
         assertEquals("coalesce(2)", TestResultFactory.expression(function));
 
         replacement.replaceWith(Expression.numericLiteral("5"));
@@ -44,12 +45,12 @@ class ExpressionOwnershipTest {
 
         assertThrows(IllegalArgumentException.class, () -> cast.operand(sharedChild));
         assertThrows(IllegalArgumentException.class, () -> oldOperand.replaceWith(sharedChild));
-        assertSame(cast, cast.operand().parent().orElseThrow());
-        assertSame(other, sharedChild.parent().orElseThrow());
+        assertTrue(cast.operand().isOwnedBy(cast));
+        assertTrue(sharedChild.isOwnedBy(other));
 
         cast.operand(Expression.numericLiteral("4"));
 
-        assertTrue(oldOperand.parent().isEmpty());
+        assertFalse(oldOperand.hasParent());
         assertEquals("CAST(4 AS integer)", TestResultFactory.expression(cast));
     }
 
@@ -60,8 +61,8 @@ class ExpressionOwnershipTest {
 
         operand.replaceWith(Expression.numericLiteral("2"));
 
-        assertTrue(operand.parent().isEmpty());
-        assertSame(cast, cast.operand().parent().orElseThrow());
+        assertFalse(operand.hasParent());
+        assertTrue(cast.operand().isOwnedBy(cast));
         assertEquals("CAST(2 AS integer)", TestResultFactory.expression(cast));
     }
 
@@ -78,10 +79,10 @@ class ExpressionOwnershipTest {
         Expression result = whenClause.result();
         Expression defaultValue = caseExpression.defaultValue().orElseThrow();
 
-        assertSame(caseExpression, operand.parent().orElseThrow());
-        assertSame(caseExpression, condition.parent().orElseThrow());
-        assertSame(caseExpression, result.parent().orElseThrow());
-        assertSame(caseExpression, defaultValue.parent().orElseThrow());
+        assertTrue(operand.isOwnedBy(caseExpression));
+        assertTrue(condition.isOwnedBy(caseExpression));
+        assertTrue(result.isOwnedBy(caseExpression));
+        assertTrue(defaultValue.isOwnedBy(caseExpression));
         assertThrows(UnsupportedOperationException.class,
                 () -> caseExpression.whenClauses().add(whenClause));
 
@@ -94,9 +95,9 @@ class ExpressionOwnershipTest {
         caseExpression.operand(null);
         caseExpression.defaultValue(null);
 
-        assertTrue(condition.parent().isEmpty());
-        assertTrue(result.parent().isEmpty());
-        assertTrue(defaultValue.parent().isEmpty());
+        assertFalse(condition.hasParent());
+        assertFalse(result.hasParent());
+        assertFalse(defaultValue.hasParent());
         assertEquals("CASE WHEN replaced THEN 7 END",
                 TestResultFactory.expression(caseExpression));
     }
@@ -111,13 +112,13 @@ class ExpressionOwnershipTest {
 
         Expression operand = caseExpression.operand().orElseThrow();
         operand.replaceWith(Expression.numericLiteral("4"));
-        assertTrue(operand.parent().isEmpty());
-        assertSame(caseExpression, caseExpression.operand().orElseThrow().parent().orElseThrow());
+        assertFalse(operand.hasParent());
+        assertTrue(caseExpression.operand().orElseThrow().isOwnedBy(caseExpression));
 
         Expression defaultValue = caseExpression.defaultValue().orElseThrow();
         defaultValue.replaceWith(Expression.numericLiteral("5"));
-        assertTrue(defaultValue.parent().isEmpty());
-        assertSame(caseExpression, caseExpression.defaultValue().orElseThrow().parent().orElseThrow());
+        assertFalse(defaultValue.hasParent());
+        assertTrue(caseExpression.defaultValue().orElseThrow().isOwnedBy(caseExpression));
 
         assertEquals("CASE 4 WHEN true THEN 2 ELSE 5 END",
                 TestResultFactory.expression(caseExpression));
@@ -130,7 +131,7 @@ class ExpressionOwnershipTest {
                         Expression.numericLiteral("2"), Expression.numericLiteral("3"), false);
         Expression low = between.values().get(0);
 
-        assertSame(between, low.parent().orElseThrow());
+        assertTrue(low.isOwnedBy(between));
         assertThrows(UnsupportedOperationException.class, () -> between.values().add(low));
         assertThrows(IllegalArgumentException.class, () -> between.addValue(low));
         between.setValue(1, Expression.numericLiteral("4"));
@@ -155,8 +156,8 @@ class ExpressionOwnershipTest {
 
         operand.replaceWith(Expression.numericLiteral("4"));
 
-        assertTrue(operand.parent().isEmpty());
-        assertSame(between, between.operand().parent().orElseThrow());
+        assertFalse(operand.hasParent());
+        assertTrue(between.operand().isOwnedBy(between));
         assertEquals("4 BETWEEN 2 AND 3", TestResultFactory.expression(between));
     }
 
@@ -168,7 +169,7 @@ class ExpressionOwnershipTest {
 
         Expression removed = in.removeValue(0);
 
-        assertTrue(removed.parent().isEmpty());
+        assertFalse(removed.hasParent());
         assertEquals("1 IN (3)", TestResultFactory.expression(in));
     }
 
@@ -180,7 +181,7 @@ class ExpressionOwnershipTest {
 
         unary.operand(Expression.numericLiteral("2"));
 
-        assertTrue(oldOperand.parent().isEmpty());
+        assertFalse(oldOperand.hasParent());
 
         var binary = (Expression.Binary)
                 Expression.binary(Expression.numericLiteral("3"), "=",
@@ -191,8 +192,8 @@ class ExpressionOwnershipTest {
         binary.left(Expression.numericLiteral("5"));
         binary.right(Expression.numericLiteral("6"));
 
-        assertTrue(oldLeft.parent().isEmpty());
-        assertTrue(oldRight.parent().isEmpty());
+        assertFalse(oldLeft.hasParent());
+        assertFalse(oldRight.hasParent());
     }
 
     @Test
@@ -200,22 +201,22 @@ class ExpressionOwnershipTest {
         var unary = (Expression.Unary) Expression.unary("-", Expression.numericLiteral("1"));
         Expression unaryOperand = unary.operand();
         unaryOperand.replaceWith(Expression.numericLiteral("2"));
-        assertTrue(unaryOperand.parent().isEmpty());
-        assertSame(unary, unary.operand().parent().orElseThrow());
+        assertFalse(unaryOperand.hasParent());
+        assertTrue(unary.operand().isOwnedBy(unary));
         assertEquals("-2", TestResultFactory.expression(unary));
 
         var binary = (Expression.Binary)
                 Expression.binary(Expression.numericLiteral("3"), "=", Expression.numericLiteral("4"));
         Expression left = binary.left();
         left.replaceWith(Expression.numericLiteral("5"));
-        assertTrue(left.parent().isEmpty());
-        assertSame(binary, binary.left().parent().orElseThrow());
+        assertFalse(left.hasParent());
+        assertTrue(binary.left().isOwnedBy(binary));
         assertEquals("5 = 4", TestResultFactory.expression(binary));
 
         Expression right = binary.right();
         right.replaceWith(Expression.numericLiteral("6"));
-        assertTrue(right.parent().isEmpty());
-        assertSame(binary, binary.right().parent().orElseThrow());
+        assertFalse(right.hasParent());
+        assertTrue(binary.right().isOwnedBy(binary));
         assertEquals("5 = 6", TestResultFactory.expression(binary));
     }
 
@@ -226,7 +227,7 @@ class ExpressionOwnershipTest {
 
         Expression removed = function.removeArgument(0);
 
-        assertTrue(removed.parent().isEmpty());
+        assertFalse(removed.hasParent());
         assertEquals("coalesce(2)", TestResultFactory.expression(function));
     }
 
@@ -235,10 +236,10 @@ class ExpressionOwnershipTest {
         var window = WindowSpecification.of();
         Expression expression = Expression.numericLiteral("1");
         window.addPartitionBy(expression);
-        assertTrue(expression.parent().isEmpty());
+        assertFalse(expression.hasParent());
 
         var function = (Expression.Function) Expression.function("row_number", List.of(), window);
-        assertSame(function, expression.parent().orElseThrow());
+        assertTrue(expression.isOwnedBy(function));
 
         assertThrows(UnsupportedOperationException.class, () -> window.partitionBy().add(expression));
 
@@ -247,8 +248,8 @@ class ExpressionOwnershipTest {
         assertThrows(IllegalArgumentException.class, () -> window.addPartitionBy(other.left()));
 
         expression.replaceWith(Expression.numericLiteral("4"));
-        assertTrue(expression.parent().isEmpty());
-        assertSame(function, window.partitionBy().get(0).parent().orElseThrow());
+        assertFalse(expression.hasParent());
+        assertTrue(window.partitionBy().get(0).isOwnedBy(function));
     }
 
 }

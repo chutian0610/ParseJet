@@ -22,9 +22,7 @@ public final class WindowSpecification {
 
     public void addPartitionBy(Expression expression) {
         AstRequirements.required(expression, "expression");
-        if (expression.parent().isPresent()) {
-            throw new IllegalArgumentException("expression already has a parent");
-        }
+        OwnershipPolicy.validateParentless(expression);
         if (owner != null) {
             expression.attach(owner);
         }
@@ -46,9 +44,7 @@ public final class WindowSpecification {
     void adoptBy(Expression.Function owner) {
         this.owner = owner;
         for (Expression expression : partitionBy) {
-            if (expression.parent().isPresent()) {
-                throw new IllegalArgumentException("window partitionBy expression already has a parent");
-            }
+            OwnershipPolicy.validateParentless(expression);
             expression.attach(owner);
         }
     }
@@ -58,13 +54,9 @@ public final class WindowSpecification {
         if (index < 0 || index >= partitionBy.size()) {
             throw new IndexOutOfBoundsException(index);
         }
-        if (expression.parent().isPresent()) {
-            throw new IllegalArgumentException("expression already has a parent");
-        }
+        OwnershipPolicy.validateParentless(expression);
         Expression previous = partitionBy.set(index, expression);
-        if (previous != null) {
-            previous.attach(null);
-        }
+        OwnershipPolicy.detach(previous);
         if (owner != null) {
             expression.attach(owner);
         }

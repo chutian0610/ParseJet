@@ -2,6 +2,7 @@ package com.parsejet.sql;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -169,8 +170,8 @@ class DmlPredicateTest {
         Expression replacement = Expression.quotedIdentifier("account_id", '"');
         originalOperand.replaceWith(replacement);
         assertSame(replacement, predicate.operand());
-        assertSame(predicate, replacement.parent().orElseThrow());
-        assertTrue(originalOperand.parent().isEmpty());
+        assertTrue(replacement.isOwnedBy(predicate));
+        assertFalse(originalOperand.hasParent());
 
         String rewritten = TestResultFactory.generatedSql(SqlGenerator.generate(ast));
         assertEquals("SELECT id FROM account WHERE \"account_id\" NOT IN (1, 2)", rewritten);

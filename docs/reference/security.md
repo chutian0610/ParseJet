@@ -153,6 +153,10 @@ switch (result) {
 structure and mutation, not SQL rendering; `GeneratedSql.text()` is the only exit
 for generated SQL text.
 
+The `Expression`, `QueryBody`, and `Relation` AST roots are sealed. Their existing
+implementations are the only reachable node shapes, so callers cannot introduce a
+third-party implementation through public mutation.
+
 Generation rejects null ASTs with `IllegalArgumentException`, returns a stable
 `GenerationError` for dialect violations or malformed reachable ASTs, and does
 not emit SQL in those cases. `constructPath()` is unmodifiable and describes

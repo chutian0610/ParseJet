@@ -180,6 +180,8 @@ Result constructors are package-private. Only parser entry points produce `Ast`,
 
 AST nodes do not expose SQL rendering methods. Package-private validation and rendering implementations are composed only behind `SqlGenerator.generate(Ast)`; `GeneratedSql.text()` remains the sole exit for generated SQL text.
 
+`Expression`, `QueryBody`, and `Relation` are sealed roots with final permitted implementations. Public mutation can reshape an AST but cannot introduce a third-party node implementation into generation.
+
 `Ast` constructors become package-private along with other result constructors. A test-source-only `com.parsejet.sql.TestResultFactory` package bridge can construct `Ast` and `ParseError` for same-classpath tests. It is absent from the main and published JARs. Existing ANTLR and JavaCC baseline tests use that bridge rather than keeping a public production constructor or null-dialect AST path.
 
 The public Java packages remain `com.parsejet.sql` and `com.parsejet.sql.ast`. Result, options, error, kind, and boundary contracts live in `com.parsejet.sql`; AST types remain in `com.parsejet.sql.ast`. Internal scanner and parser implementation classes stay outside these public packages.

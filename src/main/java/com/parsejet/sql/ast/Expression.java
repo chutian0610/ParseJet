@@ -5,7 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public abstract class Expression {
+public sealed class Expression permits Expression.Literal, Expression.PreservedLiteral,
+        Expression.Identifier, Expression.Function, Expression.Cast, Expression.Case,
+        Expression.Subquery, Expression.Unary, Expression.Binary, Expression.Predicate {
     private Expression parent;
 
     Expression() {

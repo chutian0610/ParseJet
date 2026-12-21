@@ -1,0 +1,36 @@
+src/main/java/com/parsejet/sql/SqlStatementScanner.java
+  s_09b7d0d8ca18fb::t_1538da5d6c77b1 137
+  s_09b7d0d8ca18fb::t_902af79702a86b 4,7-8,17-69,71-81,83-88,94,97,102-107,110,113-117,119,122-124,127-129,131,142-146,148-149,152-153,155-162,165,219-238
+  s_09b7d0d8ca18fb::t_d952f60f5ac76d 70
+src/test/java/com/parsejet/sql/SqlStatementScannerTest.java
+  s_09b7d0d8ca18fb::t_9d96a9c47c0c5f 5,7,23-24,26-31,40-42,44-46,48-82
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_09b7d0d8ca18fb::t_f043fa200c260a 69-73,78-79
+  s_09b7d0d8ca18fb::t_b46d0de98fbbbb 59-68,74,80,85-86,93-94,98-99,104-105,121-127,129-130,132,135,141,146-147,149,174-176,182-184,186
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "caa8b7b5d08cb517b94440d3341514466fe7a22f",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0d7f6681894c06": 33,
+    "t_1538da5d6c77b1": 33,
+    "t_902af79702a86b": 33,
+    "t_9d96a9c47c0c5f": 33,
+    "t_a3a2d772b2b00f": 33,
+    "t_b46d0de98fbbbb": 33,
+    "t_d952f60f5ac76d": 33,
+    "t_f043fa200c260a": 33
+  }
+}

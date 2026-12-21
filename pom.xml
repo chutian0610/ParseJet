@@ -44,6 +44,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <antlr.version>4.13.2</antlr.version>
     <jmh.version>1.37</jmh.version>
+    <project.build.outputTimestamp>2026-12-21T03:08:01Z</project.build.outputTimestamp>
     <antlr.generated-test-sources>${project.build.directory}/generated-test-sources/antlr4</antlr.generated-test-sources>
     <antlr.generated-package-directory>${antlr.generated-test-sources}/com/parsejet/baseline/antlr</antlr.generated-package-directory>
     <javacc.generated-test-sources>${project.build.directory}/generated-test-sources/javacc</javacc.generated-test-sources>

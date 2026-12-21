@@ -23,6 +23,7 @@ Use the single-context layout. See `docs/agents/domain.md`.
 
 Use `docs/README.md` as the canonical documentation index. Shared terms are defined in `GLOSSARY.md`.
 When changing expression precedence, AST grouping or dialect binding, read `docs/reference/expression-precedence.md`.
+When changing AST container ownership, read `docs/adr/0003-ast-container-ownership.md`.
 
 ### Refactor verification and review
 

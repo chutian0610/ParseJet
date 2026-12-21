@@ -187,6 +187,22 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         return replacement;
     }
 
+    protected Expression swapChild(Expression current, Expression replacement) {
+        required(replacement, "replacement");
+        adoptChild(replacement);
+        detachChild(current);
+        replacement.attach(this);
+        return replacement;
+    }
+
+    protected Expression swapNullableChild(Expression current, Expression replacement) {
+        if (replacement == null) {
+            detachChild(current);
+            return null;
+        }
+        return swapChild(current, replacement);
+    }
+
     public static final class Literal extends Expression {
         private String value;
         private final Style style;
@@ -276,6 +292,9 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
             this.name = name;
             arguments.forEach(this::addArgument);
             this.window = window;
+            if (window != null) {
+                window.adoptBy(this);
+            }
         }
 
         public String name() {
@@ -291,18 +310,14 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         public void addArgument(Expression argument) {
-            argument = adoptChild(argument);
-            argument.attach(this);
-            arguments.add(argument);
+            arguments.add(swapChild(null, argument));
         }
 
         public void setArgument(int index, Expression argument) {
             if (index < 0 || index >= arguments.size()) {
                 throw new IndexOutOfBoundsException(index);
             }
-            argument = adoptChild(argument);
-            detachChild(arguments.set(index, argument));
-            argument.attach(this);
+            arguments.set(index, swapChild(arguments.get(index), argument));
         }
 
         public Expression removeArgument(int index) {
@@ -319,6 +334,15 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
                     return;
                 }
             }
+            if (window != null) {
+                var windowPartitionBy = window.partitionByList();
+                for (int index = 0; index < windowPartitionBy.size(); index++) {
+                    if (windowPartitionBy.get(index) == child) {
+                        window.setPartitionBy(index, replacement);
+                        return;
+                    }
+                }
+            }
             throw new IllegalArgumentException("expression is not a direct child");
         }
     }
@@ -328,8 +352,7 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         private final String typeName;
 
         private Cast(Expression operand, String typeName) {
-            this.operand = adoptChild(operand);
-            this.operand.attach(this);
+            this.operand = swapChild(null, operand);
             this.typeName = typeName;
         }
 
@@ -342,19 +365,13 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         public void operand(Expression operand) {
-            operand = adoptChild(operand);
-            detachChild(this.operand);
-            this.operand = operand;
-            operand.attach(this);
+            this.operand = swapChild(this.operand, operand);
         }
 
         @Override
         protected void replaceChild(Expression child, Expression replacement) {
             if (child == operand) {
-                replacement = adoptChild(replacement);
-                detachChild(operand);
-                operand = replacement;
-                replacement.attach(this);
+                operand(replacement);
             } else {
                 throw new IllegalArgumentException("expression is not a direct child");
             }
@@ -415,11 +432,21 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         public void setWhenCondition(int index, Expression condition) {
-            setWhenChild(index, condition, true);
+            checkWhenClauseIndex(index);
+            condition = adoptChild(condition);
+            WhenClause oldClause = whenClauses.get(index);
+            detachChild(oldClause.condition());
+            detachChild(oldClause.result());
+            setWhenClause(index, new WhenClause(condition, oldClause.result()));
         }
 
         public void setWhenResult(int index, Expression result) {
-            setWhenChild(index, result, false);
+            checkWhenClauseIndex(index);
+            result = adoptChild(result);
+            WhenClause oldClause = whenClauses.get(index);
+            detachChild(oldClause.condition());
+            detachChild(oldClause.result());
+            setWhenClause(index, new WhenClause(oldClause.condition(), result));
         }
 
         @Override
@@ -447,39 +474,17 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         private void setOperand(Expression operand) {
-            if (operand != null) {
-                operand = adoptChild(operand);
-            }
-            detachChild(this.operand);
-            this.operand = operand;
-            if (operand != null) {
-                operand.attach(this);
-            }
+            this.operand = swapNullableChild(this.operand, operand);
         }
 
         private void setDefaultValue(Expression defaultValue) {
-            if (defaultValue != null) {
-                defaultValue = adoptChild(defaultValue);
-            }
-            detachChild(this.defaultValue);
-            this.defaultValue = defaultValue;
-            if (defaultValue != null) {
-                defaultValue.attach(this);
-            }
+            this.defaultValue = swapNullableChild(this.defaultValue, defaultValue);
         }
 
-        private void setWhenChild(int index, Expression replacement, boolean condition) {
+        private void checkWhenClauseIndex(int index) {
             if (index < 0 || index >= whenClauses.size()) {
                 throw new IndexOutOfBoundsException(index);
             }
-            replacement = adoptChild(replacement);
-            WhenClause oldClause = whenClauses.get(index);
-            detachChild(oldClause.condition());
-            detachChild(oldClause.result());
-            WhenClause newClause = condition
-                    ? new WhenClause(replacement, oldClause.result())
-                    : new WhenClause(oldClause.condition(), replacement);
-            setWhenClause(index, newClause);
         }
 
         private WhenClause adoptWhenClause(WhenClause whenClause) {
@@ -509,8 +514,7 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
 
         private Unary(String operator, Expression operand) {
             this.operator = operator;
-            this.operand = adoptChild(operand);
-            this.operand.attach(this);
+            this.operand = swapChild(null, operand);
         }
 
         public String operator() {
@@ -522,19 +526,13 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         public void operand(Expression operand) {
-            operand = adoptChild(operand);
-            detachChild(this.operand);
-            this.operand = operand;
-            operand.attach(this);
+            this.operand = swapChild(this.operand, operand);
         }
 
         @Override
         protected void replaceChild(Expression child, Expression replacement) {
             if (child == operand) {
-                replacement = adoptChild(replacement);
-                detachChild(operand);
-                operand = replacement;
-                replacement.attach(this);
+                operand(replacement);
             } else {
                 throw new IllegalArgumentException("expression is not a direct child");
             }
@@ -548,11 +546,9 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         private Expression right;
 
         private Binary(Expression left, String operator, Expression right) {
-            this.left = adoptChild(left);
-            this.left.attach(this);
+            this.left = swapChild(null, left);
             this.operator = operator;
-            this.right = adoptChild(right);
-            this.right.attach(this);
+            this.right = swapChild(null, right);
         }
 
         public Expression left() {
@@ -568,31 +564,19 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         public void left(Expression left) {
-            left = adoptChild(left);
-            detachChild(this.left);
-            this.left = left;
-            left.attach(this);
+            this.left = swapChild(this.left, left);
         }
 
         public void right(Expression right) {
-            right = adoptChild(right);
-            detachChild(this.right);
-            this.right = right;
-            right.attach(this);
+            this.right = swapChild(this.right, right);
         }
 
         @Override
         protected void replaceChild(Expression child, Expression replacement) {
             if (child == left) {
-                replacement = adoptChild(replacement);
-                detachChild(left);
-                left = replacement;
-                replacement.attach(this);
+                left(replacement);
             } else if (child == right) {
-                replacement = adoptChild(replacement);
-                detachChild(right);
-                right = replacement;
-                replacement.attach(this);
+                right(replacement);
             } else {
                 throw new IllegalArgumentException("expression is not a direct child");
             }
@@ -654,18 +638,14 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         private void appendValue(Expression value) {
-            value = adoptChild(value);
-            value.attach(this);
-            values.add(value);
+            values.add(swapChild(null, value));
         }
 
         public void setValue(int index, Expression value) {
             if (index < 0 || index >= values.size()) {
                 throw new IndexOutOfBoundsException(index);
             }
-            value = adoptChild(value);
-            detachChild(values.set(index, value));
-            value.attach(this);
+            values.set(index, swapChild(values.get(index), value));
         }
 
         public Expression removeValue(int index) {
@@ -678,10 +658,7 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         @Override
         protected void replaceChild(Expression child, Expression replacement) {
             if (child == operand) {
-                replacement = adoptChild(replacement);
-                detachChild(operand);
-                operand = replacement;
-                operand.attach(this);
+                this.operand = swapChild(this.operand, replacement);
                 return;
             }
             for (int index = 0; index < values.size(); index++) {
@@ -694,8 +671,7 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         private void setOperandInternal(Expression operand) {
-            this.operand = adoptChild(operand);
-            this.operand.attach(this);
+            this.operand = swapChild(null, operand);
         }
 
         private void requireMutableValues() {

@@ -405,7 +405,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
     ) {
         if (context.PARTITION() != null) {
             for (var expression : context.expression()) {
-                window.partitionBy().add(visitExpression(expression));
+                window.addPartitionBy(visitExpression(expression));
             }
         }
         if (context.orderClause() != null) {

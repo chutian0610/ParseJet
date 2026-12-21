@@ -1,0 +1,38 @@
+docs/release/checklist.md
+  s_352d533633c1d7::t_15ecb416b92766 163-165
+docs/agents/issue-tracker.md
+  s_352d533633c1d7::t_c8737e907e5fc4 18-24
+AGENTS.md
+  s_352d533633c1d7::t_c8737e907e5fc4 24
+docs/superpowers/specs/2026-12-09-strict-core-untrusted-sql-boundary-design.md
+  s_352d533633c1d7::t_51bf1b459b399c 206,227,237,249,258
+.github/workflows/ci.yml
+  s_352d533633c1d7::t_c8737e907e5fc4 21-22
+scripts/check-docs.py
+  s_352d533633c1d7::t_51bf1b459b399c 39-42
+  s_352d533633c1d7::t_c8737e907e5fc4 1-38,43-93
+pom.xml
+  s_352d533633c1d7::t_e27224de904994 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "e933aa1cbf82eb7c353fa92eda8e2b3a999a862c",
+  "prompts": {},
+  "sessions": {
+    "s_352d533633c1d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731b-2cdc-7aa2-a48c-6a553883082e",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_15ecb416b92766": 32,
+    "t_51bf1b459b399c": 32,
+    "t_c8737e907e5fc4": 32,
+    "t_e27224de904994": 32
+  }
+}

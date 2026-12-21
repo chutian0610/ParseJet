@@ -1,0 +1,24 @@
+docs/benchmarks/baselines/javacc.md
+  s_09b7d0d8ca18fb::t_bf8d38cd4e4030 11-26
+AGENTS.md
+  s_09b7d0d8ca18fb::t_bf8d38cd4e4030 27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "3c99638da518f38dd73f32a93df1cf6e59adf1c1",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_bf8d38cd4e4030": 58
+  }
+}

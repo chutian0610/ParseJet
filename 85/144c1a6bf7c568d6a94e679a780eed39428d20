@@ -1,0 +1,75 @@
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_09b7d0d8ca18fb::t_b4a1df2aa6f187 680-693
+  s_09b7d0d8ca18fb::t_0f187430ae8979 367,371-373,381,389,393-464,466-476,479-488
+  s_09b7d0d8ca18fb::t_d3f619eab67f56 607,616
+  s_09b7d0d8ca18fb::t_b2f138e5677f18 651-652,657-677,694-703
+  s_09b7d0d8ca18fb::t_9eea4815b37571 354,534,587,592
+  s_09b7d0d8ca18fb::t_d847754cd3ec59 331-332,345-346,348,355
+  s_09b7d0d8ca18fb::t_5667ba595f9948 272,277,286,293-323
+  s_09b7d0d8ca18fb::t_dc2dfbd74b4097 614,653-656
+  s_09b7d0d8ca18fb::t_bb6affba5bcbbd 176-189
+  s_09b7d0d8ca18fb::t_641f2b6bb90ada 512-513,525-526,535,551-552,554-555,571-572,578-579,588,593
+  s_09b7d0d8ca18fb::t_0ba783e222be38 477-478
+src/test/java/com/parsejet/sql/ExpressionPrecedenceEquivalenceTest.java
+  s_09b7d0d8ca18fb::t_dc2dfbd74b4097 24,90,93,100-105,108-115,117-119,122-124,134-136
+  s_09b7d0d8ca18fb::t_7d991b5b14edd8 88-89,91-92,98-99,106-107,129-132,137-138
+src/main/java/com/parsejet/sql/GenerationValidator.java
+  s_09b7d0d8ca18fb::t_e9f410b49aca64 354,360-363
+src/test/java/com/parsejet/sql/ExpressionOwnershipTest.java
+  s_09b7d0d8ca18fb::t_72ac94e45e35b4 42
+  s_09b7d0d8ca18fb::t_630bbc010ec1f0 45
+  s_09b7d0d8ca18fb::t_f89434f45021e5 1-14,17-21,24,26-37,39,43-44,46-56,58-60,62-75,78,82-92,94,96-103,105,107-115,118-123,125,127-137
+  s_09b7d0d8ca18fb::t_1858046011ebcf 22-23,25
+  s_09b7d0d8ca18fb::t_c5f1c38ec59746 41,61,95,106,117
+  s_09b7d0d8ca18fb::t_18ccb1e844d528 15-16,38,40,57,76-77,79-80,93,104,116,124
+  s_09b7d0d8ca18fb::t_b835dbb41ac5e5 81
+  s_09b7d0d8ca18fb::t_3dd1231839efd8 126
+docs/superpowers/specs/2026-12-09-strict-core-untrusted-sql-boundary-design.md
+  s_09b7d0d8ca18fb::t_a8b8010b595da4 185-186
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "85144c1a6bf7c568d6a94e679a780eed39428d20",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0ba783e222be38": 21,
+    "t_0f187430ae8979": 21,
+    "t_1858046011ebcf": 21,
+    "t_18ccb1e844d528": 21,
+    "t_275ac58b7e297f": 21,
+    "t_3dd1231839efd8": 21,
+    "t_5667ba595f9948": 21,
+    "t_58266d8bb16475": 21,
+    "t_5b0010a85f31fd": 21,
+    "t_630bbc010ec1f0": 21,
+    "t_641f2b6bb90ada": 21,
+    "t_72ac94e45e35b4": 21,
+    "t_7d991b5b14edd8": 21,
+    "t_9eea4815b37571": 21,
+    "t_a497ceaf0b7ca1": 21,
+    "t_a8b8010b595da4": 21,
+    "t_b2f138e5677f18": 21,
+    "t_b4a1df2aa6f187": 21,
+    "t_b835dbb41ac5e5": 21,
+    "t_bb6affba5bcbbd": 21,
+    "t_c5f1c38ec59746": 21,
+    "t_d3f619eab67f56": 21,
+    "t_d847754cd3ec59": 21,
+    "t_db0e1dea752f62": 21,
+    "t_dc2dfbd74b4097": 21,
+    "t_e504c27a28a6f6": 21,
+    "t_e9f410b49aca64": 21,
+    "t_f89434f45021e5": 21
+  }
+}

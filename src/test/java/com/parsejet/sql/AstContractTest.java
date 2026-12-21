@@ -76,6 +76,43 @@ class AstContractTest {
     }
 
     @Test
+    void astTypeRootsPermitOnlyKnownImplementations() {
+        assertSealedImplementations(Expression.class, List.of(
+                Expression.Binary.class,
+                Expression.Case.class,
+                Expression.Cast.class,
+                Expression.Function.class,
+                Expression.Identifier.class,
+                Expression.Literal.class,
+                Expression.Predicate.class,
+                Expression.PreservedLiteral.class,
+                Expression.Subquery.class,
+                Expression.Unary.class
+        ));
+        assertSealedImplementations(QueryBody.class,
+                List.of(SelectBody.class, SetOperation.class));
+        assertSealedImplementations(Relation.class,
+                List.of(Table.class, DerivedTable.class, Join.class));
+    }
+
+    private static void assertSealedImplementations(
+            Class<?> root, List<Class<?>> expectedImplementations) {
+        assertTrue(root.isSealed(), () -> root + " must be sealed");
+
+        List<Class<?>> permittedImplementations = Arrays.stream(root.getPermittedSubclasses())
+                .toList();
+        assertEquals(
+                expectedImplementations.stream().map(Class::getName).sorted().toList(),
+                permittedImplementations.stream().map(Class::getName).sorted().toList());
+        for (Class<?> implementation : permittedImplementations) {
+            assertTrue(Modifier.isFinal(implementation.getModifiers()),
+                    () -> implementation + " must be final");
+            assertEquals(root, implementation.getSuperclass(),
+                    () -> implementation + " must directly extend " + root);
+        }
+    }
+
+    @Test
     void preservedLiteralFactoryRejectsNullLexicalForm() {
         assertThrows(IllegalArgumentException.class, () -> Expression.preservedLiteral(null));
     }

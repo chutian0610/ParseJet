@@ -1,6 +1,6 @@
 package com.parsejet.sql.ast;
 
-public abstract class Relation {
+public sealed class Relation permits Table, DerivedTable, Join {
     Relation() {
     }
 

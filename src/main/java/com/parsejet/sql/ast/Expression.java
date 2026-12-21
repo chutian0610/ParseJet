@@ -13,8 +13,16 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
     Expression() {
     }
 
-    public Optional<Expression> parent() {
+    Optional<Expression> parent() {
         return Optional.ofNullable(parent);
+    }
+
+    public boolean hasParent() {
+        return parent != null;
+    }
+
+    public boolean isOwnedBy(Expression candidate) {
+        return parent == candidate;
     }
 
     public void replaceWith(Expression replacement) {
@@ -29,7 +37,7 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         throw new UnsupportedOperationException("expression does not contain a replaceable child");
     }
 
-    protected void attach(Expression parent) {
+    void attach(Expression parent) {
         this.parent = parent;
     }
 
@@ -173,34 +181,12 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         return AstRequirements.requiredList(values, name);
     }
 
-    private static void detachChild(Expression child) {
-        if (child != null) {
-            child.attach(null);
-        }
-    }
-
-    private static Expression adoptChild(Expression replacement) {
-        required(replacement, "replacement");
-        if (replacement.parent().isPresent()) {
-            throw new IllegalArgumentException("expression already has a parent");
-        }
-        return replacement;
-    }
-
     protected Expression swapChild(Expression current, Expression replacement) {
-        required(replacement, "replacement");
-        adoptChild(replacement);
-        detachChild(current);
-        replacement.attach(this);
-        return replacement;
+        return OwnershipPolicy.swap(this, current, replacement);
     }
 
     protected Expression swapNullableChild(Expression current, Expression replacement) {
-        if (replacement == null) {
-            detachChild(current);
-            return null;
-        }
-        return swapChild(current, replacement);
+        return OwnershipPolicy.swapNullable(this, current, replacement);
     }
 
     public static final class Literal extends Expression {
@@ -322,7 +308,7 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
 
         public Expression removeArgument(int index) {
             Expression argument = arguments.remove(index);
-            argument.attach(null);
+            OwnershipPolicy.detach(argument);
             return argument;
         }
 
@@ -412,10 +398,11 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
 
         public void addWhenClause(WhenClause whenClause) {
             required(whenClause, "whenClause");
-            whenClause = adoptWhenClause(whenClause);
+            OwnershipPolicy.validateParentless(whenClause.condition());
+            OwnershipPolicy.validateParentless(whenClause.result());
+            whenClauses.add(whenClause);
             whenClause.condition().attach(this);
             whenClause.result().attach(this);
-            whenClauses.add(whenClause);
         }
 
         public void setWhenClause(int index, WhenClause whenClause) {
@@ -423,29 +410,30 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
                 throw new IndexOutOfBoundsException(index);
             }
             required(whenClause, "whenClause");
-            whenClause = adoptWhenClause(whenClause);
+            OwnershipPolicy.validateParentless(whenClause.condition());
+            OwnershipPolicy.validateParentless(whenClause.result());
             WhenClause oldClause = whenClauses.set(index, whenClause);
-            detachChild(oldClause.condition());
-            detachChild(oldClause.result());
+            OwnershipPolicy.detach(oldClause.condition());
+            OwnershipPolicy.detach(oldClause.result());
             whenClause.condition().attach(this);
             whenClause.result().attach(this);
         }
 
         public void setWhenCondition(int index, Expression condition) {
             checkWhenClauseIndex(index);
-            condition = adoptChild(condition);
+            OwnershipPolicy.validateParentless(condition);
             WhenClause oldClause = whenClauses.get(index);
-            detachChild(oldClause.condition());
-            detachChild(oldClause.result());
+            OwnershipPolicy.detach(oldClause.condition());
+            OwnershipPolicy.detach(oldClause.result());
             setWhenClause(index, new WhenClause(condition, oldClause.result()));
         }
 
         public void setWhenResult(int index, Expression result) {
             checkWhenClauseIndex(index);
-            result = adoptChild(result);
+            OwnershipPolicy.validateParentless(result);
             WhenClause oldClause = whenClauses.get(index);
-            detachChild(oldClause.condition());
-            detachChild(oldClause.result());
+            OwnershipPolicy.detach(oldClause.condition());
+            OwnershipPolicy.detach(oldClause.result());
             setWhenClause(index, new WhenClause(oldClause.condition(), result));
         }
 
@@ -485,12 +473,6 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
             if (index < 0 || index >= whenClauses.size()) {
                 throw new IndexOutOfBoundsException(index);
             }
-        }
-
-        private WhenClause adoptWhenClause(WhenClause whenClause) {
-            adoptChild(whenClause.condition());
-            adoptChild(whenClause.result());
-            return whenClause;
         }
 
     }
@@ -651,7 +633,7 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         public Expression removeValue(int index) {
             requireMutableValues();
             Expression value = values.remove(index);
-            value.attach(null);
+            OwnershipPolicy.detach(value);
             return value;
         }
 

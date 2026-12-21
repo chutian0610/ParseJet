@@ -86,6 +86,10 @@ final class SqlLexer {
                     return new Token(TokenType.PLUS, "+", start);
                 }
                 case '-' -> {
+                    if (sql.startsWith("-|-", start)) {
+                        offset += 3;
+                        return new Token(TokenType.ADJACENT, "-|-", start);
+                    }
                     if (sql.startsWith("->>", start)) {
                         offset += 3;
                         return new Token(TokenType.JSON_ARROW_TEXT, "->>", start);
@@ -106,6 +110,10 @@ final class SqlLexer {
                     return new Token(TokenType.PERCENT, "%", start);
                 }
                 case '&' -> {
+                    if (sql.startsWith("&&", start)) {
+                        offset += 2;
+                        return new Token(TokenType.DOUBLE_AMPERSAND, "&&", start);
+                    }
                     offset++;
                     return new Token(TokenType.AMPERSAND, "&", start);
                 }
@@ -130,8 +138,19 @@ final class SqlLexer {
                     return new Token(TokenType.HASH, "#", start);
                 }
                 case '~' -> {
+                    if (sql.startsWith("~*", start)) {
+                        offset += 2;
+                        return new Token(TokenType.TILDE_MATCH_CI, "~*", start);
+                    }
                     offset++;
                     return new Token(TokenType.TILDE, "~", start);
+                }
+                case '@' -> {
+                    if (sql.startsWith("@>", start)) {
+                        offset += 2;
+                        return new Token(TokenType.AT_ARROW_RIGHT, "@>", start);
+                    }
+                    throw new ParseException(start, "unexpected character: @");
                 }
                 case ';' -> {
                     offset++;
@@ -170,6 +189,10 @@ final class SqlLexer {
                 return new Token(TokenType.IDENTIFIER, sql.substring(start, offset), start);
             }
             String remainder = sql.substring(start);
+            if (remainder.startsWith("<@")) {
+                offset += 2;
+                return new Token(TokenType.AT_LESS_THAN, "<@", start);
+            }
             if (remainder.startsWith("<<")) {
                 offset += 2;
                 return new Token(TokenType.SHIFT_LEFT, "<<", start);
@@ -185,6 +208,14 @@ final class SqlLexer {
             if (remainder.startsWith("!=")) {
                 offset += 2;
                 return new Token(TokenType.NOT_EQUAL, "!=", start);
+            }
+            if (remainder.startsWith("!~*")) {
+                offset += 3;
+                return new Token(TokenType.TILDE_NOT_MATCH_CI, "!~*", start);
+            }
+            if (remainder.startsWith("!~")) {
+                offset += 2;
+                return new Token(TokenType.TILDE_NOT_MATCH, "!~", start);
             }
             if (remainder.startsWith("<=")) {
                 offset += 2;
@@ -549,6 +580,14 @@ final class SqlLexer {
         JSON_ARROW_TEXT,
         HASH_ARROW,
         HASH_ARROW_TEXT,
+        TILDE_MATCH,
+        TILDE_MATCH_CI,
+        TILDE_NOT_MATCH,
+        TILDE_NOT_MATCH_CI,
+        AT_ARROW_RIGHT,
+        AT_LESS_THAN,
+        DOUBLE_AMPERSAND,
+        ADJACENT,
         EQUAL,
         NOT_EQUAL,
         LESS,

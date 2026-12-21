@@ -1,0 +1,41 @@
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_09b7d0d8ca18fb::t_3f8d88bfc271c0 8-10
+docs/reference/security.md
+  s_09b7d0d8ca18fb::t_b43009b7609365 156-159
+src/test/java/com/parsejet/sql/AstContractTest.java
+  s_09b7d0d8ca18fb::t_28fa88ea06bcfc 100
+  s_09b7d0d8ca18fb::t_6d4d7bf863b9e2 104-106
+  s_09b7d0d8ca18fb::t_b43009b7609365 79-99,101-103,107-114
+  s_09b7d0d8ca18fb::t_a0a24fdafd7589 78
+docs/superpowers/specs/2026-12-09-strict-core-untrusted-sql-boundary-design.md
+  s_09b7d0d8ca18fb::t_b43009b7609365 183-184
+src/main/java/com/parsejet/sql/ast/Relation.java
+  s_09b7d0d8ca18fb::t_c00f583a86116c 3
+src/main/java/com/parsejet/sql/ast/QueryBody.java
+  s_09b7d0d8ca18fb::t_c00f583a86116c 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "befd26d5de32571c659e1ab3ba94488396d9c0e2",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_28fa88ea06bcfc": 17,
+    "t_3f8d88bfc271c0": 17,
+    "t_6d4d7bf863b9e2": 17,
+    "t_b43009b7609365": 17,
+    "t_c00f583a86116c": 17,
+    "t_de8a09e1935375": 15,
+    "t_e558f4595b4708": 15
+  }
+}

@@ -8,6 +8,22 @@
 - 运行入口：`src/test/java/com/parsejet/baseline/javacc/JavaCcBaselineParser#parseSingle`。
 - 单独校验：`mvn -Dtest=JavaCcCorpusEquivalenceTest test`。
 
+## 语法动作约束
+
+JavaCC 7.0.13 使用自己的 Java 动作解析面，先解析 `.jj` 再生成 Java 源码。
+修改语法动作后立即运行 `mvn clean verify`，让 generator、test compile 和 corpus
+equivalence 在同一个门禁中确认兼容性。
+
+在动作中调用生产 AST 容器时，使用显式 cast、普通 `for` 循环和目标对象参数。
+例如 JavaCC 接受 `((InsertStatement) statement).addReturning(returned)`；
+对同一入口使用 `statement::addReturning` 或 pattern-matching `instanceof`
+会在 `.jj` 解析阶段失败。生产代码和手写测试仍可使用现代 Java 语法；限制只作用于
+`.jj` 的动作解析面。
+
+可选语法分支必须包含 token expansion。只包含 Java action 的 `[ ... { action; } ]`
+会被判定为空匹配；把 action 放到已有 token production 之后，或让 production 自身
+从 `RETURNING` 这类 token 开始。
+
 ## 覆盖范围
 
 基线运行 `docs/benchmarks/corpus/select-v1` 和 `docs/benchmarks/corpus/dml-v1`

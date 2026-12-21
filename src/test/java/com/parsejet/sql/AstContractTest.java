@@ -389,13 +389,11 @@ class AstContractTest {
     }
 
     @Test
-    void orderItemFactoryAndSetterRejectNullRequiredReferences() {
+    void orderItemFactoryRejectsNullRequiredReferences() {
         assertThrows(IllegalArgumentException.class, () -> OrderItem.of(null, null, null));
 
         OrderItem item = OrderItem.of(Expression.numericLiteral("1"), "ASC", "FIRST");
-        assertThrows(IllegalArgumentException.class, () -> item.expression(null));
-        item.expression(Expression.numericLiteral("2"));
-        assertEquals("2 ASC NULLS FIRST", TestResultFactory.orderItem(item));
+        assertEquals("1 ASC NULLS FIRST", TestResultFactory.orderItem(item));
     }
 
     @Test

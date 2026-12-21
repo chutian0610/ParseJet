@@ -129,7 +129,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
     public Query visitStatementBody(SelectBaselineParser.StatementBodyContext context) {
         Query current = Query.of(visitQueryExpression(context.queryExpression()));
         for (var cteContext : context.cte()) {
-            current.ctes().add(visitCte(cteContext));
+            current.addCte(visitCte(cteContext));
         }
         applyQueryTail(current, context.queryExpression());
         query = current;
@@ -187,7 +187,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
     private void applyQueryTermTail(Query target, SelectBaselineParser.QueryTermContext context) {
         if (context.orderClause() != null) {
             for (var item : context.orderClause().orderItem()) {
-                target.orderBy().add(visitOrderItem(item));
+                target.addOrderBy(visitOrderItem(item));
             }
         }
         if (context.limitClause() == null) {
@@ -348,7 +348,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
             Query subqueryQuery = Query.of(body);
             if (subquery.orderClause() != null) {
                 for (var item : subquery.orderClause().orderItem()) {
-                    subqueryQuery.orderBy().add(visitOrderItem(item));
+                    subqueryQuery.addOrderBy(visitOrderItem(item));
                 }
             }
             return Expression.subquery(subqueryQuery);
@@ -410,7 +410,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
         }
         if (context.orderClause() != null) {
             for (var item : context.orderClause().orderItem()) {
-                window.orderBy().add(visitOrderItem(item));
+                window.addOrderBy(visitOrderItem(item));
             }
         }
     }

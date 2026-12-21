@@ -53,7 +53,7 @@ public final class TestResultFactory {
         SelectBody body = SelectBody.of(false);
         body.addItem(SelectItem.star());
         Query query = Query.of(body);
-        query.orderBy().add(item);
+        query.addOrderBy(item);
         return query(query).substring("SELECT * ORDER BY ".length());
     }
 

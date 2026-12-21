@@ -21,7 +21,16 @@ public final class Query {
     }
 
     public List<Cte> ctes() {
-        return ctes;
+        return List.copyOf(ctes);
+    }
+
+    public void addCte(Cte cte) {
+        ctes.add(AstRequirements.required(cte, "cte"));
+    }
+
+    public void addAllCtes(List<Cte> newCtes) {
+        AstRequirements.requiredList(newCtes, "ctes");
+        newCtes.forEach(this::addCte);
     }
 
     public QueryBody body() {
@@ -29,7 +38,24 @@ public final class Query {
     }
 
     public List<OrderItem> orderBy() {
-        return orderBy;
+        return List.copyOf(orderBy);
+    }
+
+    public void addOrderBy(OrderItem orderItem) {
+        orderBy.add(AstRequirements.required(orderItem, "orderItem"));
+    }
+
+    public void addAllOrderBy(List<OrderItem> newOrderItems) {
+        AstRequirements.requiredList(newOrderItems, "orderItems");
+        newOrderItems.forEach(this::addOrderBy);
+    }
+
+    public void setOrderBy(int index, OrderItem orderItem) {
+        AstRequirements.required(orderItem, "orderItem");
+        if (index < 0 || index >= orderBy.size()) {
+            throw new IndexOutOfBoundsException(index);
+        }
+        orderBy.set(index, orderItem);
     }
 
     public Optional<Expression> limit() {

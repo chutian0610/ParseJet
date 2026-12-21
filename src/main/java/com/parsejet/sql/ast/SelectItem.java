@@ -41,7 +41,7 @@ public final class SelectItem {
     }
 
     public List<String> starQualifiers() {
-        return starQualifiers;
+        return List.copyOf(starQualifiers);
     }
 
     public Expression expression() {

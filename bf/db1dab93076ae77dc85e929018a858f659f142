@@ -1,0 +1,67 @@
+src/test/java/com/parsejet/sql/GenerationResultTest.java
+  s_09b7d0d8ca18fb::t_78cdef49da15eb 118-119
+src/test/java/com/parsejet/sql/AstContainerOwnershipTest.java
+  s_09b7d0d8ca18fb::t_8e51518b474a90 95
+  s_09b7d0d8ca18fb::t_cb55c98e62f2a1 68,72
+  s_09b7d0d8ca18fb::t_3985826815cf11 1-67,69-71,74-94,96-103,107-119
+  s_09b7d0d8ca18fb::t_96a06180c3e7b2 73
+  s_09b7d0d8ca18fb::t_570d2aa6c10292 104-106
+src/test/java/com/parsejet/sql/AstContractTest.java
+  s_09b7d0d8ca18fb::t_ccba62edb6881b 392,396
+src/main/java/com/parsejet/sql/ast/Join.java
+  s_09b7d0d8ca18fb::t_78cdef49da15eb 45-54
+src/main/java/com/parsejet/sql/ast/WindowSpecification.java
+  s_09b7d0d8ca18fb::t_570d2aa6c10292 108-109,112-113
+  s_09b7d0d8ca18fb::t_955623affe0db4 84,110
+  s_09b7d0d8ca18fb::t_78cdef49da15eb 33-44,61-63,79-83,85-93
+  s_09b7d0d8ca18fb::t_3985826815cf11 94-95,100-107,111,114-118
+  s_09b7d0d8ca18fb::t_03cd7dea344cf6 96
+src/test/java/com/parsejet/sql/TestResultFactory.java
+  s_09b7d0d8ca18fb::t_78cdef49da15eb 56
+src/main/java/com/parsejet/sql/QueryGrammar.java
+  s_09b7d0d8ca18fb::t_9003362695c2b4 168
+  s_09b7d0d8ca18fb::t_78cdef49da15eb 61,240
+src/main/java/com/parsejet/sql/ast/SelectItem.java
+  s_09b7d0d8ca18fb::t_78cdef49da15eb 44
+src/test/java/com/parsejet/baseline/antlr/AntlrAstBuilder.java
+  s_09b7d0d8ca18fb::t_78cdef49da15eb 132,190,351,413
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_09b7d0d8ca18fb::t_3985826815cf11 332-339
+src/main/java/com/parsejet/sql/ExpressionGrammar.java
+  s_09b7d0d8ca18fb::t_78cdef49da15eb 256
+src/main/java/com/parsejet/sql/ast/OrderItem.java
+  s_09b7d0d8ca18fb::t_cb55c98e62f2a1 33
+src/main/java/com/parsejet/sql/ast/Query.java
+  s_09b7d0d8ca18fb::t_78cdef49da15eb 24-33,41-51
+  s_09b7d0d8ca18fb::t_cb55c98e62f2a1 53-58
+  s_09b7d0d8ca18fb::t_36b0b2d07ae697 52
+src/test/javacc/SelectBaseline.jj
+  s_09b7d0d8ca18fb::t_78cdef49da15eb 261,275,511
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "bfdb1dab93076ae77dc85e929018a858f659f142",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_3985826815cf11": 58,
+    "t_570d2aa6c10292": 58,
+    "t_78cdef49da15eb": 58,
+    "t_8e51518b474a90": 58,
+    "t_9003362695c2b4": 58,
+    "t_955623affe0db4": 58,
+    "t_96a06180c3e7b2": 58,
+    "t_cb55c98e62f2a1": 58,
+    "t_ccba62edb6881b": 58
+  }
+}

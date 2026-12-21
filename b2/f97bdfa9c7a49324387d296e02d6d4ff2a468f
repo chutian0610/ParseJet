@@ -1,0 +1,46 @@
+src/main/java/com/parsejet/sql/SqlLexer.java
+  s_09b7d0d8ca18fb::t_720ca8b1a0104b 89-92,113-116,141-144,148-152
+  s_09b7d0d8ca18fb::t_f77c21cc90009c 153
+  s_09b7d0d8ca18fb::t_dc3a598234cd3a 192-195,212-219
+  s_09b7d0d8ca18fb::t_f0f551f7a0abc8 583-590
+  s_00dfe67c56b6f7::t_b06e83863a60cd 154
+src/test/java/com/parsejet/sql/PgGenericOperatorTest.java
+  s_09b7d0d8ca18fb::t_9f92da8ae967fb 23-28,51-73,107-108
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_09b7d0d8ca18fb::t_7a60b6df2a3bd9 856-862
+src/main/java/com/parsejet/sql/ExpressionPrecedence.java
+  s_09b7d0d8ca18fb::t_2434a0c845043b 35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "b2f97bdfa9c7a49324387d296e02d6d4ff2a468f",
+  "prompts": {},
+  "sessions": {
+    "s_00dfe67c56b6f7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27900-d9a1-7f70-ab60-282e5dee2d2c",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    },
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_2434a0c845043b": 42,
+    "t_720ca8b1a0104b": 42,
+    "t_7a60b6df2a3bd9": 42,
+    "t_9f92da8ae967fb": 42,
+    "t_dc3a598234cd3a": 42,
+    "t_f0f551f7a0abc8": 42,
+    "t_f77c21cc90009c": 42
+  }
+}

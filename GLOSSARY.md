@@ -7,6 +7,8 @@ Shared vocabulary for the parser API, benchmarks and agent reviews. Add a term w
 | Term | Definition |
 | --- | --- |
 | Statement | Sealed root for one successfully parsed SQL statement. |
+| Container ownership | A container node's responsibility for validating child references and mediating mutation or replacement of its collections; a container itself is not an `Expression`. |
+| Ownership policy | The shared rule that each owned `Expression` child has one owning `Expression`; container-owned scalar values and non-expression child nodes reject null but do not create an `Expression` parent chain. |
 | SelectStatement | `Statement` wrapper around a SELECT `Query`. |
 | InsertStatement | `Statement` for an INSERT target, optional column list, VALUES rows or source query, and optional `RETURNING`. |
 | UpdateStatement | `Statement` for an UPDATE target, ordered assignments that preserve duplicate columns, and optional `WHERE`, `LIMIT` or `RETURNING`. |

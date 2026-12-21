@@ -203,7 +203,7 @@ Comment removal happens during tokenization. The resulting AST does not retain t
 
 `SqlParser` instances are immutable and safe to reuse across threads. Each call receives independent parse state, options enforcement, and dialect isolation. Parsed ASTs remain mutable and not thread-safe; callers own synchronization for shared ASTs.
 
-`docs/security.md` does not define one universal recommended limit. It explains selecting a maximum legitimate input and statement count plus operational headroom, then tightening `maxNestingDepth` to the grammar depth actually used. It gives separate examples for interactive user input and internal batch ingestion and marks them as examples rather than defaults or library-enforced recommendations.
+`docs/reference/security.md` does not define one universal recommended limit. It explains selecting a maximum legitimate input and statement count plus operational headroom, then tightening `maxNestingDepth` to the grammar depth actually used. It gives separate examples for interactive user input and internal batch ingestion and marks them as examples rather than defaults or library-enforced recommendations.
 
 ## Library packaging
 
@@ -224,7 +224,7 @@ Reproducible release evidence means a clean checkout built with the documented t
 
 ## Documentation deliverables
 
-Add a caller-facing security model and API boundary guide at `docs/security.md` covering:
+Add a caller-facing security model and API boundary guide at `docs/reference/security.md` covering:
 
 - supported statement families and dialect rules
 - unsupported families and why they fail
@@ -234,7 +234,7 @@ Add a caller-facing security model and API boundary guide at `docs/security.md` 
 - the difference between syntax validation and authorization
 - rewrite and generation rules after policy approval
 
-Add a release checklist at `docs/release-checklist.md` covering tests, corpus equivalence, benchmark evidence, artifact inspection, dependency audit, documentation review, and version/tag steps.
+Add a release checklist at `docs/release/checklist.md` covering tests, corpus equivalence, benchmark evidence, artifact inspection, dependency audit, documentation review, and version/tag steps.
 
 ## Verification plan
 
@@ -246,7 +246,7 @@ Add a release checklist at `docs/release-checklist.md` covering tests, corpus eq
 - Concurrency tests reuse one parser across many calls and verify per-call limits, dialect isolation, and stable results.
 - Generation tests cover successful SQL, dialect violations, unsupported AST mutations, and error paths.
 - Existing SELECT/DML corpus, round-trip, expression precedence, resource-safety, and baseline equivalence tests must remain green.
-- Formal release reports exist at `docs/benchmarks/jmh/v0.1.0/select/` and `docs/benchmarks/jmh/v0.1.0/dml/`. Each directory contains `report.md`, `environment.txt`, JMH JSON files, and corpus outcomes. Parser call-stack profiles remain in GitHub Actions artifacts and are not committed.
+- Formal release reports exist at `docs/benchmarks/runs/v0.1.0/select/` and `docs/benchmarks/runs/v0.1.0/dml/`. Each directory contains `report.md`, `environment.txt`, JMH JSON files, and corpus outcomes. Parser call-stack profiles remain in GitHub Actions artifacts and are not committed.
 - `mvn -o verify` must pass locally before CI review.
 
 ## Release criteria
@@ -255,7 +255,7 @@ Add a release checklist at `docs/release-checklist.md` covering tests, corpus eq
 - No unsupported statement can produce an `Ast`.
 - Every parse and generation failure has a stable kind, reason, and position where a source position exists.
 - The strict-core coverage tables execute as tests in CI.
-- Formal SELECT and DML JMH runs complete once against the release candidate. Their durable repository evidence is stored under `docs/benchmarks/jmh/v0.1.0/{select,dml}/` with `report.md`, `environment.txt`, JMH JSON files, and corpus outcomes; call-stack profiles remain in the linked GitHub Actions artifact.
+- Formal SELECT and DML JMH runs complete once against the release candidate. Their durable repository evidence is stored under `docs/benchmarks/runs/v0.1.0/{select,dml}/` with `report.md`, `environment.txt`, JMH JSON files, and corpus outcomes; call-stack profiles remain in the linked GitHub Actions artifact.
 - The formal benchmark runs establish the first public performance baseline; later contract-only changes do not require a full JMH rerun unless parser, AST, or generation hot paths change materially.
 - The published POM contains no test-scoped dependency leakage.
 - The POM and root license identify Apache-2.0, and the release is tagged `v0.1.0`.

@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - name: Check documentation and path references
+        run: python3 scripts/check-docs.py
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

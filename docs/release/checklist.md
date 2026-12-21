@@ -160,7 +160,9 @@ shasum -a 256 "target/parsejet-${VERSION}.jar" \
   "target/parsejet-${VERSION}-javadoc.jar"
 ```
 
-Record the hashes with the documented JDK, Maven, OS, build command, and commit.
+Repeat the same clean package command and compare the two hash sets. They must
+match for the documented toolchain. Record both runs with the documented JDK,
+Maven, OS, build command, and commit.
 
 ## 10. Gate version, tag, push, publication, and merge
 

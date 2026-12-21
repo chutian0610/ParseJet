@@ -1,0 +1,35 @@
+src/test/java/com/parsejet/sql/SqlParserContractTest.java
+  s_09b7d0d8ca18fb::t_218aa162269fae 5,9,15-19
+src/main/java/com/parsejet/sql/SqlLexer.java
+  s_09b7d0d8ca18fb::t_6338831414e9f9 1-19,21-517,521-533
+  s_09b7d0d8ca18fb::t_195253811a2d12 20
+  s_09b7d0d8ca18fb::t_221b8090f36f71 518-520
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_09b7d0d8ca18fb::t_221b8090f36f71 22-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "469d4e034e7705657087c10bbd0e0b8a87ab2064",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_01cc79daf7de92": 19,
+    "t_195253811a2d12": 19,
+    "t_218aa162269fae": 19,
+    "t_221b8090f36f71": 19,
+    "t_306164574b11da": 17,
+    "t_6338831414e9f9": 19,
+    "t_a04120d672da52": 19,
+    "t_ede0d804636827": 17
+  }
+}

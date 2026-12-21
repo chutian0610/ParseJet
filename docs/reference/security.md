@@ -67,8 +67,9 @@ MultiStatementResult result = parser.parseAll(sql, options);
 ```
 
 `MultiStatementAst.statements()` is unmodifiable. Each `ParsedStatement`
-exposes its zero-based index, dialect, statement kind, typed statement, wrapped
-`Ast`, and inclusive-start/exclusive-end UTF-16 source offsets. Parsing is
+exposes its zero-based index, wrapped `Ast`, and inclusive-start/exclusive-end
+UTF-16 source offsets; derive dialect, statement kind, and typed statement from
+that `Ast`. Parsing is
 fail-fast: the first syntax, resource, unsupported-construct, or unsupported-
 statement failure stops the batch.
 

@@ -82,7 +82,7 @@ Add an immutable `ParseOptions` value with a builder:
 
 `SqlParser.parseSingle(String, ParseOptions)` remains the strict single-statement entry point. A trailing semicolon is accepted. A second non-empty statement, empty statement, or unsupported statement is an error. The current no-options overload delegates to the defaults.
 
-`Ast` exposes the same stable `StatementKind` as `ParsedStatement`, so both single-statement and multi-statement callers can apply policy without instanceof chains.
+`Ast` exposes the stable `StatementKind`; multi-statement callers derive it from `ParsedStatement.ast()`, so both single-statement and multi-statement callers can apply policy without instanceof chains.
 
 `Ast` retains `dialect()`, `asStatement()`, and `asSelectStatement()`. `asSelectStatement()` keeps its existing typed access behavior and throws `NoSuchElementException` for another statement family. The unused `Ast.asError()` is removed. `ParseResult` remains a sealed marker interface; callers discriminate its `Ast` and `ParseError` cases with Java pattern matching rather than paired conversion methods.
 
@@ -99,14 +99,11 @@ Add `SqlParser.parseAll(String, ParseOptions)` returning a sealed `MultiStatemen
 A successful `MultiStatementAst` contains an ordered, unmodifiable list of `ParsedStatement` items. `Ast` continues to represent one parsed statement. Each `ParsedStatement` exposes:
 
 - zero-based `statementIndex`
-- dialect
-- stable `StatementKind`: `SELECT`, `INSERT`, `UPDATE`, or `DELETE`
-- typed `Statement`
 - source start offset
 - source end offset after the final token, before a terminating semicolon when present
-- wrapped `Ast`
+- wrapped `Ast` carrying the dialect, stable `StatementKind`, and typed `Statement`
 
-`MultiStatementAst.statements()` returns an unmodifiable `List<ParsedStatement>`. `ParsedStatement` exposes `statementIndex()`, `dialect()`, `kind()`, `statement()`, `ast()`, `startOffset()`, and `endOffset()`. `startOffset()` and `endOffset()` are primitive `int` values because every successful parsed statement has a known source boundary.
+`MultiStatementAst.statements()` returns an unmodifiable `List<ParsedStatement>`. `ParsedStatement` exposes `statementIndex()`, `ast()`, `startOffset()`, and `endOffset()`. `startOffset()` and `endOffset()` are primitive `int` values because every successful parsed statement has a known source boundary.
 
 Source offsets use inclusive start and exclusive end positions in UTF-16 code units. A statement's end excludes its terminating semicolon, trailing whitespace, and trailing comments. For an unsupported statement whose boundary scan reaches input inside an unclosed lexical form, the exclusive end is the input length.
 

@@ -20,7 +20,7 @@ Shared vocabulary for the parser API, benchmarks and agent reviews. Add a term w
 | GeneratedSql | Successful generation result exposing dialect-aware SQL text and preserving original lexical forms. |
 | GenerationError | Failed generation result carrying a stable diagnostic reason, immutable `Construct path`, and AST `Dialect`; it emits no SQL. |
 | MultiStatementAst | Successful ordered result carrying every parsed statement and its source boundary. |
-| ParsedStatement | One entry in a `MultiStatementAst`, combining its `Ast`, `Statement kind`, index, and source boundary. |
+| ParsedStatement | One entry in a `MultiStatementAst`, carrying its `Ast`, index, and `Statement boundary`. |
 | ParseOptions | Immutable caller configuration for input length, nesting depth, and statement-count limits. |
 | Normalized SQL | Dialect-aware SQL generated from an AST; quoted identifiers and semantic structure remain visible. |
 | Expression precedence family | Shared parser and renderer classification for an operator; declared in `ExpressionPrecedence` and documented in `docs/reference/expression-precedence.md`. |

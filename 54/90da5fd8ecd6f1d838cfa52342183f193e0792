@@ -1,0 +1,40 @@
+src/main/java/com/parsejet/sql/ExpressionGrammar.java
+  s_09b7d0d8ca18fb::t_2f10a25ff37024 38-49
+  s_09b7d0d8ca18fb::t_b5135b613856d7 1-37,50-381
+src/main/java/com/parsejet/sql/StatementGrammar.java
+  s_09b7d0d8ca18fb::t_7097a4ae34c399 1-154
+src/main/java/com/parsejet/sql/ParserCursor.java
+  s_09b7d0d8ca18fb::t_3d4dfaaf4290d9 1-112
+src/main/java/com/parsejet/sql/QueryGrammar.java
+  s_09b7d0d8ca18fb::t_e108408c83ef99 1-287
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_09b7d0d8ca18fb::t_0775b85dd0c1e4 61-62,65-67,69,71,74,124,148-151
+src/main/java/com/parsejet/sql/ParserCore.java
+  s_09b7d0d8ca18fb::t_b2601a24491f0f 1-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "5490da5fd8ecd6f1d838cfa52342183f193e0792",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0775b85dd0c1e4": 45,
+    "t_2f10a25ff37024": 45,
+    "t_3d4dfaaf4290d9": 45,
+    "t_7097a4ae34c399": 45,
+    "t_a9c0bce879a60b": 45,
+    "t_b2601a24491f0f": 45,
+    "t_b5135b613856d7": 45,
+    "t_e108408c83ef99": 45
+  }
+}

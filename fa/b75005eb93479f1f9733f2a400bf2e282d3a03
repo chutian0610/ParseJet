@@ -1,0 +1,37 @@
+src/main/java/com/parsejet/sql/SqlGenerator.java
+  s_09b7d0d8ca18fb::t_c09fb54cd3f4d3 13
+src/test/java/com/parsejet/sql/TestResultFactory.java
+  s_09b7d0d8ca18fb::t_c09fb54cd3f4d3 22
+src/test/java/com/parsejet/sql/AstContractTest.java
+  s_09b7d0d8ca18fb::t_d8fe6259753fa3 463-464,475
+src/main/java/com/parsejet/sql/SqlGenerationTraversal.java
+  s_09b7d0d8ca18fb::t_c09fb54cd3f4d3 25,30-32,37-46,51-52,55,58,60,64-67,69-76,78-79,82-91,95-97,99,101-105,109-121,126-137,139,151,157-158,161,165-180,182-187,189,193-208,213-227,229-230,232,236-261,265-271,275-279,281-283,287-288,292-294,296,302,305-309,313-314,317,320,323,326,328,332-333,336-344,346-352,358-359,361-362,371-373,377-383,386-403,417-421,428,433,435,441-442,447,451-462,466-482,486,488-489,491-493,496,499-503,505-506,509-511,514-518,538-602,605-618
+  s_09b7d0d8ca18fb::t_f0ea841fa95b1e 604
+  s_09b7d0d8ca18fb::t_d8fe6259753fa3 284-286,404-416,422-427,429-432
+  s_09b7d0d8ca18fb::t_f2049e4b43af93 26-29,33-36,49,63,94,108,144,155,192,235,264,274,280,291,331,355,369,376,440,450,465,485,603
+  s_09b7d0d8ca18fb::t_16a0cca56d8634 345,487,490,494-495,498
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "fab75005eb93479f1f9733f2a400bf2e282d3a03",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_16a0cca56d8634": 62,
+    "t_c09fb54cd3f4d3": 62,
+    "t_cdcf326fb8921e": 62,
+    "t_d8fe6259753fa3": 62,
+    "t_f0ea841fa95b1e": 62,
+    "t_f2049e4b43af93": 62
+  }
+}

@@ -497,8 +497,8 @@ WindowSpecification Window() :
 {
   ( name = Identifier() { window.referencedName(name); }
   | <LPAREN>
-    [ <PARTITION> <BY> expression = Expression() { window.partitionBy().add(expression); }
-      ( <COMMA> expression = Expression() { window.partitionBy().add(expression); } )*
+    [ <PARTITION> <BY> expression = Expression() { window.addPartitionBy(expression); }
+      ( <COMMA> expression = Expression() { window.addPartitionBy(expression); } )*
     ]
     [ order = OrderBy() { window.orderBy().addAll(order); } ]
     <RPAREN>

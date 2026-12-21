@@ -796,7 +796,7 @@ public final class SqlParser {
                 next();
                 expectKeyword("BY");
                 do {
-                    window.partitionBy().add(parseExpression(0));
+                    window.addPartitionBy(parseExpression(0));
                 } while (consume(TokenType.COMMA));
             }
             if (current.isKeyword("ORDER")) {

@@ -4,8 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.Optional;
+import com.parsejet.sql.ast.DeleteStatement;
+import com.parsejet.sql.ast.InsertStatement;
+import com.parsejet.sql.ast.SelectStatement;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -22,20 +25,34 @@ class MultiStatementParsingTest {
 
         ParsedStatement first = statements.get(0);
         assertEquals(0, first.statementIndex());
-        assertEquals(Dialect.POSTGRESQL_18, first.dialect());
-        assertEquals(StatementKind.SELECT, first.kind());
+        Ast firstAst = first.ast();
+        assertEquals(Dialect.POSTGRESQL_18, firstAst.dialect());
+        assertEquals(StatementKind.SELECT, firstAst.kind());
         assertEquals(0, first.startOffset());
         assertEquals(8, first.endOffset());
-        assertEquals(first.ast().asStatement(), first.statement());
-        assertEquals(StatementKind.SELECT, first.ast().kind());
+        assertInstanceOf(SelectStatement.class, firstAst.asStatement());
 
         ParsedStatement second = statements.get(1);
         assertEquals(1, second.statementIndex());
-        assertEquals(Dialect.POSTGRESQL_18, second.dialect());
-        assertEquals(StatementKind.SELECT, second.kind());
+        assertEquals(Dialect.POSTGRESQL_18, second.ast().dialect());
         assertEquals(StatementKind.SELECT, second.ast().kind());
         assertEquals(10, second.startOffset());
         assertEquals(18, second.endOffset());
+    }
+
+    @Test
+    void derivesStatementMetadataOnlyThroughTheAst() {
+        String sql = "INSERT INTO audit (id) VALUES (1); DELETE FROM audit WHERE id = 1";
+
+        MultiStatementAst ast = assertInstanceOf(MultiStatementAst.class,
+                SqlParser.postgreSql18().parseAll(sql));
+
+        Ast insertAst = ast.statements().get(0).ast();
+        Ast deleteAst = ast.statements().get(1).ast();
+        assertEquals(StatementKind.INSERT, insertAst.kind());
+        assertInstanceOf(InsertStatement.class, insertAst.asStatement());
+        assertEquals(StatementKind.DELETE, deleteAst.kind());
+        assertInstanceOf(DeleteStatement.class, deleteAst.asStatement());
     }
 
     @Test
@@ -83,7 +100,7 @@ class MultiStatementParsingTest {
                 SqlParser.postgreSql18().parseAll(sql));
 
         assertEquals(2, ast.statements().size());
-        assertEquals(StatementKind.SELECT, ast.statements().get(0).kind());
+        assertEquals(StatementKind.SELECT, ast.statements().get(0).ast().kind());
         assertEquals(0, ast.statements().get(0).startOffset());
         assertEquals(35, ast.statements().get(0).endOffset());
         assertEquals(37, ast.statements().get(1).startOffset());

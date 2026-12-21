@@ -127,9 +127,6 @@ public final class SqlParser {
                         options.maxNestingDepth());
                 statements.add(new ParsedStatement(
                         statementIndex,
-                        dialect,
-                        ast.kind(),
-                        ast.asStatement(),
                         ast,
                         bounds.startOffset(),
                         bounds.endOffset()));

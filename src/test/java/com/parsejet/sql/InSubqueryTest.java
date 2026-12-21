@@ -88,7 +88,8 @@ class InSubqueryTest {
             String rewritten = TestResultFactory.generatedSql(SqlGenerator.generate(ast));
             assertEquals(prefix + "(SELECT account_id FROM lookup)", rewritten);
             Ast reparsed = assertInstanceOf(Ast.class, parser.parseSingle(rewritten));
-            assertEquals("SELECT account_id FROM lookup", predicate(reparsed).subquery().orElseThrow().generate());
+            assertEquals("SELECT account_id FROM lookup",
+                    TestResultFactory.query(predicate(reparsed).subquery().orElseThrow()));
         }
     }
 

@@ -1,8 +1,10 @@
 package com.parsejet.sql;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import com.parsejet.sql.ast.DerivedTable;
+import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.Join;
 import com.parsejet.sql.ast.SelectBody;
 import com.parsejet.sql.ast.SetOperation;
@@ -26,8 +28,10 @@ class MySqlQueryFamilyTest {
 
         SelectBody body = selectBody(ast);
         assertEquals("JOIN", ((Join) body.from().orElseThrow()).type());
-        assertEquals("10", ast.asSelectStatement().query().limit().orElseThrow().generate());
-        assertEquals(5, Integer.parseInt(ast.asSelectStatement().query().offset().orElseThrow().generate()));
+        assertEquals("10", assertInstanceOf(Expression.Literal.class,
+                ast.asSelectStatement().query().limit().orElseThrow()).value());
+        assertEquals(5, Integer.parseInt(assertInstanceOf(Expression.Literal.class,
+                ast.asSelectStatement().query().offset().orElseThrow()).value()));
         assertEquals("SELECT u.id, count(o.id) AS orders FROM users AS u JOIN orders AS o"
                 + " ON u.id = o.user_id WHERE u.status = 'active' GROUP BY u.id"
                 + " HAVING count(o.id) > 1 ORDER BY orders DESC LIMIT 10 OFFSET 5",

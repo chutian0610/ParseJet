@@ -16,7 +16,7 @@ class StrictCoreCoverageTableTest {
         Ast ast = assertInstanceOf(Ast.class, parser.parseSingle(sql));
 
         assertEquals(kind, ast.kind());
-        assertEquals(sql, ast.asStatement().generate());
+        assertEquals(sql, TestResultFactory.sql(ast.dialect(), ast.asStatement()));
     }
 
     private static Stream<Arguments> supportedStatements() {

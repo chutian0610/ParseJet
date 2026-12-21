@@ -894,10 +894,10 @@ public final class SqlParser {
                 next();
                 if (current.type() == TokenType.STAR) {
                     next();
-                    return Expression.star(List.of(expression.generate()));
+                    return Expression.star(List.of(identifierText(expression)));
                 }
                 Token name = expectIdentifier();
-                expression = Expression.identifier(expression.generate(), name.text());
+                expression = Expression.identifier(identifierText(expression), name.text());
             }
             if (current.type() == TokenType.LEFT_PAREN) {
                 next();
@@ -921,7 +921,7 @@ public final class SqlParser {
                         window.referencedName(name.text());
                     }
                 }
-                return Expression.function(expression.generate(), arguments, window);
+                return Expression.function(identifierText(expression), arguments, window);
             }
             return expression;
         }
@@ -1133,6 +1133,18 @@ public final class SqlParser {
 
         private Token current() {
             return current;
+        }
+
+        private String identifierText(Expression expression) {
+            if (!(expression instanceof Expression.Identifier identifier)) {
+                throw new ParseException(current.offset(), "expected identifier");
+            }
+            String name = identifier.quote()
+                    .map(quote -> quote + identifier.name() + quote)
+                    .orElse(identifier.name());
+            return identifier.qualifier()
+                    .map(qualifier -> qualifier + "." + name)
+                    .orElse(name);
         }
 
     }

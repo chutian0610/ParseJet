@@ -4,5 +4,4 @@ public abstract class Relation {
     Relation() {
     }
 
-    public abstract String generate();
 }

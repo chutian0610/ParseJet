@@ -18,8 +18,4 @@ public final class SelectStatement implements Statement {
         return query;
     }
 
-    @Override
-    public String generate() {
-        return query.generate();
-    }
 }

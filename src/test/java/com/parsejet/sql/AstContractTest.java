@@ -2,8 +2,10 @@ package com.parsejet.sql;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -22,7 +24,10 @@ import com.parsejet.sql.ast.InsertStatement;
 import com.parsejet.sql.ast.Join;
 import com.parsejet.sql.ast.OrderItem;
 import com.parsejet.sql.ast.Query;
+import com.parsejet.sql.ast.QueryBody;
+import com.parsejet.sql.ast.Relation;
 import com.parsejet.sql.ast.SelectBody;
+import com.parsejet.sql.ast.Statement;
 import com.parsejet.sql.ast.SelectStatement;
 import com.parsejet.sql.ast.SetOperation;
 import com.parsejet.sql.ast.Table;
@@ -34,6 +39,42 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 class AstContractTest {
+    @Test
+    void astNodesDoNotExposeSqlGeneration() {
+        ArrayDeque<Class<?>> pending = new ArrayDeque<>(List.of(
+                Statement.class,
+                Expression.class,
+                Query.class,
+                QueryBody.class,
+                Relation.class,
+                OrderItem.class,
+                WindowSpecification.class,
+                Cte.class
+        ));
+        Set<Class<?>> visited = new java.util.HashSet<>();
+
+        while (!pending.isEmpty()) {
+            Class<?> type = pending.removeFirst();
+            if (!visited.add(type)) {
+                continue;
+            }
+            for (var method : type.getDeclaredMethods()) {
+                assertTrue(!method.getName().equals("generate")
+                                || !Modifier.isPublic(method.getModifiers()),
+                        () -> type + " must not expose public SQL generation");
+            }
+            if (type.getSuperclass() != null) {
+                pending.add(type.getSuperclass());
+            }
+            for (var interfaceType : type.getInterfaces()) {
+                pending.add(interfaceType);
+            }
+            for (var nestedType : type.getDeclaredClasses()) {
+                pending.add(nestedType);
+            }
+        }
+    }
+
     @Test
     void preservedLiteralFactoryRejectsNullLexicalForm() {
         assertThrows(IllegalArgumentException.class, () -> Expression.preservedLiteral(null));
@@ -55,7 +96,7 @@ class AstContractTest {
 
         literal.setLexicalForm("E'new'");
 
-        assertEquals("E'new'", literal.generate());
+        assertEquals("E'new'", TestResultFactory.expression(literal));
     }
 
     @Test
@@ -73,7 +114,7 @@ class AstContractTest {
 
         literal.setValue("2");
 
-        assertEquals("2", literal.generate());
+        assertEquals("2", TestResultFactory.expression(literal));
     }
 
     @Test
@@ -93,7 +134,7 @@ class AstContractTest {
 
         identifier.setName("renamed");
 
-        assertEquals("table.renamed", identifier.generate());
+        assertEquals("table.renamed", TestResultFactory.expression(identifier));
     }
 
     @Test
@@ -114,7 +155,7 @@ class AstContractTest {
 
         cast.operand(Expression.numericLiteral("2"));
 
-        assertEquals("CAST(2 AS integer)", cast.generate());
+        assertEquals("CAST(2 AS integer)", TestResultFactory.expression(cast));
     }
 
     @Test
@@ -134,7 +175,7 @@ class AstContractTest {
 
         unary.operand(Expression.numericLiteral("2"));
 
-        assertEquals("-2", unary.generate());
+        assertEquals("-2", TestResultFactory.expression(unary));
     }
 
     @Test
@@ -161,7 +202,7 @@ class AstContractTest {
         binary.left(Expression.numericLiteral("3"));
         binary.right(Expression.numericLiteral("4"));
 
-        assertEquals("3 = 4", binary.generate());
+        assertEquals("3 = 4", TestResultFactory.expression(binary));
     }
 
     @Test
@@ -174,7 +215,7 @@ class AstContractTest {
         assertThrows(IllegalArgumentException.class, () -> operand.replaceWith(null));
         operand.replaceWith(Expression.numericLiteral("3"));
 
-        assertEquals("3 = 2", binary.generate());
+        assertEquals("3 = 2", TestResultFactory.expression(binary));
     }
 
     @Test
@@ -216,7 +257,7 @@ class AstContractTest {
 
         operand.replaceWith(Expression.numericLiteral("3"));
 
-        assertEquals("3 IN (2)", predicate.generate());
+        assertEquals("3 IN (2)", TestResultFactory.expression(predicate));
     }
 
     @Test
@@ -230,7 +271,8 @@ class AstContractTest {
         caseExpression.operand(null);
         caseExpression.defaultValue(Expression.numericLiteral("4"));
 
-        assertEquals("CASE WHEN true THEN 2 ELSE 4 END", caseExpression.generate());
+        assertEquals("CASE WHEN true THEN 2 ELSE 4 END",
+                TestResultFactory.expression(caseExpression));
     }
 
     @Test
@@ -270,7 +312,7 @@ class AstContractTest {
         query.limit(Expression.numericLiteral("1"));
         query.offset(Expression.numericLiteral("2"));
 
-        assertEquals("SELECT * LIMIT 1 OFFSET 2", query.generate());
+        assertEquals("SELECT * LIMIT 1 OFFSET 2", TestResultFactory.query(query));
     }
 
     @Test
@@ -280,7 +322,7 @@ class AstContractTest {
         Table table = Table.of("account", null);
         table.alias("a");
 
-        assertEquals("account AS a", table.generate());
+        assertEquals("account AS a", TestResultFactory.relation(table));
     }
 
     @Test
@@ -291,7 +333,7 @@ class AstContractTest {
         DerivedTable table = DerivedTable.of(query, null);
         table.alias("derived");
 
-        assertEquals("(SELECT *) AS derived", table.generate());
+        assertEquals("(SELECT *) AS derived", TestResultFactory.relation(table));
     }
 
     @Test
@@ -306,7 +348,7 @@ class AstContractTest {
         assertThrows(IllegalArgumentException.class, () -> join.left(null));
         assertThrows(IllegalArgumentException.class, () -> join.right(null));
         join.condition(Expression.booleanLiteral(true));
-        assertEquals("left_table JOIN right_table ON true", join.generate());
+        assertEquals("left_table JOIN right_table ON true", TestResultFactory.relation(join));
     }
 
     @Test
@@ -316,7 +358,7 @@ class AstContractTest {
         OrderItem item = OrderItem.of(Expression.numericLiteral("1"), "ASC", "FIRST");
         assertThrows(IllegalArgumentException.class, () -> item.expression(null));
         item.expression(Expression.numericLiteral("2"));
-        assertEquals("2 ASC NULLS FIRST", item.generate());
+        assertEquals("2 ASC NULLS FIRST", TestResultFactory.orderItem(item));
     }
 
     @Test
@@ -330,7 +372,7 @@ class AstContractTest {
         body.where(null);
         body.having(null);
 
-        assertEquals("SELECT *", body.generate());
+        assertEquals("SELECT *", TestResultFactory.queryBody(body));
     }
 
     @Test
@@ -343,7 +385,7 @@ class AstContractTest {
 
         var item = SelectItem.of(Expression.numericLiteral("1"));
         item.alias("value");
-        assertEquals("1 AS value", item.generate());
+        assertEquals("1 AS value", TestResultFactory.selectItem(item));
     }
 
     @Test
@@ -364,7 +406,8 @@ class AstContractTest {
         operation.right(SelectBody.of(false));
         operation.left(selectBody(true));
         operation.right(selectBody(false));
-        assertEquals("SELECT DISTINCT * UNION SELECT *", operation.generate());
+        assertEquals("SELECT DISTINCT * UNION SELECT *",
+                TestResultFactory.queryBody(operation));
     }
 
     @Test
@@ -382,7 +425,8 @@ class AstContractTest {
         assertThrows(IllegalArgumentException.class,
                 () -> statement.returning(java.util.Arrays.asList((Expression) null)));
         statement.returning(List.of(Expression.identifier(null, "id")));
-        assertEquals("INSERT INTO account RETURNING id", statement.generate());
+        assertEquals("INSERT INTO account RETURNING id",
+                TestResultFactory.sql(Dialect.POSTGRESQL_18, statement));
     }
 
     @Test
@@ -392,7 +436,8 @@ class AstContractTest {
         statement.query(Query.of(SelectBody.of(false)));
         statement.query(null);
 
-        assertEquals("INSERT INTO account", statement.generate());
+        assertEquals("INSERT INTO account",
+                TestResultFactory.sql(Dialect.POSTGRESQL_18, statement));
     }
 
     @Test
@@ -407,7 +452,8 @@ class AstContractTest {
         assertThrows(IllegalArgumentException.class,
                 () -> statement.returning(java.util.Arrays.asList((Expression) null)));
         statement.returning(List.of(Expression.identifier(null, "id")));
-        assertEquals("UPDATE account SET status = 'active' RETURNING id", statement.generate());
+        assertEquals("UPDATE account SET status = 'active' RETURNING id",
+                TestResultFactory.sql(Dialect.POSTGRESQL_18, statement));
     }
 
     @Test
@@ -421,7 +467,8 @@ class AstContractTest {
         statement.where(null);
         statement.limit(null);
 
-        assertEquals("UPDATE account SET status = 'active'", statement.generate());
+        assertEquals("UPDATE account SET status = 'active'",
+                TestResultFactory.sql(Dialect.POSTGRESQL_18, statement));
     }
 
     @Test
@@ -434,7 +481,8 @@ class AstContractTest {
         assertThrows(IllegalArgumentException.class,
                 () -> statement.returning(java.util.Arrays.asList((Expression) null)));
         statement.returning(List.of(Expression.identifier(null, "id")));
-        assertEquals("DELETE FROM account RETURNING id", statement.generate());
+        assertEquals("DELETE FROM account RETURNING id",
+                TestResultFactory.sql(Dialect.POSTGRESQL_18, statement));
     }
 
     @Test
@@ -446,7 +494,8 @@ class AstContractTest {
         statement.where(null);
         statement.limit(null);
 
-        assertEquals("DELETE FROM account", statement.generate());
+        assertEquals("DELETE FROM account",
+                TestResultFactory.sql(Dialect.POSTGRESQL_18, statement));
     }
 
     @Test

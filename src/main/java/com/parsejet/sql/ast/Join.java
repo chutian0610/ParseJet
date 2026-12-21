@@ -59,17 +59,6 @@ public final class Join extends Relation {
         this.condition = condition;
     }
 
-    @Override
-    public String generate() {
-        String sql = left.generate() + " " + type + " " + right.generate();
-        if (condition != null) {
-            sql += " ON " + condition.generate();
-        } else if (!usingColumns.isEmpty()) {
-            sql += " USING (" + String.join(", ", usingColumns) + ")";
-        }
-        return sql;
-    }
-
     private static void require(Object value, String name) {
         AstRequirements.required(value, name);
     }

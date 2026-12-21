@@ -63,32 +63,6 @@ public final class SelectBody extends QueryBody {
         this.having = having;
     }
 
-    @Override
-    public String generate() {
-        StringBuilder sql = new StringBuilder();
-        sql.append("SELECT ");
-        if (distinct) {
-            sql.append("DISTINCT ");
-        }
-        sql.append(String.join(", ", items.stream().map(SelectItem::generate).toList()));
-        if (from != null) {
-            sql.append(" FROM ").append(from.generate());
-        }
-        if (where != null) {
-            sql.append(" WHERE ").append(where.generate());
-        }
-        if (!groupBy.isEmpty()) {
-            sql.append(" GROUP BY ").append(Expression.join(groupBy));
-        }
-        if (having != null) {
-            sql.append(" HAVING ").append(having.generate());
-        }
-        if (!windows.isEmpty()) {
-            sql.append(" WINDOW ").append(SqlText.joinMap(windows));
-        }
-        return sql.toString();
-    }
-
     private static void require(Object value, String name) {
         AstRequirements.required(value, name);
     }

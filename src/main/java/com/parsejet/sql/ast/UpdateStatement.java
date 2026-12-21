@@ -54,20 +54,6 @@ public final class UpdateStatement implements Statement {
         returning.addAll(expressions);
     }
 
-    @Override
-    public String generate() {
-        StringBuilder sql = new StringBuilder("UPDATE ").append(target.generate()).append(" SET ");
-        sql.append(String.join(", ", assignments.stream()
-                .map(entry -> entry.column() + " = " + entry.value().generate()).toList()));
-        if (where != null) {
-            sql.append(" WHERE ").append(where.generate());
-        }
-        if (limit != null) {
-            sql.append(" LIMIT ").append(limit.generate());
-        }
-        return SqlText.appendReturning(sql, returning);
-    }
-
     private static void require(Object value, String name) {
         AstRequirements.required(value, name);
     }

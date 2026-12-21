@@ -86,7 +86,8 @@ class PostgreSqlRoundTripTest {
         assertEquals("\"user\"", table.name());
         Expression where = selectBody.items().get(0).expression();
         assertEquals("\"user\"", ((Expression.Identifier) where).qualifier().orElseThrow());
-        assertEquals("\"user\".account_id = 7", selectBody.where().orElseThrow().generate());
+        assertEquals("\"user\".account_id = 7",
+                TestResultFactory.expression(selectBody.where().orElseThrow()));
     }
 
     @Test

@@ -149,6 +149,10 @@ switch (result) {
 }
 ```
 
+`SqlGenerator.generate(Ast)` is the sole public generation seam. AST nodes expose
+structure and mutation, not SQL rendering; `GeneratedSql.text()` is the only exit
+for generated SQL text.
+
 Generation rejects null ASTs with `IllegalArgumentException`, returns a stable
 `GenerationError` for dialect violations or malformed reachable ASTs, and does
 not emit SQL in those cases. `constructPath()` is unmodifiable and describes

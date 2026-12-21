@@ -43,8 +43,8 @@ class DmlPredicateTest {
                 updateStatement.where().orElseThrow())) {
             Expression.Binary conjunction = assertInstanceOf(Expression.Binary.class, where);
             assertEquals("AND", conjunction.operator());
-            assertEquals("score BETWEEN 1 AND 5", conjunction.left().generate());
-            assertEquals("name LIKE 'A%'", conjunction.right().generate());
+            assertEquals("score BETWEEN 1 AND 5", TestResultFactory.expression(conjunction.left()));
+            assertEquals("name LIKE 'A%'", TestResultFactory.expression(conjunction.right()));
         }
     }
 
@@ -113,11 +113,11 @@ class DmlPredicateTest {
         SelectBody body = assertInstanceOf(SelectBody.class, ast.asSelectStatement().query().body());
         Expression.Binary disjunction = assertInstanceOf(Expression.Binary.class, body.where().orElseThrow());
         assertEquals("OR", disjunction.operator());
-        assertEquals("id NOT IN (2)", disjunction.right().generate());
+        assertEquals("id NOT IN (2)", TestResultFactory.expression(disjunction.right()));
         Expression.Binary conjunction = assertInstanceOf(Expression.Binary.class, disjunction.left());
         assertEquals("AND", conjunction.operator());
-        assertEquals("score NOT BETWEEN 1 AND 5", conjunction.left().generate());
-        assertEquals("active = 1", conjunction.right().generate());
+        assertEquals("score NOT BETWEEN 1 AND 5", TestResultFactory.expression(conjunction.left()));
+        assertEquals("active = 1", TestResultFactory.expression(conjunction.right()));
     }
 
     @Test
@@ -128,7 +128,7 @@ class DmlPredicateTest {
             SelectBody body = assertInstanceOf(SelectBody.class, ast.asSelectStatement().query().body());
             Expression.Unary not = assertInstanceOf(Expression.Unary.class, body.where().orElseThrow());
             assertEquals("NOT", not.operator());
-            assertEquals("id IN (1, 2)", not.operand().generate());
+        assertEquals("id IN (1, 2)", TestResultFactory.expression(not.operand()));
             assertEquals(sql, TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
         }
     }
@@ -164,7 +164,7 @@ class DmlPredicateTest {
         SelectBody body = assertInstanceOf(SelectBody.class, ast.asSelectStatement().query().body());
         Expression.Predicate predicate = assertInstanceOf(Expression.Predicate.class, body.where().orElseThrow());
         Expression originalOperand = predicate.operand();
-        assertEquals("\"id\" + 1", originalOperand.generate());
+        assertEquals("\"id\" + 1", TestResultFactory.expression(originalOperand));
 
         Expression replacement = Expression.quotedIdentifier("account_id", '"');
         originalOperand.replaceWith(replacement);

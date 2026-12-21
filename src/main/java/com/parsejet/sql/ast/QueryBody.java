@@ -4,5 +4,4 @@ public abstract class QueryBody {
     QueryBody() {
     }
 
-    public abstract String generate();
 }

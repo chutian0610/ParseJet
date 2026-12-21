@@ -1,0 +1,41 @@
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_09b7d0d8ca18fb::t_5bc57567f10496 311,401-403,413-414,416-417,424,426-427,433,435-436,636
+  s_09b7d0d8ca18fb::t_152cf38be03ccf 16,20-27,40,185,189
+src/main/java/com/parsejet/sql/ast/WindowSpecification.java
+  s_09b7d0d8ca18fb::t_def6a7690c81ef 25,47,57,59
+src/test/java/com/parsejet/sql/DmlPredicateTest.java
+  s_09b7d0d8ca18fb::t_050eb68e303d82 173-174
+  s_09b7d0d8ca18fb::t_76f8bc586d40a3 5
+src/main/java/com/parsejet/sql/ast/OwnershipPolicy.java
+  s_09b7d0d8ca18fb::t_fe802893dad68f 1-6,8-21,23,25-35
+  s_09b7d0d8ca18fb::t_f5b1a87f203c1f 7,22,24
+src/test/java/com/parsejet/sql/ExpressionOwnershipTest.java
+  s_09b7d0d8ca18fb::t_050eb68e303d82 22,30-31,48-49,53,64-65,82-85,98-100,115-116,120-121,134,159-160,172,184,195-196,204-205,212-213,218-219,230,239,242,251-252
+  s_09b7d0d8ca18fb::t_76f8bc586d40a3 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "739cbbabb26e87f92c1bf9fd5740f4030157f988",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_050eb68e303d82": 48,
+    "t_152cf38be03ccf": 48,
+    "t_5bc57567f10496": 48,
+    "t_76f8bc586d40a3": 48,
+    "t_b1b93cc50f1f76": 48,
+    "t_def6a7690c81ef": 48,
+    "t_f5b1a87f203c1f": 48,
+    "t_fe802893dad68f": 48
+  }
+}

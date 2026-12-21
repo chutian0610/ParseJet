@@ -21,6 +21,7 @@ import com.parsejet.sql.ast.Table;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 class ExpressionPrecedenceEquivalenceTest {
@@ -84,52 +85,57 @@ class ExpressionPrecedenceEquivalenceTest {
     }
 
     private static List<Expression> expressionPool() {
-        Expression one = Expression.numericLiteral("1");
-        Expression two = Expression.numericLiteral("2");
-        Expression three = Expression.numericLiteral("3");
-        Expression a = Expression.identifier(null, "a");
-        Expression b = Expression.identifier(null, "b");
-        Expression text = Expression.stringLiteral("x", Expression.QuoteStyle.SINGLE);
-        SelectBody subqueryBody = SelectBody.of(false);
-        subqueryBody.items().add(SelectItem.of(Expression.binary(a, "+", b)));
-        subqueryBody.from(Table.of("lookup", null));
-        List<Expression> bases = List.of(
+        Supplier<Expression> one = () -> Expression.numericLiteral("1");
+        Supplier<Expression> two = () -> Expression.numericLiteral("2");
+        Supplier<Expression> three = () -> Expression.numericLiteral("3");
+        Supplier<Expression> a = () -> Expression.identifier(null, "a");
+        Supplier<Expression> b = () -> Expression.identifier(null, "b");
+        List<Supplier<Expression>> bases = List.of(
                 one,
                 two,
                 a,
                 b,
-                text,
-                Expression.booleanLiteral(true),
-                Expression.function("parse_value", List.of(Expression.binary(a, "+", b)), null),
-                Expression.cast(Expression.binary(a, "*", b), "INTEGER"),
-                Expression.caseExpression(a,
-                        List.of(new Expression.WhenClause(Expression.booleanLiteral(true), one)),
-                        Expression.binary(two, "+", three)),
-                Expression.subquery(Query.of(subqueryBody)));
-        List<Expression> expressions = new ArrayList<>(bases);
+                () -> Expression.stringLiteral("x", Expression.QuoteStyle.SINGLE),
+                () -> Expression.booleanLiteral(true),
+                () -> Expression.function("parse_value",
+                        List.of(Expression.binary(Expression.identifier(null, "a"),
+                                "+", Expression.identifier(null, "b"))), null),
+                () -> Expression.cast(Expression.binary(Expression.identifier(null, "a"),
+                        "*", Expression.identifier(null, "b")), "INTEGER"),
+                () -> Expression.caseExpression(Expression.identifier(null, "a"),
+                        List.of(new Expression.WhenClause(Expression.booleanLiteral(true), one.get())),
+                        Expression.binary(two.get(), "+", three.get())),
+                () -> {
+                    SelectBody body = SelectBody.of(false);
+                    body.items().add(SelectItem.of(Expression.binary(
+                            Expression.identifier(null, "a"), "+", Expression.identifier(null, "b"))));
+                    body.from(Table.of("lookup", null));
+                    return Expression.subquery(Query.of(body));
+                });
+        List<Expression> expressions = new ArrayList<>();
 
-        for (Expression base : bases) {
-            expressions.add(Expression.unary("NOT", base));
-            expressions.add(Expression.unary("-", base));
+        for (Supplier<Expression> base : bases) {
+            expressions.add(Expression.unary("NOT", base.get()));
+            expressions.add(Expression.unary("-", base.get()));
         }
         for (String operator : operators()) {
-            for (Expression left : bases) {
-                for (Expression right : bases) {
-                    expressions.add(combine(left, operator, right, three));
+            for (Supplier<Expression> left : bases) {
+                for (Supplier<Expression> right : bases) {
+                    expressions.add(combine(left.get(), operator, right.get(), three.get()));
                 }
             }
         }
 
-        Expression left = Expression.binary(a, "+", b);
-        Expression right = Expression.binary(a, "*", b);
-        Expression pipes = Expression.binary(a, "||", b);
-        Expression comparison = Expression.binary(a, "=", b);
+        Supplier<Expression> left = () -> Expression.binary(a.get(), "+", b.get());
+        Supplier<Expression> right = () -> Expression.binary(a.get(), "*", b.get());
+        Supplier<Expression> pipes = () -> Expression.binary(a.get(), "||", b.get());
+        Supplier<Expression> comparison = () -> Expression.binary(a.get(), "=", b.get());
         for (String operator : operators()) {
-            expressions.add(combine(left, operator, right, three));
-            expressions.add(combine(pipes, operator, comparison, three));
-            expressions.add(combine(comparison, operator, pipes, three));
-            expressions.add(combine(Expression.unary("NOT", a), operator,
-                    Expression.unary("-", b), three));
+            expressions.add(combine(left.get(), operator, right.get(), three.get()));
+            expressions.add(combine(pipes.get(), operator, comparison.get(), three.get()));
+            expressions.add(combine(comparison.get(), operator, pipes.get(), three.get()));
+            expressions.add(combine(Expression.unary("NOT", a.get()), operator,
+                    Expression.unary("-", b.get()), three.get()));
         }
         return expressions;
     }

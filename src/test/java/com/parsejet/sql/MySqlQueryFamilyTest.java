@@ -54,7 +54,7 @@ class MySqlQueryFamilyTest {
                 """);
 
         SelectBody body = selectBody(ast);
-        assertEquals(2, body.ctes().size());
+        assertEquals(2, ast.asSelectStatement().query().ctes().size());
         assertEquals("totals", ((DerivedTable) ((Join) body.from().orElseThrow()).left()).alias().orElseThrow());
         assertEquals("WITH monthly AS (SELECT user_id, sum(amount) AS total"
                 + " FROM payments GROUP BY user_id), ranked AS (SELECT user_id, total,"

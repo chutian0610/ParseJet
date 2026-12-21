@@ -256,12 +256,17 @@ Query QueryExpression() :
 }
 
 Query QueryStart() :
-{ List<Cte> ctes = new ArrayList<>(); Cte cte; SelectBody body; }
+{ List<Cte> ctes = new ArrayList<>(); Cte cte; SelectBody body; Query query; }
 {
   [ <WITH> cte = Cte() { ctes.add(cte); }
     ( <COMMA> cte = Cte() { ctes.add(cte); } )*
   ]
-  body = Select() { body.ctes().addAll(ctes); return Query.of(body); }
+  body = Select()
+  {
+    query = Query.of(body);
+    query.ctes().addAll(ctes);
+    return query;
+  }
 }
 
 Cte Cte() :

@@ -14,7 +14,6 @@ public final class SelectBody extends QueryBody {
     private final List<Expression> groupBy = new ArrayList<>();
     private Expression having;
     private final Map<String, WindowSpecification> windows = new LinkedHashMap<>();
-    private final List<Cte> ctes = new ArrayList<>();
 
     public static SelectBody of(boolean distinct) {
         return new SelectBody(distinct);
@@ -52,11 +51,6 @@ public final class SelectBody extends QueryBody {
         return windows;
     }
 
-    public List<Cte> ctes() {
-        return ctes;
-    }
-
-
     public void from(Relation from) {
         this.from = from;
     }
@@ -72,9 +66,6 @@ public final class SelectBody extends QueryBody {
     @Override
     public String generate() {
         StringBuilder sql = new StringBuilder();
-        if (!ctes.isEmpty()) {
-            sql.append("WITH ").append(SqlText.joinMap(ctes)).append(" ");
-        }
         sql.append("SELECT ");
         if (distinct) {
             sql.append("DISTINCT ");

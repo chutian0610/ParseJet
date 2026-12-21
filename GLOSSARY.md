@@ -13,6 +13,7 @@ Shared vocabulary for the parser API, benchmarks and agent reviews. Add a term w
 | DeleteStatement | `Statement` for a DELETE target and optional `WHERE`, `LIMIT` or `RETURNING`. |
 | Dialect | Immutable parse and generate configuration: PostgreSQL 18 default semantics or MySQL 8.4 default SQL mode. |
 | Ast | Successful `ParseResult` carrying its dialect, `Statement`, and `Statement kind`. |
+| CTE scope | Ordered CTE definitions introduced by one `WITH` clause and owned by the whole `Query`. |
 | ParseError | Failed `ParseResult` carrying a stable error kind, diagnostic reason, UTF-16 source offsets, one-based line and column, statement index, and unsupported-statement family where applicable. |
 | MultiStatementResult | Sealed parse outcome carrying either `MultiStatementAst` or `ParseError`. |
 | GenerationResult | Sealed generation outcome carrying either `GeneratedSql` or `GenerationError`. |

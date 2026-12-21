@@ -529,12 +529,7 @@ public final class SqlParser {
 
             QueryBody body = parseSetOperations();
             Query query = Query.of(body);
-            if (body instanceof SelectBody selectBody) {
-                // Keep the existing CTE access path for single SELECT bodies.
-                selectBody.ctes().addAll(ctes);
-            } else {
-                query.ctes().addAll(ctes);
-            }
+            query.ctes().addAll(ctes);
             return query;
         }
 

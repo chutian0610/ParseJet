@@ -14,6 +14,21 @@ import org.junit.jupiter.api.Test;
 
 class CteSetOperationTest {
     @Test
+    void keepsSingleSelectCtesOnTheQuery() {
+        for (SqlParser parser : List.of(SqlParser.postgreSql18(), SqlParser.mySql84())) {
+            String sql = "WITH c AS (SELECT 1 AS id) SELECT id FROM c";
+            Ast ast = assertInstanceOf(Ast.class, parser.parseSingle(sql));
+            Query query = ast.asSelectStatement().query();
+            SelectBody body = assertInstanceOf(SelectBody.class, query.body());
+
+            assertEquals(List.of("c"), query.ctes().stream().map(Cte::name).toList());
+            assertEquals(sql, TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
+            assertEquals(sql, query.generate());
+            assertEquals("SELECT id FROM c", body.generate());
+        }
+    }
+
+    @Test
     void preservesWithBeforeASetOperation() {
         for (SqlParser parser : List.of(SqlParser.postgreSql18(), SqlParser.mySql84())) {
             for (String operator : List.of("UNION ALL", "INTERSECT", "EXCEPT")) {

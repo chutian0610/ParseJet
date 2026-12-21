@@ -44,8 +44,12 @@ final class SqlLexer {
                     && offset + 1 < sql.length() && sql.charAt(offset + 1) == '\'') {
                 return postgresEscapeString(start);
             }
-            if (boundary && dialect == Dialect.POSTGRESQL_18 && isUnicodeStringStart(start)) {
-                return unicodeString(start);
+            if (dialect == Dialect.POSTGRESQL_18 && isUnicodeStringStart(start)) {
+                if (boundary) {
+                    return unicodeString(start);
+                }
+                throw new ParseException(start + 2,
+                        "Unicode escape strings are not supported in expressions");
             }
             if (first == '$') {
                 if (dialect != Dialect.POSTGRESQL_18) {
@@ -82,6 +86,14 @@ final class SqlLexer {
                     return new Token(TokenType.PLUS, "+", start);
                 }
                 case '-' -> {
+                    if (sql.startsWith("->>", start)) {
+                        offset += 3;
+                        return new Token(TokenType.JSON_ARROW_TEXT, "->>", start);
+                    }
+                    if (sql.startsWith("->", start)) {
+                        offset += 2;
+                        return new Token(TokenType.JSON_ARROW, "->", start);
+                    }
                     offset++;
                     return new Token(TokenType.MINUS, "-", start);
                 }
@@ -92,6 +104,34 @@ final class SqlLexer {
                 case '%' -> {
                     offset++;
                     return new Token(TokenType.PERCENT, "%", start);
+                }
+                case '&' -> {
+                    offset++;
+                    return new Token(TokenType.AMPERSAND, "&", start);
+                }
+                case '|' -> {
+                    if (sql.startsWith("||", start)) {
+                        offset += 2;
+                        return new Token(TokenType.CONCAT, "||", start);
+                    }
+                    offset++;
+                    return new Token(TokenType.PIPE, "|", start);
+                }
+                case '#' -> {
+                    if (sql.startsWith("#>>", start)) {
+                        offset += 3;
+                        return new Token(TokenType.HASH_ARROW_TEXT, "#>>", start);
+                    }
+                    if (sql.startsWith("#>", start)) {
+                        offset += 2;
+                        return new Token(TokenType.HASH_ARROW, "#>", start);
+                    }
+                    offset++;
+                    return new Token(TokenType.HASH, "#", start);
+                }
+                case '~' -> {
+                    offset++;
+                    return new Token(TokenType.TILDE, "~", start);
                 }
                 case ';' -> {
                     offset++;
@@ -130,6 +170,14 @@ final class SqlLexer {
                 return new Token(TokenType.IDENTIFIER, sql.substring(start, offset), start);
             }
             String remainder = sql.substring(start);
+            if (remainder.startsWith("<<")) {
+                offset += 2;
+                return new Token(TokenType.SHIFT_LEFT, "<<", start);
+            }
+            if (remainder.startsWith(">>")) {
+                offset += 2;
+                return new Token(TokenType.SHIFT_RIGHT, ">>", start);
+            }
             if (remainder.startsWith("<>")) {
                 offset += 2;
                 return new Token(TokenType.NOT_EQUAL, "<>", start);
@@ -491,6 +539,16 @@ final class SqlLexer {
         SLASH,
         PERCENT,
         CONCAT,
+        AMPERSAND,
+        PIPE,
+        HASH,
+        TILDE,
+        SHIFT_LEFT,
+        SHIFT_RIGHT,
+        JSON_ARROW,
+        JSON_ARROW_TEXT,
+        HASH_ARROW,
+        HASH_ARROW_TEXT,
         EQUAL,
         NOT_EQUAL,
         LESS,

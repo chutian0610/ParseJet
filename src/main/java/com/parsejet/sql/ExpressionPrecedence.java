@@ -12,11 +12,12 @@ public enum ExpressionPrecedence {
     AND(2),
     NOT(3),
     PREDICATE(4),
-    PIPES(5),
-    ADDITIVE(6),
-    MULTIPLICATIVE(7),
-    SIGN(8),
-    PRIMARY(9);
+    PG_GENERIC(5),
+    PIPES(6),
+    ADDITIVE(7),
+    MULTIPLICATIVE(8),
+    SIGN(9),
+    PRIMARY(10);
 
     private final int renderRank;
 
@@ -30,6 +31,7 @@ public enum ExpressionPrecedence {
             case "AND" -> AND;
             case "=", "<>", "!=", "<", "<=", ">", ">=" -> PREDICATE;
             case "||" -> PIPES;
+            case "&", "|", "#", "<<", ">>", "->", "->>", "#>", "#>>" -> PG_GENERIC;
             case "+", "-" -> ADDITIVE;
             case "*", "/", "%" -> MULTIPLICATIVE;
             default -> UNKNOWN;
@@ -50,6 +52,7 @@ public enum ExpressionPrecedence {
             case AND -> 2;
             case NOT -> 3;
             case PREDICATE -> 4;
+            case PG_GENERIC -> 6;
             case PIPES -> dialect == Dialect.MYSQL_8_4 ? 1 : 6;
             case ADDITIVE -> 7;
             case MULTIPLICATIVE -> 9;
@@ -82,6 +85,8 @@ public enum ExpressionPrecedence {
         return switch (this) {
             case NOT -> 3;
             case SIGN -> 10;
+            case PG_GENERIC -> throw new IllegalStateException(
+                    "prefix operands are not defined for " + this);
             case UNKNOWN, OR, AND, PREDICATE, PIPES, ADDITIVE, MULTIPLICATIVE, PRIMARY ->
                     throw new IllegalStateException("prefix operands are not defined for " + this);
         };

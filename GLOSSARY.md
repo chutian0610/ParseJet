@@ -24,6 +24,7 @@ Shared vocabulary for the parser API, benchmarks and agent reviews. Add a term w
 | ParseOptions | Immutable caller configuration for input length, nesting depth, and statement-count limits. |
 | Normalized SQL | Dialect-aware SQL generated from an AST; quoted identifiers and semantic structure remain visible. |
 | Expression precedence family | Shared parser and renderer classification for an operator; declared in `ExpressionPrecedence` and documented in `docs/reference/expression-precedence.md`. |
+| PG_GENERIC precedence family | PostgreSQL catch-all level for native operators not matched by a named family (JSON access, bitwise, and similar); left-associative, between ADDITIVE and PREDICATE. |
 | Predicate shape | Typed precedence classification for comparison and predicate forms; declared as `Expression.PredicateShape`. |
 | Strict core | The statement families parsed into full ASTs for the first release: `SELECT`, `WITH ... SELECT`, `INSERT`, `UPDATE`, and `DELETE`. |
 | Untrusted SQL boundary | ParseJet's bounded syntactic handling of input whose origin and intent are unknown; it validates and positions syntax, while authorization and danger policy belong to the caller. |

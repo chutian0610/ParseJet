@@ -135,12 +135,12 @@ InsertStatement InsertStatement() :
     <VALUES> row = ValuesRow() { rows.add(row); }
     ( <COMMA> row = ValuesRow() { rows.add(row); } )*
     { statement = InsertStatement.of(Table.of(String.join(".", name), alias));
-      statement.columns().addAll(columns); statement.values().addAll(rows); }
+      statement.addAllColumns(columns); statement.addAllValueRows(rows); }
   | query = QueryExpression()
     { statement = InsertStatement.of(Table.of(String.join(".", name), alias));
-      statement.columns().addAll(columns); statement.query(query); }
+      statement.addAllColumns(columns); statement.query(query); }
   )
-  [ Returning(statement.returning()) ]
+  [ Returning(statement) ]
   { return statement; }
 }
 
@@ -165,12 +165,12 @@ UpdateStatement UpdateStatement() :
 {
   <UPDATE> name = Name() [ <AS> alias = Identifier() ] <SET>
   assignment = Assignment() { statement = UpdateStatement.of(Table.of(String.join(".", name), alias));
-    statement.assignments().add(assignment); }
-  ( <COMMA> assignment = Assignment() { statement.assignments().add(assignment); } )*
+    statement.addAssignment(assignment); }
+  ( <COMMA> assignment = Assignment() { statement.addAssignment(assignment); } )*
   [ <WHERE> expression = Expression() { statement.where(expression); } ]
   [
     limit = DmlLimit() { statement.limit(limit); }
-  | Returning(statement.returning())
+  | Returning(statement)
   ]
   { return statement; }
 }
@@ -196,7 +196,7 @@ DeleteStatement DeleteStatement() :
   [ <WHERE> expression = Expression() { statement.where(expression); } ]
   [
     limit = DmlLimit() { statement.limit(limit); }
-  | Returning(statement.returning())
+  | Returning(statement)
   ]
   { return statement; }
 }
@@ -213,7 +213,7 @@ Expression DmlLimit() :
   }
 }
 
-void Returning(List<Expression> returning) :
+void Returning(Object statement) :
 { Expression expression; List<Expression> values = new ArrayList<>(); }
 {
   <RETURNING> expression = Expression() { values.add(expression); }
@@ -222,7 +222,15 @@ void Returning(List<Expression> returning) :
     if (dialect == Dialect.MYSQL_8_4) {
       throw new DialectRejection(getToken(0), "RETURNING is only supported by PostgreSQL");
     }
-    returning.addAll(values);
+    for (Expression returned : values) {
+      if (statement instanceof InsertStatement) {
+        ((InsertStatement) statement).addReturning(returned);
+      } else if (statement instanceof UpdateStatement) {
+        ((UpdateStatement) statement).addReturning(returned);
+      } else if (statement instanceof DeleteStatement) {
+        ((DeleteStatement) statement).addReturning(returned);
+      }
+    }
   }
 }
 
@@ -280,12 +288,12 @@ SelectBody Select() :
 { SelectBody body = SelectBody.of(false); SelectItem item; Relation relation; Expression expression; }
 {
   <SELECT> [ <DISTINCT> { body = SelectBody.of(true); } ]
-  item = Projection() { body.items().add(item); }
-  ( <COMMA> item = Projection() { body.items().add(item); } )*
+  item = Projection() { body.addItem(item); }
+  ( <COMMA> item = Projection() { body.addItem(item); } )*
   [ <FROM> relation = RelationExpression() { body.from(relation); } ]
   [ <WHERE> expression = Expression() { body.where(expression); } ]
-  [ <GROUP> <BY> expression = Expression() { body.groupBy().add(expression); }
-    ( <COMMA> expression = Expression() { body.groupBy().add(expression); } )*
+  [ <GROUP> <BY> expression = Expression() { body.addGroupBy(expression); }
+    ( <COMMA> expression = Expression() { body.addGroupBy(expression); } )*
   ]
   [ <HAVING> expression = Expression() { body.having(expression); } ]
   { return body; }

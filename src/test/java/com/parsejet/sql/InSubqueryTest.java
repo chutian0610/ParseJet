@@ -40,7 +40,7 @@ class InSubqueryTest {
             assertEquals("c", subquery.ctes().get(0).name());
             SetOperation set = assertInstanceOf(SetOperation.class, subquery.body());
             SelectBody left = assertInstanceOf(SelectBody.class, set.left());
-            left.items().set(0, SelectItem.of(Expression.numericLiteral("3")));
+            left.setItem(0, SelectItem.of(Expression.numericLiteral("3")));
 
             String rewritten = TestResultFactory.generatedSql(SqlGenerator.generate(ast));
             assertEquals("SELECT id FROM account WHERE id IN (" + cte + "SELECT 3 FROM c UNION ALL SELECT 2)",
@@ -83,7 +83,7 @@ class InSubqueryTest {
             Ast ast = assertInstanceOf(Ast.class, parser.parseSingle(prefix + "(SELECT id FROM lookup)"));
             SelectBody queryBody = assertInstanceOf(SelectBody.class,
                     predicate(ast).subquery().orElseThrow().body());
-            queryBody.items().set(0, SelectItem.of(Expression.identifier(null, "account_id")));
+            queryBody.setItem(0, SelectItem.of(Expression.identifier(null, "account_id")));
 
             String rewritten = TestResultFactory.generatedSql(SqlGenerator.generate(ast));
             assertEquals(prefix + "(SELECT account_id FROM lookup)", rewritten);

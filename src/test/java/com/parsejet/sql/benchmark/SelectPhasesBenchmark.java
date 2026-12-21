@@ -60,7 +60,7 @@ public class SelectPhasesBenchmark {
     public SelectItem rewriteFirstProjection() {
         replaced = !replaced;
         SelectItem next = replaced ? replacement : original;
-        body.items().set(0, next);
+        body.setItem(0, next);
         return next;
     }
 

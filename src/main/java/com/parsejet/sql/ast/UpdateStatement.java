@@ -25,7 +25,15 @@ public final class UpdateStatement implements Statement {
     }
 
     public List<Assignment> assignments() {
-        return assignments;
+        return List.copyOf(assignments);
+    }
+
+    public void addAssignment(Assignment assignment) {
+        assignments.add(AstRequirements.required(assignment, "assignment"));
+    }
+
+    public void setAssignment(int index, Assignment assignment) {
+        assignments.set(index, AstRequirements.required(assignment, "assignment"));
     }
 
     public Optional<Expression> where() {
@@ -45,7 +53,11 @@ public final class UpdateStatement implements Statement {
     }
 
     public List<Expression> returning() {
-        return returning;
+        return List.copyOf(returning);
+    }
+
+    public void addReturning(Expression expression) {
+        returning.add(AstRequirements.required(expression, "expression"));
     }
 
     public void returning(List<Expression> expressions) {

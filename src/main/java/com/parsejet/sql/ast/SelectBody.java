@@ -1,6 +1,7 @@
 package com.parsejet.sql.ast;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +29,20 @@ public final class SelectBody extends QueryBody {
     }
 
     public List<SelectItem> items() {
-        return items;
+        return List.copyOf(items);
+    }
+
+    public void addItem(SelectItem item) {
+        items.add(AstRequirements.required(item, "item"));
+    }
+
+    public void addAllItems(List<SelectItem> newItems) {
+        AstRequirements.requiredList(newItems, "items");
+        newItems.forEach(this::addItem);
+    }
+
+    public void setItem(int index, SelectItem item) {
+        items.set(index, AstRequirements.required(item, "item"));
     }
 
     public Optional<Relation> from() {
@@ -40,7 +54,11 @@ public final class SelectBody extends QueryBody {
     }
 
     public List<Expression> groupBy() {
-        return groupBy;
+        return List.copyOf(groupBy);
+    }
+
+    public void addGroupBy(Expression expression) {
+        groupBy.add(AstRequirements.required(expression, "expression"));
     }
 
     public Optional<Expression> having() {
@@ -48,7 +66,12 @@ public final class SelectBody extends QueryBody {
     }
 
     public Map<String, WindowSpecification> windows() {
-        return windows;
+        return Collections.unmodifiableMap(new LinkedHashMap<>(windows));
+    }
+
+    public void putWindow(String name, WindowSpecification window) {
+        windows.put(AstRequirements.required(name, "name"),
+                AstRequirements.required(window, "window"));
     }
 
     public void from(Relation from) {
@@ -61,9 +84,5 @@ public final class SelectBody extends QueryBody {
 
     public void having(Expression having) {
         this.having = having;
-    }
-
-    private static void require(Object value, String name) {
-        AstRequirements.required(value, name);
     }
 }

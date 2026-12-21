@@ -107,7 +107,7 @@ class ExpressionPrecedenceEquivalenceTest {
                         Expression.binary(two.get(), "+", three.get())),
                 () -> {
                     SelectBody body = SelectBody.of(false);
-                    body.items().add(SelectItem.of(Expression.binary(
+                    body.addItem(SelectItem.of(Expression.binary(
                             Expression.identifier(null, "a"), "+", Expression.identifier(null, "b"))));
                     body.from(Table.of("lookup", null));
                     return Expression.subquery(Query.of(body));

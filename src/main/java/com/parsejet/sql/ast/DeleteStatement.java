@@ -40,7 +40,11 @@ public final class DeleteStatement implements Statement {
     }
 
     public List<Expression> returning() {
-        return returning;
+        return List.copyOf(returning);
+    }
+
+    public void addReturning(Expression expression) {
+        returning.add(AstRequirements.required(expression, "expression"));
     }
 
     public void returning(List<Expression> expressions) {

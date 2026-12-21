@@ -12,7 +12,7 @@ class ExpressionArgumentTest {
     @Test
     void rendersFunctionWildcardArgumentWithoutIdentifierDot() {
         Ast ast = (Ast) SqlParser.postgreSql18().parseSingle("SELECT 1 FROM example");
-        ((SelectBody) ast.asSelectStatement().query().body()).items().set(0, SelectItem.of(
+        ((SelectBody) ast.asSelectStatement().query().body()).setItem(0, SelectItem.of(
                 Expression.function("count", List.of(Expression.star(List.of())), null),
                 "total"));
 

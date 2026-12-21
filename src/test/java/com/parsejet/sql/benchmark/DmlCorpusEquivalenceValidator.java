@@ -90,7 +90,7 @@ public final class DmlCorpusEquivalenceValidator {
                 if (statement.assignments().isEmpty()) {
                     throw new AssertionError("UPDATE rewrite requires an assignment");
                 }
-                statement.assignments().set(0, new UpdateStatement.Assignment(
+                statement.setAssignment(0, new UpdateStatement.Assignment(
                         "rewritten",
                         com.parsejet.sql.ast.Expression.numericLiteral("42")));
             }

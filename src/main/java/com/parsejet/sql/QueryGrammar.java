@@ -91,7 +91,7 @@ final class QueryGrammar {
         }
         SelectBody body = SelectBody.of(distinct);
         do {
-            body.items().add(parseSelectItem());
+            body.addItem(parseSelectItem());
         } while (cursor.consume(TokenType.COMMA));
 
         if (cursor.current().isKeyword("FROM")) {
@@ -111,7 +111,7 @@ final class QueryGrammar {
             cursor.next();
             cursor.expectKeyword("BY");
             do {
-                body.groupBy().add(expressions.parseExpression(0));
+                body.addGroupBy(expressions.parseExpression(0));
             } while (cursor.consume(TokenType.COMMA));
         }
         if (cursor.current().isKeyword("HAVING")) {
@@ -126,7 +126,7 @@ final class QueryGrammar {
                 cursor.expect(TokenType.LEFT_PAREN, "expected ( after WINDOW name");
                 WindowSpecification window = expressions.parseWindowSpecification(false);
                 cursor.expect(TokenType.RIGHT_PAREN, "expected ) after window definition");
-                body.windows().put(name.text(), window);
+                body.putWindow(name.text(), window);
             } while (cursor.consume(TokenType.COMMA));
         }
         return body;

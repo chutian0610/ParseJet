@@ -9,6 +9,8 @@ import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.InsertStatement;
 import com.parsejet.sql.ast.Query;
 import com.parsejet.sql.ast.SelectBody;
+import com.parsejet.sql.ast.SelectStatement;
+import com.parsejet.sql.ast.Table;
 import com.parsejet.sql.ast.UpdateStatement;
 import java.util.List;
 import java.util.stream.Stream;
@@ -45,16 +47,16 @@ class GenerationResultTest {
     private static Stream<Arguments> dialectViolations() {
         Ast mysqlInsert = assertInstanceOf(Ast.class, SqlParser.mySql84()
                 .parseSingle("INSERT INTO account (id) VALUES (1)"));
-        ((InsertStatement) mysqlInsert.asStatement()).returning()
-                .add(Expression.identifier(null, "id"));
+        ((InsertStatement) mysqlInsert.asStatement())
+                .addReturning(Expression.identifier(null, "id"));
         Ast mysqlUpdate = assertInstanceOf(Ast.class, SqlParser.mySql84()
                 .parseSingle("UPDATE account SET status = 'open' WHERE id = 7"));
-        ((UpdateStatement) mysqlUpdate.asStatement()).returning()
-                .add(Expression.identifier(null, "id"));
+        ((UpdateStatement) mysqlUpdate.asStatement())
+                .addReturning(Expression.identifier(null, "id"));
         Ast mysqlDelete = assertInstanceOf(Ast.class, SqlParser.mySql84()
                 .parseSingle("DELETE FROM account WHERE id = 7"));
-        ((DeleteStatement) mysqlDelete.asStatement()).returning()
-                .add(Expression.identifier(null, "id"));
+        ((DeleteStatement) mysqlDelete.asStatement())
+                .addReturning(Expression.identifier(null, "id"));
         Ast postgresUpdate = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
                 .parseSingle("UPDATE account SET status = 'open' WHERE id = 7"));
         ((UpdateStatement) postgresUpdate.asStatement())
@@ -98,32 +100,26 @@ class GenerationResultTest {
     }
 
     private static Stream<Arguments> malformedAsts() {
-        Ast select = assertInstanceOf(Ast.class,
-                SqlParser.postgreSql18().parseSingle("SELECT 1 FROM account"));
-        ((SelectBody) select.asSelectStatement().query().body()).items().clear();
+        Ast select = new Ast(Dialect.POSTGRESQL_18,
+                SelectStatement.of(Query.of(SelectBody.of(false))));
         Ast nestedCte = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
                 .parseSingle("WITH c AS (SELECT 1) SELECT * FROM c"));
-        ((SelectBody) nestedCte.asSelectStatement().query().ctes().get(0)
-                .query().body()).items().clear();
-        Ast nullSelectItem = assertInstanceOf(Ast.class,
-                SqlParser.postgreSql18().parseSingle("SELECT 1"));
-        ((SelectBody) nullSelectItem.asSelectStatement().query().body())
-                .items().set(0, null);
-        Ast insert = assertInstanceOf(Ast.class,
-                SqlParser.postgreSql18().parseSingle("INSERT INTO account (id) VALUES (1)"));
-        ((InsertStatement) insert.asStatement()).values().clear();
+        nestedCte.asSelectStatement().query().ctes().get(0)
+                .query().body(SelectBody.of(false));
+        assertThrows(IllegalArgumentException.class, () -> ((SelectBody) select
+                .asSelectStatement().query().body()).setItem(0, null));
+        Ast insert = new Ast(Dialect.POSTGRESQL_18,
+                InsertStatement.of(Table.of("account", null)));
         Ast insertValuesAndQuery = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
                 .parseSingle("INSERT INTO account (id) VALUES (1)"));
         ((InsertStatement) insertValuesAndQuery.asStatement()).query(Query.of(SelectBody.of(false)));
         Ast nullCte = assertInstanceOf(Ast.class,
                 SqlParser.postgreSql18().parseSingle("SELECT 1"));
         nullCte.asSelectStatement().query().ctes().add(null);
-        Ast update = assertInstanceOf(Ast.class,
-                SqlParser.postgreSql18().parseSingle("UPDATE account SET status = 'open' WHERE id = 7"));
-        ((UpdateStatement) update.asStatement()).assignments().clear();
-        Ast nullAssignment = assertInstanceOf(Ast.class,
-                SqlParser.postgreSql18().parseSingle("UPDATE account SET status = 'open'"));
-        ((UpdateStatement) nullAssignment.asStatement()).assignments().add(null);
+        Ast update = new Ast(Dialect.POSTGRESQL_18,
+                UpdateStatement.of(Table.of("account", null)));
+        assertThrows(IllegalArgumentException.class, () -> ((UpdateStatement) update
+                .asStatement()).addAssignment(null));
 
         return Stream.of(
                 Arguments.arguments(select, "select item list must not be empty",
@@ -132,9 +128,6 @@ class GenerationResultTest {
                 Arguments.arguments(nestedCte, "select item list must not be empty",
                         List.of("ast", "statement.select", "query",
                                 "query.ctes[0]", "query.body", "select", "items")),
-                Arguments.arguments(nullSelectItem, "select item must not be null",
-                        List.of("ast", "statement.select", "query", "query.body",
-                                "select", "items[0]")),
                 Arguments.arguments(insert, "insert must define VALUES rows or a source query",
                         List.of("ast", "statement.insert")),
                 Arguments.arguments(insertValuesAndQuery,
@@ -143,8 +136,6 @@ class GenerationResultTest {
                 Arguments.arguments(nullCte, "CTE must have a query",
                         List.of("ast", "statement.select", "query", "query.ctes[0]")),
                 Arguments.arguments(update, "assignment list must not be empty",
-                        List.of("ast", "statement.update", "assignments")),
-                Arguments.arguments(nullAssignment, "assignment must not be null",
-                        List.of("ast", "statement.update", "assignments[1]")));
+                        List.of("ast", "statement.update", "assignments")));
     }
 }

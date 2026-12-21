@@ -49,7 +49,7 @@ class CteSetOperationTest {
             assertInstanceOf(SetOperation.class, query.body());
             assertEquals(List.of("c", "d"), query.ctes().stream().map(Cte::name).toList());
             SelectBody cteBody = assertInstanceOf(SelectBody.class, query.ctes().get(0).query().body());
-            cteBody.items().set(0, SelectItem.of(Expression.numericLiteral("3"), "id"));
+            cteBody.setItem(0, SelectItem.of(Expression.numericLiteral("3"), "id"));
 
             String rewritten = TestResultFactory.generatedSql(SqlGenerator.generate(ast));
             assertEquals("WITH c AS (SELECT 3 AS id)" + suffix, rewritten);

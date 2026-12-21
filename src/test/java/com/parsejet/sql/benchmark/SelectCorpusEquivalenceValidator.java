@@ -64,9 +64,9 @@ public final class SelectCorpusEquivalenceValidator {
             return;
         }
         switch (rewrite) {
-            case FIRST_PROJECTION -> body.items().set(0, com.parsejet.sql.ast.SelectItem.of(
+            case FIRST_PROJECTION -> body.setItem(0, com.parsejet.sql.ast.SelectItem.of(
                     Expression.identifier(null, "rewritten")));
-            case COUNT_ALIAS -> body.items().set(0, com.parsejet.sql.ast.SelectItem.of(
+            case COUNT_ALIAS -> body.setItem(0, com.parsejet.sql.ast.SelectItem.of(
                     Expression.function("count", List.of(Expression.star(List.of())), null),
                     "rewritten_count"));
             case NONE -> throw new AssertionError("success corpus requires a declared rewrite");

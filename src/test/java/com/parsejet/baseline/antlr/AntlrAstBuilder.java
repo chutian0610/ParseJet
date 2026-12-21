@@ -43,29 +43,29 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
                 Table.of(identifierText(context.identifier()), aliasText(context.alias())));
         if (context.insertColumns() != null) {
             for (var identifier : context.insertColumns().identifier()) {
-                statement.columns().add(identifierText(identifier));
+                statement.addColumn(identifierText(identifier));
             }
         }
         if (context.insertSource().VALUES() != null) {
-            statement.values().add(expressions(
+            statement.addValueRow(expressions(
                     context.insertSource().insertValuesRow(0).expression()));
             for (int index = 1; index < context.insertSource().insertValuesRow().size(); index++) {
-                statement.values().add(expressions(
+                statement.addValueRow(expressions(
                         context.insertSource().insertValuesRow(index).expression()));
             }
         } else {
             statement.query(queryFromTerm(context.insertSource().queryTerm()));
         }
-        expressions(context.returningClause()).forEach(statement.returning()::add);
+        expressions(context.returningClause()).forEach(statement::addReturning);
         return statement;
     }
 
     private Statement buildUpdate(SelectBaselineParser.UpdateStatementContext context) {
         UpdateStatement statement = UpdateStatement.of(
                 Table.of(identifierText(context.identifier()), aliasText(context.alias())));
-        statement.assignments().add(assignment(context.updateAssignment(0)));
+        statement.addAssignment(assignment(context.updateAssignment(0)));
         for (int index = 1; index < context.updateAssignment().size(); index++) {
-            statement.assignments().add(assignment(context.updateAssignment(index)));
+            statement.addAssignment(assignment(context.updateAssignment(index)));
         }
         if (context.whereClause() != null) {
             statement.where(visitExpression(context.whereClause().expression()));
@@ -73,7 +73,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
         if (context.updateTail().updateLimit() != null) {
             statement.limit(visitExpression(context.updateTail().updateLimit().expression()));
         }
-        expressions(context.updateTail().returningClause()).forEach(statement.returning()::add);
+        expressions(context.updateTail().returningClause()).forEach(statement::addReturning);
         return statement;
     }
 
@@ -86,7 +86,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
         if (context.deleteTail().deleteLimit() != null) {
             statement.limit(visitExpression(context.deleteTail().deleteLimit().expression()));
         }
-        expressions(context.deleteTail().returningClause()).forEach(statement.returning()::add);
+        expressions(context.deleteTail().returningClause()).forEach(statement::addReturning);
         return statement;
     }
 
@@ -161,7 +161,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
     public QueryBody visitQueryTerm(SelectBaselineParser.QueryTermContext context) {
         SelectBody body = SelectBody.of(context.DISTINCT() != null);
         for (SelectBaselineParser.SelectItemContext item : context.selectItem()) {
-            body.items().add(visitSelectItem(item));
+            body.addItem(visitSelectItem(item));
         }
         if (context.fromClause() != null) {
             body.from(visitRelationExpression(context.fromClause().relationExpression()));
@@ -171,7 +171,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
         }
         if (context.groupByClause() != null) {
             for (var expression : context.groupByClause().expression()) {
-                body.groupBy().add(visitExpression(expression));
+                body.addGroupBy(visitExpression(expression));
             }
         }
         if (context.havingClause() != null) {
@@ -337,7 +337,7 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
             SelectBaselineParser.SubqueryExpressionContext subquery = context.subqueryExpression();
             SelectBody body = SelectBody.of(subquery.DISTINCT() != null);
             for (SelectBaselineParser.SelectItemContext item : subquery.selectItem()) {
-                body.items().add(visitSelectItem(item));
+                body.addItem(visitSelectItem(item));
             }
             if (subquery.fromClause() != null) {
                 body.from(visitRelationExpression(subquery.fromClause().relationExpression()));

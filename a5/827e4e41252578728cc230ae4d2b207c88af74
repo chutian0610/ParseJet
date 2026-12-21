@@ -1,0 +1,53 @@
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_09b7d0d8ca18fb::t_85426df1a63e76 295-297,337-343,345
+  s_09b7d0d8ca18fb::t_2859f537ccfbf3 190,198
+  s_09b7d0d8ca18fb::t_99b9a307109ed2 191-197,199-205,313,320,355,368,374,435-440,444-449,484,517,529,535,549,551,567,571,577,579,641,648,661,674
+  s_09b7d0d8ca18fb::t_18dc18e7de14f8 477,481
+  s_3a213cc4c0c06c::t_4a0b527d0cb75e 344
+src/test/java/com/parsejet/sql/ExpressionOwnershipTest.java
+  s_09b7d0d8ca18fb::t_1a506782f544cc 9,56-67,104-125,149-174,198-252
+  s_3a213cc4c0c06c::t_02dfced28b1b83 253
+src/test/javacc/SelectBaseline.jj
+  s_09b7d0d8ca18fb::t_e4e869a4a2e0ff 500-501
+src/main/java/com/parsejet/sql/ast/WindowSpecification.java
+  s_09b7d0d8ca18fb::t_709bd718238bdd 10,20-31,45-75
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_09b7d0d8ca18fb::t_2a37052d344ce5 799
+src/test/java/com/parsejet/baseline/antlr/AntlrAstBuilder.java
+  s_09b7d0d8ca18fb::t_2a37052d344ce5 408
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "a5827e4e41252578728cc230ae4d2b207c88af74",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    },
+    "s_3a213cc4c0c06c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2978b-a070-7903-8a8e-df833572a2ff",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_18dc18e7de14f8": 27,
+    "t_1a506782f544cc": 27,
+    "t_2859f537ccfbf3": 27,
+    "t_2a37052d344ce5": 27,
+    "t_709bd718238bdd": 27,
+    "t_85426df1a63e76": 27,
+    "t_99b9a307109ed2": 27,
+    "t_e4e869a4a2e0ff": 27,
+    "t_e8e2bebc889e57": 21
+  }
+}

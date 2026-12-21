@@ -483,7 +483,7 @@ class AstContractTest {
         assertThrows(IllegalArgumentException.class, () -> UpdateStatement.of(null));
 
         UpdateStatement statement = UpdateStatement.of(target);
-        statement.assignments().add(new UpdateStatement.Assignment(
+        statement.addAssignment(new UpdateStatement.Assignment(
                 "status", Expression.stringLiteral("active", Expression.QuoteStyle.SINGLE)));
         assertThrows(IllegalArgumentException.class, () -> statement.returning(null));
         assertThrows(IllegalArgumentException.class,
@@ -496,7 +496,7 @@ class AstContractTest {
     @Test
     void updateOptionalClausesSupportApprovedMutation() {
         UpdateStatement statement = UpdateStatement.of(Table.of("account", null));
-        statement.assignments().add(new UpdateStatement.Assignment(
+        statement.addAssignment(new UpdateStatement.Assignment(
                 "status", Expression.stringLiteral("active", Expression.QuoteStyle.SINGLE)));
 
         statement.where(Expression.booleanLiteral(true));
@@ -544,9 +544,49 @@ class AstContractTest {
         assertEquals("named_window", window.referencedName());
     }
 
+    @Test
+    void statementContainersOwnTheirCollectionsAndPreserveWindowOrder() {
+        SelectBody selectBody = SelectBody.of(false);
+        SelectItem item = SelectItem.of(Expression.numericLiteral("1"));
+        WindowSpecification firstWindow = WindowSpecification.of();
+        WindowSpecification secondWindow = WindowSpecification.of();
+
+        selectBody.addItem(item);
+        selectBody.putWindow("w2", secondWindow);
+        selectBody.putWindow("w1", firstWindow);
+
+        assertThrows(UnsupportedOperationException.class, () -> selectBody.items().add(item));
+        assertThrows(UnsupportedOperationException.class,
+                () -> selectBody.groupBy().add(Expression.numericLiteral("1")));
+        assertThrows(UnsupportedOperationException.class,
+                () -> selectBody.windows().put("w3", WindowSpecification.of()));
+        assertEquals(List.of("w2", "w1"), List.copyOf(selectBody.windows().keySet()));
+
+        InsertStatement insert = InsertStatement.of(Table.of("account", null));
+        insert.addValueRow(List.of(Expression.numericLiteral("1")));
+        assertThrows(UnsupportedOperationException.class, () -> insert.columns().add("id"));
+        assertThrows(UnsupportedOperationException.class,
+                () -> insert.values().add(List.of(Expression.numericLiteral("2"))));
+        assertThrows(IllegalArgumentException.class, () -> insert.setColumn(0, null));
+        assertThrows(IllegalArgumentException.class, () -> insert.setValueRow(0, null));
+
+        UpdateStatement update = UpdateStatement.of(Table.of("account", null));
+        update.addAssignment(new UpdateStatement.Assignment(
+                "status", Expression.numericLiteral("1")));
+        assertThrows(UnsupportedOperationException.class,
+                () -> update.assignments().add(update.assignments().get(0)));
+        assertThrows(IllegalArgumentException.class, () -> update.setAssignment(0, null));
+
+        DeleteStatement delete = DeleteStatement.of(Table.of("account", null));
+        delete.addReturning(Expression.identifier(null, "id"));
+        assertThrows(UnsupportedOperationException.class,
+                () -> delete.returning().add(Expression.identifier(null, "id")));
+        assertThrows(IllegalArgumentException.class, () -> delete.addReturning(null));
+    }
+
     private static SelectBody selectBody(boolean distinct) {
         SelectBody body = SelectBody.of(distinct);
-        body.items().add(SelectItem.star());
+        body.addItem(SelectItem.star());
         return body;
     }
 

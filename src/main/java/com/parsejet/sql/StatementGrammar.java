@@ -10,6 +10,7 @@ import com.parsejet.sql.ast.UpdateStatement;
 import com.parsejet.sql.SqlLexer.ParseException;
 import com.parsejet.sql.SqlLexer.Token;
 import com.parsejet.sql.SqlLexer.TokenType;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,7 +46,7 @@ final class StatementGrammar {
         if (cursor.consume(TokenType.LEFT_PAREN)) {
             do {
                 Token column = cursor.expectIdentifier();
-                statement.columns().add(column.text());
+                statement.addColumn(column.text());
             } while (cursor.consume(TokenType.COMMA));
             cursor.expect(TokenType.RIGHT_PAREN, "expected ) after INSERT columns");
         }
@@ -57,11 +58,11 @@ final class StatementGrammar {
             do {
                 cursor.expect(TokenType.LEFT_PAREN, "expected ( after VALUES");
                 List<Expression> row = new ArrayList<>();
-                statement.values().add(row);
                 do {
                     row.add(expressions.parseExpression(0));
                 } while (cursor.consume(TokenType.COMMA));
                 cursor.expect(TokenType.RIGHT_PAREN, "expected ) after VALUES row");
+                statement.addValueRow(row);
             } while (cursor.consume(TokenType.COMMA));
         }
         if (cursor.current().isKeyword("ON")) {
@@ -76,7 +77,7 @@ final class StatementGrammar {
             throw new ParseException(cursor.current().offset(), "INSERT clause");
         }
         rejectUnsupportedDmlClause(DmlClause.RETURNING);
-        parseReturning(statement.returning());
+        parseReturning(statement::addReturning);
         return statement;
     }
 
@@ -88,7 +89,7 @@ final class StatementGrammar {
         do {
             Token column = cursor.expectIdentifier();
             cursor.expect(TokenType.EQUAL, "expected = after SET column");
-            statement.assignments().add(
+            statement.addAssignment(
                     new UpdateStatement.Assignment(column.text(), expressions.parseExpression(0)));
         } while (cursor.consume(TokenType.COMMA));
         if (cursor.current().isKeyword("WHERE")) {
@@ -100,7 +101,7 @@ final class StatementGrammar {
         if (cursor.consumeKeyword("LIMIT")) {
             statement.limit(expressions.parseExpression(0));
         }
-        parseReturning(statement.returning());
+        parseReturning(statement::addReturning);
         return statement;
     }
 
@@ -118,7 +119,7 @@ final class StatementGrammar {
             statement.limit(expressions.parseExpression(0));
         }
         rejectUnsupportedDmlClause(DmlClause.RETURNING);
-        parseReturning(statement.returning());
+        parseReturning(statement::addReturning);
         return statement;
     }
 
@@ -139,11 +140,11 @@ final class StatementGrammar {
         }
     }
 
-    private void parseReturning(List<Expression> returning) {
+    private void parseReturning(java.util.function.Consumer<Expression> sink) {
         if (DmlClause.RETURNING.supports(cursor.dialect()) && cursor.current().isKeyword("RETURNING")) {
             cursor.next();
             do {
-                returning.add(expressions.parseExpression(0));
+                sink.accept(expressions.parseExpression(0));
             } while (cursor.consume(TokenType.COMMA));
         }
     }

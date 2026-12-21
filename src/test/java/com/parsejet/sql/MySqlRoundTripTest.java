@@ -16,7 +16,7 @@ class MySqlRoundTripTest {
         SqlParser parser = SqlParser.mySql84();
         Ast ast = (Ast) parser.parseSingle("SELECT `order`.id, status FROM `order` WHERE `order`.id = 42");
         SelectBody body = (SelectBody) ast.asSelectStatement().query().body();
-        body.items().set(0, SelectItem.of(Expression.identifier("`order`", "account_id")));
+        body.setItem(0, SelectItem.of(Expression.identifier("`order`", "account_id")));
         body.where(Expression.binary(
                 Expression.identifier("`order`", "account_id"),
                 "=",

@@ -17,7 +17,7 @@ class PostgreSqlRoundTripTest {
         SqlParser parser = SqlParser.postgreSql18();
         Ast ast = (Ast) parser.parseSingle("SELECT user.id, status FROM user WHERE user.id = 42");
         SelectBody body = (SelectBody) ast.asSelectStatement().query().body();
-        body.items().set(0, SelectItem.of(Expression.identifier("user", "account_id")));
+        body.setItem(0, SelectItem.of(Expression.identifier("user", "account_id")));
         body.where(Expression.binary(
                 Expression.identifier("user", "account_id"),
                 "=",

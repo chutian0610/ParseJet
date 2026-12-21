@@ -24,20 +24,20 @@ public final class TestResultFactory {
 
     static String expression(Expression expression) {
         SelectBody body = SelectBody.of(false);
-        body.items().add(SelectItem.of(expression));
+        body.addItem(SelectItem.of(expression));
         return selectFragment(body);
     }
 
     static String relation(Relation relation) {
         SelectBody body = SelectBody.of(false);
-        body.items().add(SelectItem.star());
+        body.addItem(SelectItem.star());
         body.from(relation);
         return queryBody(body).substring("SELECT * FROM ".length());
     }
 
     static String selectItem(SelectItem item) {
         SelectBody body = SelectBody.of(false);
-        body.items().add(item);
+        body.addItem(item);
         return selectFragment(body);
     }
 
@@ -51,7 +51,7 @@ public final class TestResultFactory {
 
     static String orderItem(OrderItem item) {
         SelectBody body = SelectBody.of(false);
-        body.items().add(SelectItem.star());
+        body.addItem(SelectItem.star());
         Query query = Query.of(body);
         query.orderBy().add(item);
         return query(query).substring("SELECT * ORDER BY ".length());

@@ -63,8 +63,8 @@ class DmlCoverageTest {
                                                 List.of(Expression.numericLiteral("2"),
                                                         Expression.nullLiteral()))),
                                 "INSERT INTO account (id, name) VALUES (1, 'Ada'), (2, NULL)",
-                                ast -> ((InsertStatement) ast.asStatement()).columns()
-                                        .set(1, "full_name"),
+                                ast -> ((InsertStatement) ast.asStatement())
+                                        .setColumn(1, "full_name"),
                                 "INSERT INTO account (id, full_name) VALUES (1, 'Ada'), (2, NULL)")),
                 org.junit.jupiter.params.provider.Arguments.of(
                         "PostgreSQL INSERT SELECT",
@@ -76,7 +76,7 @@ class DmlCoverageTest {
                                 ast -> {
                                     SelectBody body = (SelectBody) ((InsertStatement) ast.asStatement())
                                             .query().orElseThrow().body();
-                                    body.items().set(1,
+                                    body.setItem(1,
                                             SelectItem.of(Expression.identifier(null, "full_name")));
                                 },
                                 "INSERT INTO audit (id, name) SELECT id, full_name FROM account")),
@@ -112,8 +112,8 @@ class DmlCoverageTest {
                                 "DELETE FROM account WHERE status = 'closed' RETURNING id",
                                 ast -> {
                                     DeleteStatement statement = (DeleteStatement) ast.asStatement();
-                                    statement.returning().set(0,
-                                            Expression.identifier(null, "full_name"));
+                                    statement.returning(List.of(
+                                            Expression.identifier(null, "full_name")));
                                 },
                                 "DELETE FROM account WHERE status = 'closed' RETURNING full_name")),
                 org.junit.jupiter.params.provider.Arguments.of(
@@ -128,8 +128,10 @@ class DmlCoverageTest {
                                                 Expression.stringLiteral("Ada",
                                                         Expression.QuoteStyle.SINGLE)))),
                                 "INSERT INTO `order` (id, name) VALUES (1, 'Ada')",
-                                ast -> ((InsertStatement) ast.asStatement()).values().get(0)
-                                        .set(0, Expression.numericLiteral("42")),
+                                ast -> ((InsertStatement) ast.asStatement()).setValueRow(0,
+                                        List.of(Expression.numericLiteral("42"),
+                                                Expression.stringLiteral("Ada",
+                                                        Expression.QuoteStyle.SINGLE))),
                                 "INSERT INTO `order` (id, name) VALUES (42, 'Ada')")),
                 org.junit.jupiter.params.provider.Arguments.of(
                         "MySQL INSERT without column list",
@@ -141,8 +143,9 @@ class DmlCoverageTest {
                                                 Expression.stringLiteral("Ada",
                                                         Expression.QuoteStyle.SINGLE)))),
                                 "INSERT INTO `order` VALUES (1, 'Ada')",
-                                ast -> ((InsertStatement) ast.asStatement()).values().get(0)
-                                        .set(1, Expression.nullLiteral()),
+                                ast -> ((InsertStatement) ast.asStatement()).setValueRow(0,
+                                        List.of(Expression.numericLiteral("1"),
+                                                Expression.nullLiteral())),
                                 "INSERT INTO `order` VALUES (1, NULL)")),
                 org.junit.jupiter.params.provider.Arguments.of(
                         "MySQL UPDATE without LIMIT",
@@ -159,8 +162,8 @@ class DmlCoverageTest {
                                                 Expression.numericLiteral("7")),
                                         List.of()),
                                 "UPDATE `order` SET status = 'open' WHERE id = 7",
-                                ast -> ((UpdateStatement) ast.asStatement()).assignments()
-                                        .set(0, new UpdateStatement.Assignment("status",
+                                ast -> ((UpdateStatement) ast.asStatement()).setAssignment(0,
+                                        new UpdateStatement.Assignment("status",
                                                 Expression.nullLiteral())),
                                 "UPDATE `order` SET status = NULL WHERE id = 7")),
                 org.junit.jupiter.params.provider.Arguments.of(
@@ -195,8 +198,8 @@ class DmlCoverageTest {
                                                 Expression.numericLiteral("7")),
                                         List.of()),
                                 "UPDATE `order` SET status = 'open' WHERE id = 7 LIMIT 1",
-                                ast -> ((UpdateStatement) ast.asStatement()).assignments()
-                                        .set(0, new UpdateStatement.Assignment("status",
+                                ast -> ((UpdateStatement) ast.asStatement()).setAssignment(0,
+                                        new UpdateStatement.Assignment("status",
                                                 Expression.nullLiteral())),
                                 "UPDATE `order` SET status = NULL WHERE id = 7 LIMIT 1")),
                 org.junit.jupiter.params.provider.Arguments.of(
@@ -273,16 +276,16 @@ class DmlCoverageTest {
                                           List<String> columns,
                                           List<List<Expression>> values) {
         InsertStatement statement = InsertStatement.of(table);
-        statement.columns().addAll(columns);
-        values.forEach(row -> statement.values().add(List.copyOf(row)));
+        statement.addAllColumns(columns);
+        statement.addAllValueRows(values);
         return statement;
     }
 
     private static InsertStatement insertFromSelect(Table table, List<String> columns) {
         InsertStatement statement = insert(table, columns, List.of());
         SelectBody select = SelectBody.of(false);
-        select.items().add(SelectItem.of(Expression.identifier(null, "id")));
-        select.items().add(SelectItem.of(Expression.identifier(null, "name")));
+        select.addItem(SelectItem.of(Expression.identifier(null, "id")));
+        select.addItem(SelectItem.of(Expression.identifier(null, "name")));
         select.from(Table.of("account", null));
         statement.query(Query.of(select));
         return statement;
@@ -293,9 +296,9 @@ class DmlCoverageTest {
                                           Expression where,
                                           List<Expression> returning) {
         UpdateStatement statement = UpdateStatement.of(target);
-        statement.assignments().addAll(assignments);
+        assignments.forEach(statement::addAssignment);
         statement.where(where);
-        statement.returning().addAll(returning);
+        statement.returning(returning);
         return statement;
     }
 
@@ -304,7 +307,7 @@ class DmlCoverageTest {
                                           List<Expression> returning) {
         DeleteStatement statement = DeleteStatement.of(target);
         statement.where(where);
-        statement.returning().addAll(returning);
+        statement.returning(returning);
         return statement;
     }
 

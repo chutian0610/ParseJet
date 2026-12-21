@@ -25,11 +25,38 @@ public final class InsertStatement implements Statement {
     }
 
     public List<String> columns() {
-        return columns;
+        return List.copyOf(columns);
+    }
+
+    public void addColumn(String column) {
+        columns.add(AstRequirements.required(column, "column"));
+    }
+
+    public void setColumn(int index, String column) {
+        columns.set(index, AstRequirements.required(column, "column"));
+    }
+
+    public void addAllColumns(List<String> newColumns) {
+        AstRequirements.requiredList(newColumns, "columns");
+        newColumns.forEach(this::addColumn);
     }
 
     public List<List<Expression>> values() {
-        return values;
+        return List.copyOf(values);
+    }
+
+    public void addValueRow(List<Expression> row) {
+        values.add(new ArrayList<>(AstRequirements.requiredList(row, "row")));
+    }
+
+    public void setValueRow(int index, List<Expression> row) {
+        values.set(index, new ArrayList<>(
+                AstRequirements.requiredList(row, "row")));
+    }
+
+    public void addAllValueRows(List<List<Expression>> rows) {
+        AstRequirements.requiredList(rows, "rows");
+        rows.forEach(this::addValueRow);
     }
 
     public Optional<Query> query() {
@@ -41,7 +68,11 @@ public final class InsertStatement implements Statement {
     }
 
     public List<Expression> returning() {
-        return returning;
+        return List.copyOf(returning);
+    }
+
+    public void addReturning(Expression expression) {
+        returning.add(AstRequirements.required(expression, "expression"));
     }
 
     public void returning(List<Expression> expressions) {

@@ -183,8 +183,7 @@ class DmlPredicateTest {
     void rejectsDialectOnlyClauseAddedAfterParse() {
         Ast ast = (Ast) SqlParser.mySql84().parseSingle(
                 "UPDATE account SET status = 'open' WHERE id = 7");
-        ((UpdateStatement) ast.asStatement()).returning()
-                .add(Expression.identifier(null, "id"));
+        ((UpdateStatement) ast.asStatement()).addReturning(Expression.identifier(null, "id"));
 
         GenerationError error = assertInstanceOf(GenerationError.class,
                 SqlGenerator.generate(ast));

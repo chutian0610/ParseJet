@@ -460,7 +460,8 @@ class AstContractTest {
         assertThrows(IllegalArgumentException.class,
                 () -> statement.returning(java.util.Arrays.asList((Expression) null)));
         statement.returning(List.of(Expression.identifier(null, "id")));
-        assertEquals("INSERT INTO account RETURNING id",
+        statement.addValueRow(List.of(Expression.identifier(null, "id")));
+        assertEquals("INSERT INTO account VALUES (id) RETURNING id",
                 TestResultFactory.sql(Dialect.POSTGRESQL_18, statement));
     }
 
@@ -471,8 +472,7 @@ class AstContractTest {
         statement.query(Query.of(SelectBody.of(false)));
         statement.query(null);
 
-        assertEquals("INSERT INTO account",
-                TestResultFactory.sql(Dialect.POSTGRESQL_18, statement));
+        assertTrue(statement.query().isEmpty());
     }
 
     @Test

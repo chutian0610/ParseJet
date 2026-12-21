@@ -7,10 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.InsertStatement;
-import com.parsejet.sql.ast.Cte;
 import com.parsejet.sql.ast.Query;
 import com.parsejet.sql.ast.SelectBody;
-import com.parsejet.sql.ast.SelectItem;
 import com.parsejet.sql.ast.UpdateStatement;
 import java.util.List;
 import java.util.stream.Stream;
@@ -105,8 +103,8 @@ class GenerationResultTest {
         ((SelectBody) select.asSelectStatement().query().body()).items().clear();
         Ast nestedCte = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
                 .parseSingle("WITH c AS (SELECT 1) SELECT * FROM c"));
-        ((SelectBody) ((SelectBody) nestedCte.asSelectStatement().query().body())
-                .ctes().get(0).query().body()).items().clear();
+        ((SelectBody) nestedCte.asSelectStatement().query().ctes().get(0)
+                .query().body()).items().clear();
         Ast nullSelectItem = assertInstanceOf(Ast.class,
                 SqlParser.postgreSql18().parseSingle("SELECT 1"));
         ((SelectBody) nullSelectItem.asSelectStatement().query().body())
@@ -117,13 +115,9 @@ class GenerationResultTest {
         Ast insertValuesAndQuery = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
                 .parseSingle("INSERT INTO account (id) VALUES (1)"));
         ((InsertStatement) insertValuesAndQuery.asStatement()).query(Query.of(SelectBody.of(false)));
-        Ast duplicateCtes = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
-                .parseSingle("WITH c AS (SELECT 1) SELECT * FROM c"));
-        ((SelectBody) duplicateCtes.asSelectStatement().query().body()).items().clear();
-        SelectBody duplicateCteBody = SelectBody.of(false);
-        duplicateCteBody.items().add(SelectItem.star());
-        duplicateCtes.asSelectStatement().query().ctes()
-                .add(Cte.of("d", Query.of(duplicateCteBody)));
+        Ast nullCte = assertInstanceOf(Ast.class,
+                SqlParser.postgreSql18().parseSingle("SELECT 1"));
+        nullCte.asSelectStatement().query().ctes().add(null);
         Ast update = assertInstanceOf(Ast.class,
                 SqlParser.postgreSql18().parseSingle("UPDATE account SET status = 'open' WHERE id = 7"));
         ((UpdateStatement) update.asStatement()).assignments().clear();
@@ -136,8 +130,8 @@ class GenerationResultTest {
                         List.of("ast", "statement.select", "query", "query.body",
                                 "select", "items")),
                 Arguments.arguments(nestedCte, "select item list must not be empty",
-                        List.of("ast", "statement.select", "query", "query.body",
-                                "select", "ctes[0]", "query.body", "select", "items")),
+                        List.of("ast", "statement.select", "query",
+                                "query.ctes[0]", "query.body", "select", "items")),
                 Arguments.arguments(nullSelectItem, "select item must not be null",
                         List.of("ast", "statement.select", "query", "query.body",
                                 "select", "items[0]")),
@@ -146,9 +140,8 @@ class GenerationResultTest {
                 Arguments.arguments(insertValuesAndQuery,
                         "insert must define either VALUES rows or a source query",
                         List.of("ast", "statement.insert", "values-or-query")),
-                Arguments.arguments(duplicateCtes,
-                        "query and body cannot both define CTEs",
-                        List.of("ast", "statement.select", "query", "query.ctes")),
+                Arguments.arguments(nullCte, "CTE must have a query",
+                        List.of("ast", "statement.select", "query", "query.ctes[0]")),
                 Arguments.arguments(update, "assignment list must not be empty",
                         List.of("ast", "statement.update", "assignments")),
                 Arguments.arguments(nullAssignment, "assignment must not be null",

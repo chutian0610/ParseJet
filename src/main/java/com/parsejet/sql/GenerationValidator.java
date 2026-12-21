@@ -83,10 +83,6 @@ final class GenerationValidator {
                 return error;
             }
         }
-        if (!query.ctes().isEmpty() && queryBodyDefinesCtes(query.body())) {
-            return error(dialect, append(path, "query.ctes"),
-                    "query and body cannot both define CTEs");
-        }
         GenerationError error = validateQueryBody(
                 dialect, query.body(), append(path, "query.body"));
         if (error != null) {
@@ -152,17 +148,6 @@ final class GenerationValidator {
                 }
             }
         }
-        for (int index = 0; index < selectBody.ctes().size(); index++) {
-            Cte cte = selectBody.ctes().get(index);
-            if (cte == null || cte.query() == null) {
-                return error(dialect, indexed(path, "ctes", index), "CTE must have a query");
-            }
-            GenerationError error = validateQuery(
-                    dialect, cte.query(), indexed(path, "ctes", index));
-            if (error != null) {
-                return error;
-            }
-        }
         GenerationError error = validateRelation(
                 dialect, selectBody.from().orElse(null), append(path, "from"));
         if (error != null) {
@@ -194,17 +179,6 @@ final class GenerationValidator {
             }
         }
         return null;
-    }
-
-    private static boolean queryBodyDefinesCtes(QueryBody queryBody) {
-        if (queryBody instanceof SelectBody selectBody) {
-            return !selectBody.ctes().isEmpty();
-        }
-        if (queryBody instanceof SetOperation setOperation) {
-            return queryBodyDefinesCtes(setOperation.left())
-                    || queryBodyDefinesCtes(setOperation.right());
-        }
-        return false;
     }
 
     private static GenerationError validateRelation(

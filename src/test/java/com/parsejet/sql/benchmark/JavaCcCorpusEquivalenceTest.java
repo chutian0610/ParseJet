@@ -32,11 +32,10 @@ class JavaCcCorpusEquivalenceTest {
     @Test
     void retainsTheComplexQueryStructureAndEveryLongProjection() {
         Ast complex = parseSuccess("postgres-complex-long");
-        SelectBody complexBody = assertInstanceOf(SelectBody.class,
-                complex.asSelectStatement().query().body());
-        assertEquals(2, complexBody.ctes().size());
+        var complexQuery = complex.asSelectStatement().query();
+        assertEquals(2, complexQuery.ctes().size());
         assertEquals(3, assertInstanceOf(SelectBody.class,
-                complexBody.ctes().get(0).query().body()).items().size());
+                complexQuery.ctes().get(0).query().body()).items().size());
         assertTrue(TestResultFactory.generatedSql(SqlGenerator.generate(complex))
                 .contains("OVER (PARTITION BY"));
         assertInstanceOf(SetOperation.class, parseSuccess("mysql-set-operation")

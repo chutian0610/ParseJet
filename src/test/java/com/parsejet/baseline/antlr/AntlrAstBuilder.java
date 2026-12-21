@@ -127,24 +127,13 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
 
     @Override
     public Query visitStatementBody(SelectBaselineParser.StatementBodyContext context) {
-        QueryBody body = context.cte().isEmpty()
-                ? visitQueryExpression(context.queryExpression())
-                : visitWithCtes(context);
-        query = Query.of(body);
-        applyQueryTail(query, context.queryExpression());
-        return query;
-    }
-
-    private QueryBody visitWithCtes(SelectBaselineParser.StatementBodyContext context) {
-        QueryBody body = visitQueryExpression(context.queryExpression());
-        if (!(body instanceof SelectBody selectBody)) {
-            return body;
-        }
+        Query current = Query.of(visitQueryExpression(context.queryExpression()));
         for (var cteContext : context.cte()) {
-            Cte cte = visitCte(cteContext);
-            selectBody.ctes().add(cte);
+            current.ctes().add(visitCte(cteContext));
         }
-        return selectBody;
+        applyQueryTail(current, context.queryExpression());
+        query = current;
+        return current;
     }
 
     @Override

@@ -73,7 +73,7 @@ class PostgreSqlQueryFamilyTest {
 
         Query query = ast.asSelectStatement().query();
         SelectBody body = selectBody(ast);
-        assertEquals(1, body.ctes().size());
+        assertEquals(1, ast.asSelectStatement().query().ctes().size());
         body.items().set(1, SelectItem.of(Expression.identifier(null, "ranking")));
         assertEquals("WITH monthly AS (SELECT user_id, sum(amount) AS total"
                 + " FROM payments GROUP BY user_id)"

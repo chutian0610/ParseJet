@@ -1,0 +1,30 @@
+docs/superpowers/specs/2026-12-09-strict-core-untrusted-sql-boundary-design.md
+  s_09b7d0d8ca18fb::t_3aef09f19b07aa 85,104,106
+GLOSSARY.md
+  s_09b7d0d8ca18fb::t_3aef09f19b07aa 23
+docs/reference/security.md
+  s_09b7d0d8ca18fb::t_3aef09f19b07aa 70-72
+src/test/java/com/parsejet/sql/MultiStatementParsingTest.java
+  s_09b7d0d8ca18fb::t_305f0c52099d03 7-9
+  s_09b7d0d8ca18fb::t_3aef09f19b07aa 11,28-30,33,37,43-57,103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "4e5067812900dfd86b2c447613c0007060faf802",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_305f0c52099d03": 10,
+    "t_3aef09f19b07aa": 10
+  }
+}

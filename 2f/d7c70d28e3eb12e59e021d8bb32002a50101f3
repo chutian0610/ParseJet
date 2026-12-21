@@ -1,0 +1,84 @@
+docs/reference/security.md
+  s_09b7d0d8ca18fb::t_0cf446ab298650 152-155
+src/main/java/com/parsejet/sql/SqlRenderer.java
+  s_09b7d0d8ca18fb::t_50da5d6e974941 1,3-20,25-26,29-39,42-53,56,58,62-157,159,164-209,211-302,305,308-326,328
+  s_09b7d0d8ca18fb::t_71978e29409b0f 210
+src/test/java/com/parsejet/sql/PostgreSqlRoundTripTest.java
+  s_09b7d0d8ca18fb::t_6e770525141f9d 89-90
+src/test/java/com/parsejet/sql/TestResultFactory.java
+  s_09b7d0d8ca18fb::t_02490c16098670 35
+  s_09b7d0d8ca18fb::t_50da5d6e974941 4-11,21,23-34,36-52,56,58-62
+  s_09b7d0d8ca18fb::t_4fbafc047576e3 22
+  s_09b7d0d8ca18fb::t_bffd2e88421952 53-55,57
+  s_09b7d0d8ca18fb::t_f447cc3496264b 63
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_09b7d0d8ca18fb::t_50da5d6e974941 897,900,924,1138-1147
+  s_09b7d0d8ca18fb::t_4c11c92c145fc9 1148-1149
+src/test/java/com/parsejet/sql/DmlCoverageTest.java
+  s_09b7d0d8ca18fb::t_6e770525141f9d 34-35
+src/main/java/com/parsejet/sql/SqlGenerator.java
+  s_09b7d0d8ca18fb::t_50da5d6e974941 18
+src/test/java/com/parsejet/sql/StrictCoreCoverageTableTest.java
+  s_09b7d0d8ca18fb::t_6e770525141f9d 19
+docs/superpowers/specs/2026-12-09-strict-core-untrusted-sql-boundary-design.md
+  s_09b7d0d8ca18fb::t_0cf446ab298650 181-182
+src/test/java/com/parsejet/sql/AstContractTest.java
+  s_09b7d0d8ca18fb::t_6517ca408ff47e 27-28,30
+  s_09b7d0d8ca18fb::t_6e770525141f9d 99,117,137,158,178,205,218,260,274-275,315,325,336,351,361,375,388,409-410,428-429,439-440,455-456,470-471,484-485,497-498
+  s_09b7d0d8ca18fb::t_0cf446ab298650 5,8,42-77
+src/test/java/com/parsejet/sql/CteSetOperationTest.java
+  s_09b7d0d8ca18fb::t_6e770525141f9d 26-27
+src/test/java/com/parsejet/sql/MySqlRoundTripTest.java
+  s_09b7d0d8ca18fb::t_6e770525141f9d 43
+src/test/java/com/parsejet/sql/MySqlQueryFamilyTest.java
+  s_09b7d0d8ca18fb::t_ce62fb1925d2a7 4
+  s_09b7d0d8ca18fb::t_02490c16098670 7
+  s_09b7d0d8ca18fb::t_6e770525141f9d 31-34
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_09b7d0d8ca18fb::t_fe2a719bb78f17 219
+  s_09b7d0d8ca18fb::t_71978e29409b0f 160-163
+  s_09b7d0d8ca18fb::t_d2fc318b2f257c 194,218
+src/test/java/com/parsejet/sql/DmlPredicateTest.java
+  s_09b7d0d8ca18fb::t_6e770525141f9d 46-47,116,119-120,131,167
+src/test/java/com/parsejet/sql/ExpressionPrecedenceEquivalenceTest.java
+  s_09b7d0d8ca18fb::t_6e770525141f9d 71,184,211
+  s_09b7d0d8ca18fb::t_babecf88ac40b3 201
+src/test/java/com/parsejet/sql/InSubqueryTest.java
+  s_09b7d0d8ca18fb::t_6e770525141f9d 91-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "2fd7c70d28e3eb12e59e021d8bb32002a50101f3",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_02490c16098670": 15,
+    "t_0cf446ab298650": 15,
+    "t_22f9eb0f764828": 15,
+    "t_39f3cf6002157c": 15,
+    "t_3e1f978c668266": 15,
+    "t_4fbafc047576e3": 15,
+    "t_50da5d6e974941": 15,
+    "t_5b6c29bde6579c": 15,
+    "t_6517ca408ff47e": 15,
+    "t_6e770525141f9d": 15,
+    "t_71978e29409b0f": 15,
+    "t_babecf88ac40b3": 15,
+    "t_bffd2e88421952": 15,
+    "t_c96bdffd62a73c": 15,
+    "t_ce62fb1925d2a7": 15,
+    "t_d2fc318b2f257c": 15,
+    "t_f769ea8d8239e4": 15,
+    "t_fe2a719bb78f17": 15
+  }
+}

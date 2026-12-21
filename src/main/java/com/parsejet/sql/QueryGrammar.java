@@ -58,7 +58,7 @@ final class QueryGrammar {
 
         QueryBody body = parseSetOperations();
         Query query = Query.of(body);
-        query.ctes().addAll(ctes);
+        query.addAllCtes(ctes);
         return query;
     }
 
@@ -165,7 +165,7 @@ final class QueryGrammar {
                     condition = null;
                     Token column = cursor.expectIdentifier();
                     if (left instanceof Join join) {
-                        join.usingColumns().add(column.text());
+                        join.addUsingColumn(column.text());
                     }
                 } while (cursor.consume(TokenType.COMMA));
                 cursor.expect(TokenType.RIGHT_PAREN, "expected ) after USING columns");
@@ -237,7 +237,7 @@ final class QueryGrammar {
                         cursor.next();
                     }
                 }
-                query.orderBy().add(OrderItem.of(expression, direction, nullOrder));
+                query.addOrderBy(OrderItem.of(expression, direction, nullOrder));
             } while (cursor.consume(TokenType.COMMA));
         }
         if (cursor.current().isKeyword("LIMIT")) {

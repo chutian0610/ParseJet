@@ -30,7 +30,7 @@ public final class OrderItem {
         return Optional.ofNullable(nullOrder);
     }
 
-    public void expression(Expression expression) {
+    void expression(Expression expression) {
         require(expression, "expression");
         this.expression = expression;
     }

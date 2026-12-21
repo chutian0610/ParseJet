@@ -42,7 +42,16 @@ public final class Join extends Relation {
     }
 
     public List<String> usingColumns() {
-        return usingColumns;
+        return List.copyOf(usingColumns);
+    }
+
+    public void addUsingColumn(String column) {
+        usingColumns.add(AstRequirements.required(column, "column"));
+    }
+
+    public void addAllUsingColumns(List<String> newColumns) {
+        AstRequirements.requiredList(newColumns, "columns");
+        newColumns.forEach(this::addUsingColumn);
     }
 
     public void left(Relation left) {

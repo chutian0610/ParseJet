@@ -30,7 +30,18 @@ public final class WindowSpecification {
     }
 
     public List<OrderItem> orderBy() {
-        return orderBy;
+        return List.copyOf(orderBy);
+    }
+
+    public void addOrderBy(OrderItem orderItem) {
+        AstRequirements.required(orderItem, "orderItem");
+        attachOrderExpression(orderItem);
+        orderBy.add(orderItem);
+    }
+
+    public void addAllOrderBy(List<OrderItem> newOrderItems) {
+        AstRequirements.requiredList(newOrderItems, "orderItems");
+        newOrderItems.forEach(this::addOrderBy);
     }
 
     public String referencedName() {
@@ -47,6 +58,9 @@ public final class WindowSpecification {
             OwnershipPolicy.validateParentless(expression);
             expression.attach(owner);
         }
+        for (OrderItem orderItem : orderBy) {
+            attachOrderExpression(orderItem);
+        }
     }
 
     void setPartitionBy(int index, Expression expression) {
@@ -62,7 +76,44 @@ public final class WindowSpecification {
         }
     }
 
+    void setOrderBy(int index, OrderItem orderItem) {
+        AstRequirements.required(orderItem, "orderItem");
+        if (index < 0 || index >= orderBy.size()) {
+            throw new IndexOutOfBoundsException(index);
+        }
+        OwnershipPolicy.validateParentless(orderItem.expression());
+        OwnershipPolicy.detach(orderBy.get(index).expression());
+        attachOrderExpression(orderItem);
+        orderBy.set(index, orderItem);
+    }
+
+    private void attachOrderExpression(OrderItem orderItem) {
+        OwnershipPolicy.validateParentless(orderItem.expression());
+        if (owner != null) {
+            orderItem.expression().attach(owner);
+        }
+    }
+
     List<Expression> partitionByList() {
         return partitionBy;
+    }
+
+    List<OrderItem> orderByList() {
+        return orderBy;
+    }
+
+    void replaceOrderExpression(Expression child, Expression replacement) {
+        AstRequirements.required(replacement, "expression");
+        for (int index = 0; index < orderBy.size(); index++) {
+            OrderItem orderItem = orderBy.get(index);
+            if (orderItem.expression() == child) {
+                OwnershipPolicy.validateParentless(replacement);
+                OwnershipPolicy.detach(child);
+                orderItem.expression(replacement);
+                attachOrderExpression(orderItem);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("expression is not a direct child");
     }
 }

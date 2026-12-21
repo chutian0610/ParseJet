@@ -253,7 +253,7 @@ final class ExpressionGrammar {
                     direction = cursor.current().text().toUpperCase(java.util.Locale.ROOT);
                     cursor.next();
                 }
-                window.orderBy().add(OrderItem.of(expression, direction, null));
+                window.addOrderBy(OrderItem.of(expression, direction, null));
             } while (cursor.consume(TokenType.COMMA));
         }
         return window;

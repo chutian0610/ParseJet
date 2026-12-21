@@ -329,6 +329,14 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
                     }
                 }
             }
+            if (window != null) {
+                for (OrderItem orderItem : window.orderByList()) {
+                    if (orderItem.expression() == child) {
+                        window.replaceOrderExpression(child, replacement);
+                        return;
+                    }
+                }
+            }
             throw new IllegalArgumentException("expression is not a direct child");
         }
     }

@@ -258,7 +258,7 @@ Query QueryExpression() :
       quantifier = null;
     }
   )*
-  [ order = OrderBy() { query.orderBy().addAll(order); } ]
+  [ order = OrderBy() { query.addAllOrderBy(order); } ]
   [ Limit(query) ]
   { return query; }
 }
@@ -272,7 +272,7 @@ Query QueryStart() :
   body = Select()
   {
     query = Query.of(body);
-    query.ctes().addAll(ctes);
+    query.addAllCtes(ctes);
     return query;
   }
 }
@@ -508,7 +508,7 @@ WindowSpecification Window() :
     [ <PARTITION> <BY> expression = Expression() { window.addPartitionBy(expression); }
       ( <COMMA> expression = Expression() { window.addPartitionBy(expression); } )*
     ]
-    [ order = OrderBy() { window.orderBy().addAll(order); } ]
+    [ order = OrderBy() { window.addAllOrderBy(order); } ]
     <RPAREN>
   )
   { return window; }

@@ -115,7 +115,8 @@ class GenerationResultTest {
         ((InsertStatement) insertValuesAndQuery.asStatement()).query(Query.of(SelectBody.of(false)));
         Ast nullCte = assertInstanceOf(Ast.class,
                 SqlParser.postgreSql18().parseSingle("SELECT 1"));
-        nullCte.asSelectStatement().query().ctes().add(null);
+        assertThrows(IllegalArgumentException.class, () -> nullCte
+                .asSelectStatement().query().addCte(null));
         Ast update = new Ast(Dialect.POSTGRESQL_18,
                 UpdateStatement.of(Table.of("account", null)));
         assertThrows(IllegalArgumentException.class, () -> ((UpdateStatement) update
@@ -133,8 +134,6 @@ class GenerationResultTest {
                 Arguments.arguments(insertValuesAndQuery,
                         "insert must define either VALUES rows or a source query",
                         List.of("ast", "statement.insert", "values-or-query")),
-                Arguments.arguments(nullCte, "CTE must have a query",
-                        List.of("ast", "statement.select", "query", "query.ctes[0]")),
                 Arguments.arguments(update, "assignment list must not be empty",
                         List.of("ast", "statement.update", "assignments")));
     }

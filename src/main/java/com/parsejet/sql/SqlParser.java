@@ -23,8 +23,6 @@ import com.parsejet.sql.SqlLexer.Lexer;
 import com.parsejet.sql.SqlLexer.ParseException;
 import com.parsejet.sql.SqlLexer.Token;
 import com.parsejet.sql.SqlLexer.TokenType;
-import com.parsejet.sql.SqlStatementScanner.StatementBounds;
-import com.parsejet.sql.SqlStatementScanner.UnsupportedStatement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -58,33 +56,53 @@ public final class SqlParser {
             return error(sql, ParseErrorKind.RESOURCE_LIMIT, 0,
                     "input exceeds maximum supported length");
         }
-        ParseError unsupportedStatement = unsupportedStatementError(
-                sql, statementScanner.scanStatementBounds(sql, 0), 0);
+        SqlStatementScanner.StatementScanResult scan = statementScanner.scanAll(sql);
+        if (scan instanceof SqlStatementScanner.StatementScanResult.Failure failure) {
+            return failure.error();
+        }
+        SqlStatementScanner.StatementScanResult.Success success =
+                (SqlStatementScanner.StatementScanResult.Success) scan;
+        if (success.plans().isEmpty()) {
+            return error(sql, ParseErrorKind.SYNTAX, 0, "empty statement");
+        }
+        SqlStatementScanner.StatementPlan plan = success.plans().get(0);
+        if (success.plans().size() > 1) {
+            return error(sql, ParseErrorKind.SYNTAX,
+                    success.plans().get(1).startOffset(),
+                    "single statement parser rejects additional statements", 0);
+        }
+        ParseError unsupportedStatement = unsupportedStatementError(sql, plan, 0);
         if (unsupportedStatement != null) {
             return unsupportedStatement;
         }
-        Parser parser = new Parser(new Lexer(sql, dialect), dialect, options.maxNestingDepth());
+        int parseEnd = plan.terminatorOffset() >= 0 ? plan.terminatorOffset() : sql.length();
+        Parser parser = new Parser(new Lexer(sql.substring(plan.startOffset(), parseEnd), dialect),
+                dialect, options.maxNestingDepth());
         try {
             Statement statement = parser.parseStatement();
             if (parser.current().type() != TokenType.END
                     && parser.current().type() != TokenType.SEMICOLON) {
-                return error(sql, ParseErrorKind.SYNTAX, parser.current().offset(), "unexpected token");
+                return error(sql, ParseErrorKind.SYNTAX,
+                        plan.startOffset() + parser.current().offset(), "unexpected token");
             }
             Token terminator = parser.next();
             if (terminator.type() != TokenType.END) {
                 if (terminator.type() == TokenType.SEMICOLON) {
                     Token extra = parser.peek();
                     if (extra.type() != TokenType.END) {
-                        return error(sql, ParseErrorKind.SYNTAX, extra.offset(),
+                        return error(sql, ParseErrorKind.SYNTAX,
+                                plan.startOffset() + extra.offset(),
                                 "single statement parser rejects additional statements");
                     }
                 } else {
-                    return error(sql, ParseErrorKind.SYNTAX, terminator.offset(), "unexpected token");
+                    return error(sql, ParseErrorKind.SYNTAX,
+                            plan.startOffset() + terminator.offset(), "unexpected token");
                 }
             }
             return new Ast(dialect, statement);
         } catch (ParseException exception) {
-            return error(sql, exception.kind, exception.offset, exception.reason);
+            return error(sql, exception.kind, plan.startOffset() + exception.offset,
+                    exception.reason);
         }
     }
 
@@ -100,57 +118,37 @@ public final class SqlParser {
                     "input exceeds maximum supported length", 0);
         }
 
+        SqlStatementScanner.StatementScanResult scan = statementScanner.scanAll(sql);
+        if (scan instanceof SqlStatementScanner.StatementScanResult.Failure failure) {
+            return failure.error();
+        }
+        SqlStatementScanner.StatementScanResult.Success success =
+                (SqlStatementScanner.StatementScanResult.Success) scan;
+
         List<ParsedStatement> statements = new ArrayList<>();
-        int offset = 0;
-        int statementIndex = 0;
-        while (offset <= sql.length()) {
-            StatementBounds bounds;
-            try {
-                bounds = statementScanner.scanStatementBounds(sql, offset);
-            } catch (ParseException exception) {
-                return error(sql, exception.kind, offset + exception.offset,
-                        exception.reason, statementIndex);
-            }
-            if (bounds.startOffset() < 0) {
-                if (bounds.terminatorOffset() < 0) {
-                    if (statementIndex == 0) {
-                        return error(sql, ParseErrorKind.SYNTAX,
-                            statementScanner.emptyStatementOffset(sql, offset),
-                            "empty statement", statementIndex);
-                    }
-                    break;
-                }
-                return error(sql, ParseErrorKind.SYNTAX,
-                    statementScanner.emptyStatementOffset(sql, offset),
-                    "empty statement", statementIndex);
-            }
+        for (int statementIndex = 0; statementIndex < success.plans().size(); statementIndex++) {
+            SqlStatementScanner.StatementPlan plan = success.plans().get(statementIndex);
             if (statementIndex >= options.maxStatements()) {
-                return error(sql, ParseErrorKind.RESOURCE_LIMIT, bounds.startOffset(),
+                return error(sql, ParseErrorKind.RESOURCE_LIMIT, plan.startOffset(),
                         "statement count exceeds maximum supported", statementIndex);
             }
-            ParseError unsupportedStatement = unsupportedStatementError(sql, bounds, statementIndex);
+            ParseError unsupportedStatement = unsupportedStatementError(sql, plan, statementIndex);
             if (unsupportedStatement != null) {
                 return unsupportedStatement;
             }
 
             try {
-                Ast ast = parseStatementAt(sql.substring(bounds.startOffset(), bounds.endOffset()),
+                Ast ast = parseStatementAt(plan.statementText(),
                         options.maxNestingDepth());
                 statements.add(new ParsedStatement(
                         statementIndex,
                         ast,
-                        bounds.startOffset(),
-                        bounds.endOffset()));
+                        plan.startOffset(),
+                        plan.endOffset()));
             } catch (ParseException exception) {
-                return error(sql, exception.kind, bounds.startOffset() + exception.offset,
+                return error(sql, exception.kind, plan.startOffset() + exception.offset,
                         exception.reason, statementIndex);
             }
-
-            statementIndex++;
-            if (bounds.terminatorOffset() < 0) {
-                break;
-            }
-            offset = bounds.terminatorOffset() + 1;
         }
         return new MultiStatementAst(statements);
     }
@@ -173,19 +171,19 @@ public final class SqlParser {
         return new Ast(dialect, statement);
     }
 
-    private ParseError unsupportedStatementError(String sql, StatementBounds bounds, int statementIndex) {
-        UnsupportedStatement statement = statementScanner.classifyUnsupportedStatement(sql, bounds);
-        if (statement == null) {
+    private ParseError unsupportedStatementError(
+            String sql, SqlStatementScanner.StatementPlan plan, int statementIndex) {
+        if (plan.unsupportedFamily() == null) {
             return null;
         }
         return new ParseError(
                 sql,
                 ParseErrorKind.UNSUPPORTED_STATEMENT,
-                statement.offset(),
-                statement.family() + " statements are not supported by the strict core",
-                bounds.endOffset(),
+                plan.unsupportedOffset(),
+                plan.unsupportedFamily() + " statements are not supported by the strict core",
+                plan.endOffset(),
                 statementIndex,
-                statement.family());
+                plan.unsupportedFamily());
     }
 
     private static <T> T requireRequired(T value, String name) {

@@ -20,7 +20,12 @@ class PgGenericOperatorTest {
             "SELECT a | b, SELECT a | b",
             "SELECT a # b, SELECT a # b",
             "SELECT a << b, SELECT a << b",
-            "SELECT a >> b, SELECT a >> b"
+            "SELECT a >> b, SELECT a >> b",
+            "SELECT a ~ b, SELECT a ~ b",
+            "SELECT a !~ b, SELECT a !~ b",
+            "SELECT a @> b, SELECT a @> b",
+            "SELECT a && b, SELECT a && b",
+            "SELECT a -|- b, SELECT a -|- b"
     })
     void pgGenericOperatorsRoundTrip(String input, String expected) {
         var parser = SqlParser.postgreSql18();
@@ -40,6 +45,29 @@ class PgGenericOperatorTest {
         ast = assertInstanceOf(Ast.class,
                 parser.parseSingle("SELECT data #>> '{a,b}'"));
         assertEquals("SELECT data #>> '{a,b}'",
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
+    }
+
+    @Test
+    void caseInsensitiveRegexOperatorsRoundTrip() {
+        var parser = SqlParser.postgreSql18();
+        var ast = assertInstanceOf(Ast.class,
+                parser.parseSingle("SELECT name ~* 'pattern'"));
+        assertEquals("SELECT name ~* 'pattern'",
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
+
+        ast = assertInstanceOf(Ast.class,
+                parser.parseSingle("SELECT name !~* 'pattern'"));
+        assertEquals("SELECT name !~* 'pattern'",
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
+    }
+
+    @Test
+    void containmentOperatorsRoundTrip() {
+        var parser = SqlParser.postgreSql18();
+        var ast = assertInstanceOf(Ast.class,
+                parser.parseSingle("SELECT range <@ other_range"));
+        assertEquals("SELECT range <@ other_range",
                 TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
     }
 
@@ -76,7 +104,8 @@ class PgGenericOperatorTest {
     void mysqlRejectsPgGenericOperators() {
         var parser = SqlParser.mySql84();
 
-        for (String operator : List.of("&", "|", "<<", ">>", "->", "->>")) {
+        for (String operator : List.of("&", "|", "<<", ">>", "->", "->>",
+                "~", "!~", "@>", "&&", "-|-")) {
             var result = parser.parseSingle("SELECT a " + operator + " b");
             var error = assertInstanceOf(ParseError.class, result);
             assertEquals(ParseErrorKind.UNSUPPORTED_CONSTRUCT, error.kind());

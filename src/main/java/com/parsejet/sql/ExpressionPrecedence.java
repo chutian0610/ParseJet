@@ -32,6 +32,7 @@ public enum ExpressionPrecedence {
             case "=", "<>", "!=", "<", "<=", ">", ">=" -> PREDICATE;
             case "||" -> PIPES;
             case "&", "|", "#", "<<", ">>", "->", "->>", "#>", "#>>" -> PG_GENERIC;
+            case "~", "~*", "!~", "!~*", "@>", "<@", "&&", "-|-" -> PG_GENERIC;
             case "+", "-" -> ADDITIVE;
             case "*", "/", "%" -> MULTIPLICATIVE;
             default -> UNKNOWN;

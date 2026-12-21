@@ -853,7 +853,13 @@ public final class SqlParser {
                     || token.type() == TokenType.HASH || token.type() == TokenType.SHIFT_LEFT
                     || token.type() == TokenType.SHIFT_RIGHT || token.type() == TokenType.JSON_ARROW
                     || token.type() == TokenType.JSON_ARROW_TEXT || token.type() == TokenType.HASH_ARROW
-                    || token.type() == TokenType.HASH_ARROW_TEXT) {
+                    || token.type() == TokenType.HASH_ARROW_TEXT || token.type() == TokenType.TILDE
+                    || token.type() == TokenType.TILDE_MATCH_CI
+                    || token.type() == TokenType.TILDE_NOT_MATCH
+                    || token.type() == TokenType.TILDE_NOT_MATCH_CI
+                    || token.type() == TokenType.AT_ARROW_RIGHT || token.type() == TokenType.AT_LESS_THAN
+                    || token.type() == TokenType.DOUBLE_AMPERSAND
+                    || token.type() == TokenType.ADJACENT) {
                 if (dialect != Dialect.POSTGRESQL_18) {
                     throw new ParseException(token.offset(),
                             token.text() + " operator is only supported by PostgreSQL",

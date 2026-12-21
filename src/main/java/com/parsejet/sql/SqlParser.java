@@ -645,6 +645,11 @@ public final class SqlParser {
                 next();
                 return parseExpression(ExpressionPrecedence.SIGN.prefixOperandBinding());
             }
+            if (current.type() == TokenType.TILDE) {
+                next();
+                return Expression.unary("~", parseExpression(
+                        ExpressionPrecedence.SIGN.prefixOperandBinding()));
+            }
             return parsePrimary();
         }
 
@@ -843,6 +848,20 @@ public final class SqlParser {
                 String arithmeticOperator = token.text();
                 return binding(ExpressionPrecedence.ADDITIVE,
                         (left, right) -> Expression.binary(left, arithmeticOperator, right));
+            }
+            if (token.type() == TokenType.AMPERSAND || token.type() == TokenType.PIPE
+                    || token.type() == TokenType.HASH || token.type() == TokenType.SHIFT_LEFT
+                    || token.type() == TokenType.SHIFT_RIGHT || token.type() == TokenType.JSON_ARROW
+                    || token.type() == TokenType.JSON_ARROW_TEXT || token.type() == TokenType.HASH_ARROW
+                    || token.type() == TokenType.HASH_ARROW_TEXT) {
+                if (dialect != Dialect.POSTGRESQL_18) {
+                    throw new ParseException(token.offset(),
+                            token.text() + " operator is only supported by PostgreSQL",
+                            ParseErrorKind.UNSUPPORTED_CONSTRUCT);
+                }
+                String pgOperator = token.text();
+                return binding(ExpressionPrecedence.PG_GENERIC,
+                        (left, right) -> Expression.binary(left, pgOperator, right));
             }
             if (token.type() == TokenType.STAR || token.type() == TokenType.SLASH || token.type() == TokenType.PERCENT) {
                 return binding(ExpressionPrecedence.MULTIPLICATIVE,

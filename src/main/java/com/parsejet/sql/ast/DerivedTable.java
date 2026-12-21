@@ -28,12 +28,6 @@ public final class DerivedTable extends Relation {
         this.alias = alias;
     }
 
-    @Override
-    public String generate() {
-        String sql = "(" + query.generate() + ")";
-        return alias == null ? sql : sql + " AS " + alias;
-    }
-
     private static void require(Object value, String name) {
         AstRequirements.required(value, name);
     }

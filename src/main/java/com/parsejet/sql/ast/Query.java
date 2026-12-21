@@ -53,24 +53,6 @@ public final class Query {
         this.offset = offset;
     }
 
-    public String generate() {
-        StringBuilder sql = new StringBuilder();
-        if (!ctes.isEmpty()) {
-            sql.append("WITH ").append(SqlText.joinMap(ctes)).append(" ");
-        }
-        sql.append(body.generate());
-        if (!orderBy.isEmpty()) {
-            sql.append(" ORDER BY ").append(SqlText.joinOrders(orderBy));
-        }
-        if (limit != null) {
-            sql.append(" LIMIT ").append(limit.generate());
-        }
-        if (offset != null) {
-            sql.append(" OFFSET ").append(offset.generate());
-        }
-        return sql.toString();
-    }
-
     private static void require(Object value, String name) {
         AstRequirements.required(value, name);
     }

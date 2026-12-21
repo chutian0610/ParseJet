@@ -11,8 +11,6 @@ public abstract class Expression {
     Expression() {
     }
 
-    public abstract String generate();
-
     public Optional<Expression> parent() {
         return Optional.ofNullable(parent);
     }
@@ -31,43 +29,6 @@ public abstract class Expression {
 
     protected void attach(Expression parent) {
         this.parent = parent;
-    }
-
-    ExpressionPrecedence precedence() {
-        if (this instanceof Binary binary) {
-            return ExpressionPrecedence.forBinaryOperator(binary.operator);
-        }
-        if (this instanceof Unary unary) {
-            return ExpressionPrecedence.forUnaryOperator(unary.operator);
-        }
-        if (this instanceof Predicate) {
-            return ExpressionPrecedence.PREDICATE;
-        }
-        return ExpressionPrecedence.PRIMARY;
-    }
-
-    static String join(List<Expression> expressions) {
-        return String.join(", ", expressions.stream().map(Expression::renderArgument).toList());
-    }
-
-    private String renderArgument() {
-        return isStar() ? "*" : generate();
-    }
-
-    private static String renderOperand(Expression operand, ExpressionPrecedence parent, boolean groupEqual) {
-        String sql = operand.generate();
-        ExpressionPrecedence child = operand.precedence();
-        if (child == ExpressionPrecedence.PRIMARY) {
-            return sql;
-        }
-        if (child.groupsForRender(parent, groupEqual)) {
-            return "(" + sql + ")";
-        }
-        return sql;
-    }
-
-    protected boolean isStar() {
-        return false;
     }
 
     public static Expression numericLiteral(String value) {
@@ -196,6 +157,10 @@ public abstract class Expression {
         QuoteStyle(char character) {
             this.character = character;
         }
+
+        public char character() {
+            return character;
+        }
     }
 
     private static <T> T required(T value, String name) {
@@ -226,25 +191,8 @@ public abstract class Expression {
         }
 
         public void setValue(String value) {
-        required(value, "value");
+            required(value, "value");
             this.value = value;
-        }
-
-        @Override
-        public String generate() {
-            return switch (style) {
-                case NUMERIC, BOOLEAN, NULL -> value;
-                case STRING -> quote == null
-                        ? value
-                        : quote.character + escape(value, quote) + quote.character;
-            };
-        }
-
-        private String escape(String value, QuoteStyle quote) {
-            return switch (quote) {
-                case SINGLE -> value.replace("\\", "\\\\").replace("'", "\\'");
-                case DOUBLE -> value.replace("\\", "\\\\").replace("\"", "\\\"");
-            };
         }
 
         private enum Style {
@@ -267,14 +215,10 @@ public abstract class Expression {
         }
 
         public void setLexicalForm(String lexicalForm) {
-        required(lexicalForm, "lexicalForm");
-        this.lexicalForm = lexicalForm;
+            required(lexicalForm, "lexicalForm");
+            this.lexicalForm = lexicalForm;
         }
 
-        @Override
-        public String generate() {
-            return lexicalForm;
-        }
     }
 
     public static final class Identifier extends Expression {
@@ -305,16 +249,6 @@ public abstract class Expression {
             return Optional.ofNullable(quote);
         }
 
-        @Override
-        protected boolean isStar() {
-            return "*".equals(name);
-        }
-
-        @Override
-        public String generate() {
-            String quotedName = quote == null ? name : quote + name + quote;
-            return qualifier == null ? quotedName : qualifier + "." + quotedName;
-        }
     }
 
     public static final class Function extends Expression {
@@ -340,14 +274,6 @@ public abstract class Expression {
             return Optional.ofNullable(window);
         }
 
-        @Override
-        public String generate() {
-            String sql = name + "(" + join(arguments) + ")";
-            if (window != null) {
-                sql += " OVER " + WindowText.render(window);
-            }
-            return sql;
-        }
     }
 
     public static final class Cast extends Expression {
@@ -382,10 +308,6 @@ public abstract class Expression {
             }
         }
 
-        @Override
-        public String generate() {
-            return "CAST(" + operand.generate() + " AS " + typeName + ")";
-        }
     }
 
     public static final class Case extends Expression {
@@ -419,21 +341,6 @@ public abstract class Expression {
             this.defaultValue = defaultValue;
         }
 
-        @Override
-        public String generate() {
-            StringBuilder sql = new StringBuilder("CASE ");
-            if (operand != null) {
-                sql.append(operand.generate()).append(" ");
-            }
-            for (WhenClause clause : whenClauses) {
-                sql.append("WHEN ").append(clause.condition().generate())
-                        .append(" THEN ").append(clause.result().generate()).append(" ");
-            }
-            if (defaultValue != null) {
-                sql.append("ELSE ").append(defaultValue.generate()).append(" ");
-            }
-            return sql.append("END").toString();
-        }
     }
 
     public static final class Subquery extends Expression {
@@ -447,10 +354,6 @@ public abstract class Expression {
             return query;
         }
 
-        @Override
-        public String generate() {
-            return "(" + query.generate() + ")";
-        }
     }
 
     public static final class Unary extends Expression {
@@ -487,18 +390,6 @@ public abstract class Expression {
             }
         }
 
-        @Override
-        public String generate() {
-            ExpressionPrecedence precedence = precedence();
-            if (precedence == ExpressionPrecedence.NOT) {
-                return operator + " " + renderOperand(operand, precedence, false);
-            }
-            String sql = renderOperand(operand, precedence, true);
-            if (operator.equals("-") && sql.startsWith("-")) {
-                return "-(" + sql + ")";
-            }
-            return operator + sql;
-        }
     }
 
     public static final class Binary extends Expression {
@@ -551,12 +442,6 @@ public abstract class Expression {
             }
         }
 
-        @Override
-        public String generate() {
-            ExpressionPrecedence precedence = precedence();
-            return renderOperand(left, precedence, false) + " " + operator + " "
-                    + renderOperand(right, precedence, true);
-        }
     }
 
     public static final class Predicate extends Expression {
@@ -619,22 +504,5 @@ public abstract class Expression {
             operand.attach(this);
         }
 
-        @Override
-        public String generate() {
-            String left = renderOperand(operand, ExpressionPrecedence.PREDICATE, false);
-            String not = negated ? " NOT" : "";
-            return switch (predicateShape) {
-                case IN -> left + not + " IN ("
-                        + (subquery == null ? join(values) : subquery.generate()) + ")";
-                case BETWEEN -> left + not + " BETWEEN "
-                        + renderOperand(values.get(0), ExpressionPrecedence.PREDICATE, false)
-                        + " AND " + renderOperand(values.get(1), ExpressionPrecedence.PREDICATE, false);
-                case LIKE -> left + not + " LIKE "
-                        + renderOperand(values.get(0), ExpressionPrecedence.PREDICATE, false);
-                case IS_NULL -> left + " IS " + (negated ? "NOT NULL" : "NULL");
-                case COMPARISON -> throw new IllegalStateException(
-                        "comparisons are represented by Binary expressions");
-            };
-        }
     }
 }

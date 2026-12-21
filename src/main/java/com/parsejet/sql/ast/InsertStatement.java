@@ -50,21 +50,6 @@ public final class InsertStatement implements Statement {
         returning.addAll(expressions);
     }
 
-    @Override
-    public String generate() {
-        StringBuilder sql = new StringBuilder("INSERT INTO ").append(table.generate());
-        if (!columns.isEmpty()) {
-            sql.append(" (").append(String.join(", ", columns)).append(")");
-        }
-        if (!values.isEmpty()) {
-            sql.append(" VALUES ").append(String.join(", ", values.stream()
-                    .map(row -> "(" + Expression.join(row) + ")").toList()));
-        } else if (query != null) {
-            sql.append(" ").append(query.generate());
-        }
-        return SqlText.appendReturning(sql, returning);
-    }
-
     private static void require(Object value, String name) {
         AstRequirements.required(value, name);
     }

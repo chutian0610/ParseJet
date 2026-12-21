@@ -35,17 +35,6 @@ public final class OrderItem {
         this.expression = expression;
     }
 
-    public String generate() {
-        String sql = expression.generate();
-        if (direction != null) {
-            sql += " " + direction;
-        }
-        if (nullOrder != null) {
-            sql += " NULLS " + nullOrder;
-        }
-        return sql;
-    }
-
     private static void require(Object value, String name) {
         AstRequirements.required(value, name);
     }

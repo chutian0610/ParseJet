@@ -28,11 +28,6 @@ public final class Table extends Relation {
         this.alias = alias;
     }
 
-    @Override
-    public String generate() {
-        return alias == null ? name : name + " AS " + alias;
-    }
-
     private static void require(Object value, String name) {
         AstRequirements.required(value, name);
     }

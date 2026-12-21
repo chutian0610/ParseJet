@@ -15,7 +15,7 @@ public final class SqlGenerator {
         if (error != null) {
             return error;
         }
-        return new GeneratedSql(statement.generate());
+        return new GeneratedSql(SqlRenderer.render(statement));
     }
 
 }

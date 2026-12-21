@@ -46,12 +46,6 @@ public final class SetOperation extends QueryBody {
         this.right = right;
     }
 
-    @Override
-    public String generate() {
-        String quantifierText = quantifier == null ? "" : " " + quantifier;
-        return left.generate() + " " + operator + quantifierText + " " + right.generate();
-    }
-
     private static void require(Object value, String name) {
         AstRequirements.required(value, name);
     }

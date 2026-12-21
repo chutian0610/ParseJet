@@ -59,13 +59,4 @@ public final class SelectItem {
         this.alias = alias;
     }
 
-    public String generate() {
-        if (isStar()) {
-            String qualifierText = String.join(".", starQualifiers);
-            return starQualifiers.isEmpty() ? "*" : qualifierText + ".*";
-        }
-        String expressionText = expression.generate();
-        return alias == null ? expressionText : expressionText + " AS " + alias;
-    }
-
 }

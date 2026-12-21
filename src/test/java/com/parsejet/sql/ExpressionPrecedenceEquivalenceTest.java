@@ -68,7 +68,7 @@ class ExpressionPrecedenceEquivalenceTest {
     }
 
     private static void assertStructuralRoundTrip(SqlParser parser, Expression expected) {
-        String sql = "SELECT * FROM t WHERE " + expected.generate();
+        String sql = "SELECT * FROM t WHERE " + TestResultFactory.expression(expected);
         Ast ast = assertInstanceOf(Ast.class, parser.parseSingle(sql), sql);
         SelectBody select = assertInstanceOf(SelectBody.class, ast.asSelectStatement().query().body(), sql);
         Expression parsed = select.where().orElseThrow();
@@ -181,7 +181,7 @@ class ExpressionPrecedenceEquivalenceTest {
             return "literal:" + literal.lexicalForm();
         }
         if (expression instanceof Expression.Literal literal) {
-            return "literal:" + literal.generate();
+            return "literal:" + TestResultFactory.expression(literal);
         }
         if (expression instanceof Expression.Identifier identifier) {
             return "identifier:" + identifier.qualifier().orElse("") + ":" + identifier.name();
@@ -198,7 +198,7 @@ class ExpressionPrecedenceEquivalenceTest {
             for (Expression value : predicate.values()) {
                 values.add(structure(value));
             }
-            String subquery = predicate.subquery().map(Query::generate).orElse("");
+            String subquery = predicate.subquery().map(TestResultFactory::query).orElse("");
             return "predicate:" + predicate.kind() + ":" + predicate.negated() + "["
                     + structure(predicate.operand()) + ",values[" + values + "],subquery[" + subquery + "]]";
         }
@@ -208,7 +208,7 @@ class ExpressionPrecedenceEquivalenceTest {
                 arguments.add(structure(argument));
             }
             return "function:" + function.name() + "[" + arguments + "],generated["
-                    + function.generate() + "]";
+                    + TestResultFactory.expression(function) + "]";
         }
         if (expression instanceof Expression.Cast cast) {
             return "cast:" + cast.typeName() + "[" + structure(cast.operand()) + "]";

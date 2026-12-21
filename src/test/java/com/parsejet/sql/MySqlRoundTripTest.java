@@ -40,7 +40,7 @@ class MySqlRoundTripTest {
         Expression where = selectBody.items().get(0).expression();
         assertEquals("`order`", ((Expression.Identifier) where).qualifier().orElseThrow());
         assertEquals("`order`.name = \"it's O'Neill\\\\t\"",
-                selectBody.where().orElseThrow().generate());
+                TestResultFactory.expression(selectBody.where().orElseThrow()));
     }
 
     @Test

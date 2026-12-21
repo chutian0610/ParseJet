@@ -23,8 +23,8 @@ class CteSetOperationTest {
 
             assertEquals(List.of("c"), query.ctes().stream().map(Cte::name).toList());
             assertEquals(sql, TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
-            assertEquals(sql, query.generate());
-            assertEquals("SELECT id FROM c", body.generate());
+            assertEquals(sql, TestResultFactory.query(query));
+            assertEquals("SELECT id FROM c", TestResultFactory.queryBody(body));
         }
     }
 

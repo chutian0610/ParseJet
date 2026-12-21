@@ -351,13 +351,16 @@ final class GenerationValidator {
             return validateExpression(dialect, cast.operand(), append(path, "cast.operand"));
         }
         if (expression instanceof Expression.Case caseExpression) {
-            if (caseExpression.whenClauses().isEmpty()
-                    || caseExpression.whenClauses().contains(null)) {
+            if (caseExpression.whenClauses().isEmpty()) {
                 return error(dialect, append(path, "whenClauses"),
                         "CASE must define WHEN clauses");
             }
             for (int index = 0; index < caseExpression.whenClauses().size(); index++) {
                 Expression.WhenClause clause = caseExpression.whenClauses().get(index);
+                if (clause == null) {
+                    return error(dialect, indexed(path, "whenClauses", index),
+                            "WHEN clause must not be null");
+                }
                 GenerationError error = validateExpression(
                         dialect, clause.condition(), indexed(path, "whenClauses", index));
                 if (error != null) {

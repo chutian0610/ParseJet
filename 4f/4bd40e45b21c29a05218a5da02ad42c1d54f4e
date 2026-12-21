@@ -1,0 +1,62 @@
+src/main/java/com/parsejet/sql/SqlLexer.java
+  s_09b7d0d8ca18fb::t_3dff1e4fc8421b 89-96
+  s_09b7d0d8ca18fb::t_c7c134df22715d 108-135
+  s_09b7d0d8ca18fb::t_ddbfde0e18a17b 47-52
+  s_09b7d0d8ca18fb::t_0b3be554e7be5e 542-551
+  s_09b7d0d8ca18fb::t_bd1318485d0c45 173-180
+GLOSSARY.md
+  s_09b7d0d8ca18fb::t_374080f0a78521 27
+src/main/java/com/parsejet/sql/ExpressionPrecedence.java
+  s_09b7d0d8ca18fb::t_728b1486fb6745 55,88-89
+  s_09b7d0d8ca18fb::t_92f6ba38f89dcd 34
+  s_09b7d0d8ca18fb::t_7f9e2efe37ae49 15-20
+src/test/java/com/parsejet/sql/PgGenericOperatorTest.java
+  s_09b7d0d8ca18fb::t_26716ead1ea227 29,53,63,71-72
+  s_09b7d0d8ca18fb::t_3b8b200a9097c0 30-43
+  s_09b7d0d8ca18fb::t_201d25f8d31e76 17-23
+  s_09b7d0d8ca18fb::t_f6658ceb8fd184 50,52
+  s_09b7d0d8ca18fb::t_4d7b5afa651483 79
+  s_09b7d0d8ca18fb::t_28e77b13d9207e 1-16,24-28,44-49,51,54-62,64-70,73-78,80-87
+src/main/java/com/parsejet/sql/SqlParser.java
+  s_09b7d0d8ca18fb::t_af890e389f8690 852-856,863,865
+  s_09b7d0d8ca18fb::t_408eb1f0abf247 857-861
+  s_09b7d0d8ca18fb::t_846e4a667514b9 648-652
+  s_09b7d0d8ca18fb::t_9d30047f4d2ba3 862,864
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "4f4bd40e45b21c29a05218a5da02ad42c1d54f4e",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0b3be554e7be5e": 40,
+    "t_201d25f8d31e76": 40,
+    "t_26716ead1ea227": 40,
+    "t_28e77b13d9207e": 40,
+    "t_374080f0a78521": 40,
+    "t_3b8b200a9097c0": 40,
+    "t_3dff1e4fc8421b": 40,
+    "t_408eb1f0abf247": 40,
+    "t_4d7b5afa651483": 40,
+    "t_728b1486fb6745": 40,
+    "t_7f9e2efe37ae49": 40,
+    "t_846e4a667514b9": 40,
+    "t_92f6ba38f89dcd": 40,
+    "t_9d30047f4d2ba3": 40,
+    "t_af890e389f8690": 40,
+    "t_bd1318485d0c45": 40,
+    "t_c7c134df22715d": 40,
+    "t_ddbfde0e18a17b": 40,
+    "t_f6658ceb8fd184": 40
+  }
+}

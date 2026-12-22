@@ -162,6 +162,10 @@ Generation rejects null ASTs with `IllegalArgumentException`, returns a stable
 not emit SQL in those cases. `constructPath()` is unmodifiable and describes
 the failing AST area without depending on parser internals.
 
+Dialect clause checks run before structural traversal. A clause the selected
+dialect does not support therefore wins over a later structural failure; all
+other failures use the same structured `GenerationError` contract.
+
 Dialect-sensitive literal forms are preserved during generation so the parser's
 lexical interpretation and the generated SQL stay consistent.
 

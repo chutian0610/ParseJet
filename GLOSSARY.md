@@ -25,7 +25,7 @@ Shared vocabulary for the parser API, benchmarks and agent reviews. Add a term w
 | ParsedStatement | One entry in a `MultiStatementAst`, carrying its `Ast`, index, and `Statement boundary`. |
 | ParseOptions | Immutable caller configuration for input length, nesting depth, and statement-count limits. |
 | Normalized SQL | Dialect-aware SQL generated from an AST; quoted identifiers and semantic structure remain visible. |
-| Expression precedence family | Shared parser and renderer classification for an operator; declared in `ExpressionPrecedence` and documented in `docs/reference/expression-precedence.md`. |
+| Expression precedence family | Shared parser and generation traversal classification for an operator; declared in `ExpressionPrecedence` and documented in `docs/reference/expression-precedence.md`. |
 | PG_GENERIC precedence family | PostgreSQL catch-all level for native operators not matched by a named family (JSON access, bitwise, and similar); left-associative, between ADDITIVE and PREDICATE. |
 | Predicate shape | Typed precedence classification for comparison and predicate forms; declared as `Expression.PredicateShape`. |
 | Strict core | The statement families parsed into full ASTs for the first release: `SELECT`, `WITH ... SELECT`, `INSERT`, `UPDATE`, and `DELETE`. |

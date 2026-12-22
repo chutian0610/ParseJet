@@ -325,7 +325,11 @@ final class SqlGenerationTraversal {
         if (expression instanceof Expression.Binary binary) {
             return binarySql(binary, path);
         }
-        return predicateSql((Expression.Predicate) expression, path);
+        if (expression instanceof Expression.Predicate predicate) {
+            return predicateSql(predicate, path);
+        }
+        throw failure(path, "unsupported expression shape: "
+                + expression.getClass().getName());
     }
 
     private String caseSql(Expression.Case caseExpression, List<String> path) {

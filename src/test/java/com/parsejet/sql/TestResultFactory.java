@@ -62,7 +62,12 @@ public final class TestResultFactory {
     }
 
     public static String generatedSql(GenerationResult result) {
-        return ((GeneratedSql) result).text();
+        if (result instanceof GeneratedSql generated) {
+            return generated.text();
+        }
+        GenerationError error = (GenerationError) result;
+        throw new AssertionError("generation failed: " + error.reason()
+                + "; constructPath=" + error.constructPath());
     }
 
     public static ParseError syntaxError(String sql, int offset, String reason) {

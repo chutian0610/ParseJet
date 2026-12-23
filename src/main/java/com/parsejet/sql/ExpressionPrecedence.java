@@ -25,20 +25,6 @@ public enum ExpressionPrecedence {
         this.renderRank = renderRank;
     }
 
-    public static ExpressionPrecedence forBinaryOperator(String operator) {
-        return switch (operator.toUpperCase(Locale.ROOT)) {
-            case "OR" -> OR;
-            case "AND" -> AND;
-            case "=", "<>", "!=", "<", "<=", ">", ">=" -> PREDICATE;
-            case "||" -> PIPES;
-            case "&", "|", "#", "<<", ">>", "->", "->>", "#>", "#>>" -> PG_GENERIC;
-            case "~", "~*", "!~", "!~*", "@>", "<@", "&&", "-|-" -> PG_GENERIC;
-            case "+", "-" -> ADDITIVE;
-            case "*", "/", "%" -> MULTIPLICATIVE;
-            default -> UNKNOWN;
-        };
-    }
-
     public static ExpressionPrecedence forUnaryOperator(String operator) {
         return switch (operator.toUpperCase(Locale.ROOT)) {
             case "NOT" -> NOT;

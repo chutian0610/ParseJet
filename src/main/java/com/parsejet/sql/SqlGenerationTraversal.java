@@ -539,7 +539,7 @@ final class SqlGenerationTraversal {
 
     private static ExpressionPrecedence precedence(Expression expression) {
         if (expression instanceof Expression.Binary binary) {
-            return ExpressionPrecedence.forBinaryOperator(binary.operator());
+            return OperatorDescriptor.precedenceForBinaryOperator(binary.operator());
         }
         if (expression instanceof Expression.Unary unary) {
             return ExpressionPrecedence.forUnaryOperator(unary.operator());

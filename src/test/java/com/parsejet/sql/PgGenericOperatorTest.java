@@ -10,6 +10,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class PgGenericOperatorTest {
     @ParameterizedTest(name = "{0}")
@@ -112,5 +113,37 @@ class PgGenericOperatorTest {
             assertEquals(Optional.of(operator + " operator is only supported by PostgreSQL"),
                     Optional.of(error.reason()));
         }
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {
+            "&", "|", "#", "<<", ">>", "->", "->>", "#>", "#>>",
+            "~", "~*", "!~", "!~*", "@>", "<@", "&&", "-|-"
+    })
+    void everyLexedGenericOperatorRoundTripsAndBindsLooserThanAdditive(String operator) {
+        String input = "SELECT a " + operator + " b + 1";
+        var parser = SqlParser.postgreSql18();
+        var ast = assertInstanceOf(Ast.class, parser.parseSingle(input));
+
+        assertEquals("SELECT a " + operator + " b + 1",
+                TestResultFactory.generatedSql(SqlGenerator.generate(ast)));
+
+        var grouped = assertInstanceOf(Ast.class, parser.parseSingle(
+                "SELECT (a " + operator + " b) + 1"));
+        assertEquals("SELECT (a " + operator + " b) + 1",
+                TestResultFactory.generatedSql(SqlGenerator.generate(grouped)));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {
+            "&", "|", "<<", ">>", "->", "->>",
+            "~", "~*", "!~", "!~*", "@>", "<@", "&&", "-|-"
+    })
+    void everyLexedGenericOperatorIsRejectedByMySQL(String operator) {
+        var error = assertInstanceOf(ParseError.class,
+                SqlParser.mySql84().parseSingle("SELECT a " + operator + " b"));
+
+        assertEquals(ParseErrorKind.UNSUPPORTED_CONSTRUCT, error.kind());
+        assertEquals(operator + " operator is only supported by PostgreSQL", error.reason());
     }
 }

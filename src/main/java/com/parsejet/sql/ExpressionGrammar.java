@@ -270,11 +270,6 @@ final class ExpressionGrammar {
         if (token.isKeyword("OR")) {
             return binding(ExpressionPrecedence.OR, (left, right) -> Expression.binary(left, "OR", right));
         }
-        String operator = comparisonOperator(token);
-        if (operator != null) {
-            return binding(ExpressionPrecedence.PREDICATE, PredicateShape.COMPARISON,
-                    (left, right) -> Expression.binary(left, operator, right));
-        }
         boolean negated = token.isKeyword("NOT");
         PredicateShape predicate = predicateShape(negated ? cursor.peek() : token);
         if (predicate != null) {
@@ -282,38 +277,18 @@ final class ExpressionGrammar {
                     ExpressionPrecedence.PREDICATE.leftBinding(cursor.dialect(), predicate),
                     ExpressionPrecedence.PREDICATE.rightBinding(cursor.dialect(), predicate), null);
         }
-        if (token.type() == TokenType.CONCAT) {
-            return binding(ExpressionPrecedence.PIPES, (left, right) -> Expression.binary(left, "||", right));
-        }
-        if (token.type() == TokenType.PLUS || token.type() == TokenType.MINUS) {
-            String arithmeticOperator = token.text();
-            return binding(ExpressionPrecedence.ADDITIVE,
-                    (left, right) -> Expression.binary(left, arithmeticOperator, right));
-        }
-        if (isPgGenericOperator(token)) {
-            if (cursor.dialect() != Dialect.POSTGRESQL_18) {
+        OperatorDescriptor descriptor = OperatorDescriptor.forToken(token);
+        if (descriptor != null) {
+            if (!descriptor.supports(cursor.dialect())) {
                 throw new ParseException(token.offset(),
                         token.text() + " operator is only supported by PostgreSQL",
                         ParseErrorKind.UNSUPPORTED_CONSTRUCT);
             }
-            String pgOperator = token.text();
-            return binding(ExpressionPrecedence.PG_GENERIC,
-                    (left, right) -> Expression.binary(left, pgOperator, right));
-        }
-        if (token.type() == TokenType.STAR || token.type() == TokenType.SLASH || token.type() == TokenType.PERCENT) {
-            return binding(ExpressionPrecedence.MULTIPLICATIVE,
-                    (left, right) -> Expression.binary(left, token.text(), right));
+            String operator = token.text();
+            return binding(descriptor.precedence(),
+                    (left, right) -> Expression.binary(left, operator, right));
         }
         return null;
-    }
-
-    private static boolean isPgGenericOperator(Token token) {
-        return switch (token.type()) {
-            case AMPERSAND, PIPE, HASH, SHIFT_LEFT, SHIFT_RIGHT, JSON_ARROW, JSON_ARROW_TEXT,
-                    HASH_ARROW, HASH_ARROW_TEXT, TILDE, TILDE_MATCH_CI, TILDE_NOT_MATCH,
-                    TILDE_NOT_MATCH_CI, AT_ARROW_RIGHT, AT_LESS_THAN, DOUBLE_AMPERSAND, ADJACENT -> true;
-            default -> false;
-        };
     }
 
     private Binding binding(ExpressionPrecedence precedence, PredicateShape predicateShape,

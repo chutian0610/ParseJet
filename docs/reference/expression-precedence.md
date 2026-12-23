@@ -1,6 +1,6 @@
 # Expression precedence contract
 
-This document records the shared precedence contract used by `SqlParser` and `SqlGenerator`. `ExpressionPrecedence` is the executable source of truth for the binding powers and rendering ranks in this table. This is the precedence matrix and its structural guardrails; it is not the complete itemized syntax coverage table required by the parser specification.
+This document records the shared precedence contract used by `SqlParser` and `SqlGenerator`. `ExpressionPrecedence` is the executable source of truth for binding powers and rendering ranks. The package-private `OperatorDescriptor` catalog binds each symbolic token to its AST operator text, precedence family, and dialect admissibility. Together they are the precedence matrix and structural guardrails; they are not the complete itemized syntax coverage table required by the parser specification.
 
 ## Precedence matrix
 

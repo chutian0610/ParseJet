@@ -6,6 +6,8 @@ import com.parsejet.sql.ast.DerivedTable;
 import com.parsejet.sql.ast.InsertStatement;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.Join;
+import com.parsejet.sql.ast.JoinCriterion;
+import com.parsejet.sql.ast.JoinKind;
 import com.parsejet.sql.ast.OrderItem;
 import com.parsejet.sql.ast.Query;
 import com.parsejet.sql.ast.QueryBody;
@@ -225,16 +227,33 @@ public final class AntlrAstBuilder extends SelectBaselineBaseVisitor<Object> {
             SelectBaselineParser.JoinClauseContext joinContext = context.joinClause(index);
             Relation right = visitPrimaryRelation(joinContext.primaryRelation());
             if (joinContext.COMMA() != null) {
-                left = Join.of(",", left, right, null);
+                left = Join.of(JoinKind.COMMA, left, right, null);
                 continue;
             }
-            String type = joinContext.joinType().getText().toUpperCase(java.util.Locale.ROOT);
             Expression condition = joinContext.expression() == null
                     ? null
                     : visitExpression(joinContext.expression());
-            left = Join.of(type, left, right, condition);
+            left = Join.of(joinKind(joinContext.joinType().getText()
+                    .toUpperCase(java.util.Locale.ROOT)), left, right,
+                    condition == null ? null : JoinCriterion.on(condition));
         }
         return left;
+    }
+
+    private JoinKind joinKind(String text) {
+        if (text.startsWith("LEFT")) {
+            return JoinKind.LEFT;
+        }
+        if (text.startsWith("RIGHT")) {
+            return JoinKind.RIGHT;
+        }
+        if (text.startsWith("FULL")) {
+            return JoinKind.FULL;
+        }
+        if (text.startsWith("CROSS")) {
+            return JoinKind.CROSS;
+        }
+        return JoinKind.INNER;
     }
 
     @Override

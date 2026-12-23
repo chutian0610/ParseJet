@@ -4,6 +4,8 @@ import com.parsejet.sql.ast.Cte;
 import com.parsejet.sql.ast.DerivedTable;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.Join;
+import com.parsejet.sql.ast.JoinCriterion;
+import com.parsejet.sql.ast.JoinKind;
 import com.parsejet.sql.ast.OrderItem;
 import com.parsejet.sql.ast.Query;
 import com.parsejet.sql.ast.QueryBody;
@@ -146,46 +148,50 @@ final class QueryGrammar {
         Relation left = parsePrimaryRelation();
         while (true) {
             if (cursor.consume(TokenType.COMMA)) {
-                left = Join.of(",", left, parsePrimaryRelation(), null);
+                left = Join.of(JoinKind.COMMA, left, parsePrimaryRelation(), null);
                 continue;
             }
-            String joinType = parseJoinType();
-            if (joinType == null) {
+            JoinKind joinKind = parseJoinKind();
+            if (joinKind == null) {
                 return left;
             }
             Relation right = parsePrimaryRelation();
-            Expression condition = null;
+            JoinCriterion criterion = null;
             if (cursor.current().isKeyword("ON")) {
                 cursor.next();
-                condition = expressions.parseExpression(0);
+                criterion = JoinCriterion.on(expressions.parseExpression(0));
             } else if (cursor.current().isKeyword("USING")) {
                 cursor.next();
                 cursor.expect(TokenType.LEFT_PAREN, "expected ( after USING");
+                List<String> columns = new ArrayList<>();
                 do {
-                    condition = null;
                     Token column = cursor.expectIdentifier();
-                    if (left instanceof Join join) {
-                        join.addUsingColumn(column.text());
-                    }
+                    columns.add(column.text());
                 } while (cursor.consume(TokenType.COMMA));
                 cursor.expect(TokenType.RIGHT_PAREN, "expected ) after USING columns");
-                return Join.of(joinType, left, right, null);
+                criterion = JoinCriterion.using(columns);
+            } else if (joinKind == JoinKind.INNER && cursor.dialect() == Dialect.POSTGRESQL_18) {
+                throw new ParseException(cursor.current().offset(),
+                        "qualified JOIN requires ON or USING", ParseErrorKind.SYNTAX);
+            } else if (joinKind != JoinKind.INNER && joinKind != JoinKind.CROSS) {
+                throw new ParseException(cursor.current().offset(),
+                        canonicalJoinSyntax(joinKind) + " requires ON or USING",
+                        ParseErrorKind.SYNTAX);
             }
-            left = Join.of(joinType, left, right, condition);
+            left = Join.of(joinKind, left, right, criterion);
         }
     }
 
-    private String parseJoinType() {
+    private JoinKind parseJoinKind() {
         if (cursor.current().isKeyword("JOIN")) {
             cursor.next();
-            return "JOIN";
+            return JoinKind.INNER;
         }
         if (cursor.current().isKeyword("CROSS")) {
             cursor.next();
             cursor.expectKeyword("JOIN");
-            return "CROSS JOIN";
+            return JoinKind.CROSS;
         }
-        boolean outer = false;
         if (cursor.current().isKeyword("INNER")) {
             cursor.next();
         } else if (cursor.current().isKeyword("LEFT") || cursor.current().isKeyword("RIGHT")
@@ -193,16 +199,30 @@ final class QueryGrammar {
             String side = cursor.current().text().toUpperCase(java.util.Locale.ROOT);
             cursor.next();
             if (cursor.current().isKeyword("OUTER")) {
-                outer = true;
                 cursor.next();
             }
             cursor.expectKeyword("JOIN");
-            return side + (outer ? " OUTER" : "") + " JOIN";
+            return switch (side) {
+                case "LEFT" -> JoinKind.LEFT;
+                case "RIGHT" -> JoinKind.RIGHT;
+                default -> JoinKind.FULL;
+            };
         } else {
             return null;
         }
         cursor.expectKeyword("JOIN");
-        return outer ? "INNER OUTER JOIN" : "INNER JOIN";
+        return JoinKind.INNER;
+    }
+
+    private static String canonicalJoinSyntax(JoinKind kind) {
+        return switch (kind) {
+            case COMMA -> ",";
+            case INNER -> "JOIN";
+            case CROSS -> "CROSS JOIN";
+            case LEFT -> "LEFT JOIN";
+            case RIGHT -> "RIGHT JOIN";
+            case FULL -> "FULL JOIN";
+        };
     }
 
     private Relation parsePrimaryRelation() {

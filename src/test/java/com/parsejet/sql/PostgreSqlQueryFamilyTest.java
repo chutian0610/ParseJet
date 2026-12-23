@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.parsejet.sql.ast.DerivedTable;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.Join;
+import com.parsejet.sql.ast.JoinKind;
 import com.parsejet.sql.ast.Query;
 import com.parsejet.sql.ast.SelectBody;
 import com.parsejet.sql.ast.SelectItem;
@@ -30,7 +31,7 @@ class PostgreSqlQueryFamilyTest {
                 """);
 
         SelectBody body = selectBody(ast);
-        assertEquals("JOIN", ((Join) body.from().orElseThrow()).type());
+        assertEquals(JoinKind.INNER, ((Join) body.from().orElseThrow()).kind());
         assertEquals(1, body.groupBy().size());
         assertTrue(body.having().isPresent());
         assertEquals("SELECT u.id, count(o.id) AS orders FROM users AS u JOIN orders AS o"

@@ -1,0 +1,32 @@
+src/main/java/com/parsejet/sql/ast/InsertStatement.java
+  s_09b7d0d8ca18fb::t_c8fcb65109fedd 45
+src/test/java/com/parsejet/sql/AstContractTest.java
+  s_09b7d0d8ca18fb::t_9268a603ad319b 579-580
+src/test/java/com/parsejet/sql/InsertValuesOwnershipTest.java
+  s_09b7d0d8ca18fb::t_c8fcb65109fedd 12,14,21-37
+src/test/java/com/parsejet/sql/benchmark/DmlCorpusEquivalenceValidator.java
+  s_09b7d0d8ca18fb::t_e4b6c4a21924c2 86-87
+  s_09b7d0d8ca18fb::t_0de6ff4d6a1e1d 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "cf3f5d62efacc0c87ac8564b922f9bf7813a6edb",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0de6ff4d6a1e1d": 83,
+    "t_9268a603ad319b": 83,
+    "t_c8fcb65109fedd": 83,
+    "t_e4b6c4a21924c2": 83
+  }
+}

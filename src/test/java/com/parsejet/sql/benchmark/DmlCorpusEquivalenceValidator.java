@@ -10,6 +10,7 @@ import com.parsejet.sql.ast.InsertStatement;
 import com.parsejet.sql.ast.SelectStatement;
 import com.parsejet.sql.ast.Statement;
 import com.parsejet.sql.ast.UpdateStatement;
+import java.util.List;
 
 public final class DmlCorpusEquivalenceValidator {
     private DmlCorpusEquivalenceValidator() {
@@ -82,8 +83,8 @@ public final class DmlCorpusEquivalenceValidator {
                 if (statement.values().isEmpty() || statement.values().get(0).isEmpty()) {
                     throw new AssertionError("INSERT VALUES rewrite requires a value");
                 }
-                statement.values().get(0).set(0,
-                        com.parsejet.sql.ast.Expression.numericLiteral("42"));
+                statement.setValueRow(0, List.of(
+                        com.parsejet.sql.ast.Expression.numericLiteral("42")));
             }
             case FIRST_ASSIGNMENT -> {
                 UpdateStatement statement = (UpdateStatement) ast.asStatement();

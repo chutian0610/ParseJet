@@ -42,7 +42,7 @@ public final class InsertStatement implements Statement {
     }
 
     public List<List<Expression>> values() {
-        return List.copyOf(values);
+        return values.stream().map(List::copyOf).toList();
     }
 
     public void addValueRow(List<Expression> row) {

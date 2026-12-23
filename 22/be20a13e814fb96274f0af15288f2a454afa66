@@ -1,0 +1,89 @@
+GLOSSARY.md
+  s_09b7d0d8ca18fb::t_12c397f87978aa 35-36
+src/test/java/com/parsejet/sql/AstContainerOwnershipTest.java
+  s_09b7d0d8ca18fb::t_46dd2896d74b4a 11-12,81-82,85,87,89,97
+  s_09b7d0d8ca18fb::t_ad5c60a8dcd7c0 86,88,93,96
+  s_09b7d0d8ca18fb::t_16d52a4c714afa 90-91
+src/test/java/com/parsejet/sql/RelationJoinContractTest.java
+  s_09b7d0d8ca18fb::t_768ec6a34f520f 5,8,10-11,16,21,25,27-28,33-45,47-52,56,58-60,62-63,69,71-78,83-89,91-95,97-98,101-112,117,119,122-134,143,146
+  s_09b7d0d8ca18fb::t_ad5c60a8dcd7c0 113-114
+  s_09b7d0d8ca18fb::t_12c397f87978aa 12,14-15,90
+  s_09b7d0d8ca18fb::t_16d52a4c714afa 99-100
+docs/reference/security.md
+  s_09b7d0d8ca18fb::t_12c397f87978aa 165-169
+src/test/java/com/parsejet/baseline/antlr/AntlrAstBuilder.java
+  s_09b7d0d8ca18fb::t_d6d40d3d6ed7d9 9-10,230,236-237,243-256
+  s_09b7d0d8ca18fb::t_ad5c60a8dcd7c0 238
+  s_09b7d0d8ca18fb::t_796fe3f15994ff 257-258
+src/main/java/com/parsejet/sql/ast/JoinCriterion.java
+  s_09b7d0d8ca18fb::t_ad5c60a8dcd7c0 7-14
+  s_09b7d0d8ca18fb::t_b3bba2e1acf6f5 1-3,5-6,19,40-42,47-50,71-73
+  s_09b7d0d8ca18fb::t_c9067a38d5a823 4,15-18,20-39,43-46,51-54,56-70
+  s_09b7d0d8ca18fb::t_0da990d3199ec8 55
+src/main/java/com/parsejet/sql/QueryGrammar.java
+  s_09b7d0d8ca18fb::t_e8aeac301512f4 178-179,215-225
+  s_09b7d0d8ca18fb::t_1db9598a2cb77b 166
+  s_09b7d0d8ca18fb::t_ad5c60a8dcd7c0 162,172
+  s_09b7d0d8ca18fb::t_0542284d1a615f 7-8,151,154-155,159,169,173-177,181,185,188,193,205-209,214
+src/test/java/com/parsejet/sql/PostgreSqlQueryFamilyTest.java
+  s_09b7d0d8ca18fb::t_46dd2896d74b4a 10,34
+src/main/java/com/parsejet/sql/ast/Join.java
+  s_09b7d0d8ca18fb::t_b3bba2e1acf6f5 6,9,11-13,16,19-20,23,26-27,38-39,42-43,59-62,64-68,70-71
+  s_09b7d0d8ca18fb::t_c8951e0b909322 63,69
+  s_09b7d0d8ca18fb::t_19772e64a860d4 72
+src/main/java/com/parsejet/sql/ast/JoinKind.java
+  s_09b7d0d8ca18fb::t_b3bba2e1acf6f5 1-9,20
+  s_09b7d0d8ca18fb::t_815f985006ea63 10-19
+src/test/javacc/SelectBaseline.jj
+  s_09b7d0d8ca18fb::t_16d52a4c714afa 320
+  s_09b7d0d8ca18fb::t_8269998be98744 16-17,314,318-319,321-322,327-328,330-336
+src/main/java/com/parsejet/sql/SqlGenerationTraversal.java
+  s_09b7d0d8ca18fb::t_4f92bc588a0fb6 187
+  s_09b7d0d8ca18fb::t_05aa30d07cf640 9-10,170-172,181-182,184,186,188
+  s_09b7d0d8ca18fb::t_ad5c60a8dcd7c0 173-174,176-177
+  s_09b7d0d8ca18fb::t_e8aeac301512f4 178,189-199
+  s_09b7d0d8ca18fb::t_815f985006ea63 183
+src/test/java/com/parsejet/sql/AstContractTest.java
+  s_09b7d0d8ca18fb::t_46dd2896d74b4a 25-26,382-388,390,392-395
+  s_09b7d0d8ca18fb::t_ad5c60a8dcd7c0 389,391,398
+src/test/java/com/parsejet/sql/MySqlQueryFamilyTest.java
+  s_09b7d0d8ca18fb::t_46dd2896d74b4a 9,31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "22be20a13e814fb96274f0af15288f2a454afa66",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0542284d1a615f": 78,
+    "t_05aa30d07cf640": 78,
+    "t_0da990d3199ec8": 78,
+    "t_12c397f87978aa": 78,
+    "t_16d52a4c714afa": 78,
+    "t_1db9598a2cb77b": 78,
+    "t_36a0e47a4715dd": 78,
+    "t_46dd2896d74b4a": 78,
+    "t_4f92bc588a0fb6": 78,
+    "t_632b194bae3cff": 78,
+    "t_768ec6a34f520f": 78,
+    "t_815f985006ea63": 78,
+    "t_8269998be98744": 78,
+    "t_ad5c60a8dcd7c0": 78,
+    "t_b3bba2e1acf6f5": 78,
+    "t_c8951e0b909322": 78,
+    "t_c9067a38d5a823": 78,
+    "t_d6d40d3d6ed7d9": 78,
+    "t_e8aeac301512f4": 78,
+    "t_ed304266624801": 78
+  }
+}

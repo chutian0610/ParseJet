@@ -6,6 +6,8 @@ import com.parsejet.sql.ast.DerivedTable;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.InsertStatement;
 import com.parsejet.sql.ast.Join;
+import com.parsejet.sql.ast.JoinCriterion;
+import com.parsejet.sql.ast.JoinKind;
 import com.parsejet.sql.ast.OrderItem;
 import com.parsejet.sql.ast.Query;
 import com.parsejet.sql.ast.QueryBody;
@@ -165,28 +167,36 @@ final class SqlGenerationTraversal {
         Join join = (Join) relation;
         String leftSql = relationSql(join.left(), append(path, "join.left"));
         String rightSql = relationSql(join.right(), append(path, "join.right"));
-        if (join.condition().isEmpty() && join.usingColumns().isEmpty()) {
-            throw failure(append(path, "join"),
-                    "join must define an ON condition or USING columns");
-        }
-        for (int index = 0; index < join.usingColumns().size(); index++) {
-            if (join.usingColumns().get(index) == null) {
-                throw failure(indexed(path, "join.usingColumns", index),
-                        "USING column must not be null");
+        JoinKind kind = join.kind();
+        if (join.criterion().isEmpty()) {
+            if (dialect == Dialect.POSTGRESQL_18 && kind == JoinKind.INNER) {
+                throw failure(append(path, "join"),
+                        "qualified JOIN requires ON or USING in PostgreSQL");
             }
+            return kind == JoinKind.COMMA
+                    ? leftSql + ", " + rightSql
+                    : leftSql + " " + canonicalJoinSyntax(kind) + " " + rightSql;
         }
 
-        StringBuilder sql = new StringBuilder(leftSql)
-                .append(" ").append(join.type()).append(" ").append(rightSql);
-        if (join.condition().isPresent()) {
-            sql.append(" ON ").append(expressionSql(
-                    join.condition().orElseThrow(), append(path, "join.condition")));
-        } else {
-            sql.append(" USING (")
-                    .append(String.join(", ", join.usingColumns()))
-                    .append(")");
+        JoinCriterion criterion = join.criterion().orElseThrow();
+        if (criterion instanceof JoinCriterion.On on) {
+            return leftSql + " " + canonicalJoinSyntax(kind) + " " + rightSql + " ON " + expressionSql(
+                    on.expression(), append(path, "join.criterion.expression"));
         }
-        return sql.toString();
+        JoinCriterion.Using using = (JoinCriterion.Using) criterion;
+        return leftSql + " " + canonicalJoinSyntax(kind) + " " + rightSql + " USING ("
+                + String.join(", ", using.columns()) + ")";
+    }
+
+    private static String canonicalJoinSyntax(JoinKind kind) {
+        return switch (kind) {
+            case COMMA -> ",";
+            case INNER -> "JOIN";
+            case CROSS -> "CROSS JOIN";
+            case LEFT -> "LEFT JOIN";
+            case RIGHT -> "RIGHT JOIN";
+            case FULL -> "FULL JOIN";
+        };
     }
 
     private String insertSql(InsertStatement statement, List<String> path) {

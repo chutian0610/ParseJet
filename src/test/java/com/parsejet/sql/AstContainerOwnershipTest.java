@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.parsejet.sql.ast.Cte;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.Join;
+import com.parsejet.sql.ast.JoinCriterion;
+import com.parsejet.sql.ast.JoinKind;
 import com.parsejet.sql.ast.OrderItem;
 import com.parsejet.sql.ast.Query;
 import com.parsejet.sql.ast.SelectBody;
@@ -76,17 +78,23 @@ class AstContainerOwnershipTest {
     @Test
     void scalarStringContainersRejectInvalidEntriesAndPreserveOrder() {
         SelectItem star = SelectItem.star(List.of("catalog", "schema"));
-        Join join = Join.of("INNER", Table.of("left", null), Table.of("right", null), null);
+        Join join = Join.of(
+                JoinKind.INNER, Table.of("left", null), Table.of("right", null), null);
 
         assertThrows(UnsupportedOperationException.class, () -> star.starQualifiers().add("other"));
-        assertThrows(IllegalArgumentException.class, () -> join.addUsingColumn(null));
-        assertThrows(UnsupportedOperationException.class, () -> join.usingColumns().add("id"));
+        assertThrows(IllegalArgumentException.class,
+                () -> JoinCriterion.using(java.util.Arrays.asList("id", null)));
+        assertThrows(IllegalArgumentException.class,
+                () -> JoinCriterion.using(List.of()));
+        assertThrows(UnsupportedOperationException.class,
+                () -> ((JoinCriterion.Using) JoinCriterion.using(List.of("id")))
+                        .columns().add("other"));
 
-        join.addUsingColumn("account_id");
-        join.addUsingColumn("name");
+        join.criterion(JoinCriterion.using(List.of("account_id", "name")));
 
         assertEquals(List.of("catalog", "schema"), star.starQualifiers());
-        assertEquals(List.of("account_id", "name"), join.usingColumns());
+        assertEquals(JoinCriterion.using(List.of("account_id", "name")),
+                join.criterion().orElseThrow());
     }
 
     @Test

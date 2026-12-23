@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import com.parsejet.sql.ast.DerivedTable;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.Join;
+import com.parsejet.sql.ast.JoinKind;
 import com.parsejet.sql.ast.SelectBody;
 import com.parsejet.sql.ast.SetOperation;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,7 @@ class MySqlQueryFamilyTest {
                 """);
 
         SelectBody body = selectBody(ast);
-        assertEquals("JOIN", ((Join) body.from().orElseThrow()).type());
+        assertEquals(JoinKind.INNER, ((Join) body.from().orElseThrow()).kind());
         assertEquals("10", assertInstanceOf(Expression.Literal.class,
                 ast.asSelectStatement().query().limit().orElseThrow()).value());
         assertEquals(5, Integer.parseInt(assertInstanceOf(Expression.Literal.class,

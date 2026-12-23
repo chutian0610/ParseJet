@@ -13,6 +13,8 @@ import com.parsejet.sql.ast.DerivedTable;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.InsertStatement;
 import com.parsejet.sql.ast.Join;
+import com.parsejet.sql.ast.JoinCriterion;
+import com.parsejet.sql.ast.JoinKind;
 import com.parsejet.sql.ast.OrderItem;
 import com.parsejet.sql.ast.Query;
 import com.parsejet.sql.ast.QueryBody;
@@ -309,28 +311,30 @@ SelectItem Projection() :
 }
 
 Relation RelationExpression() :
-{ Relation left; Relation right; Expression condition = null; String type; }
+{ Relation left; Relation right; Expression condition = null; JoinCriterion criterion; JoinKind kind; }
 {
   left = PrimaryRelation()
   (
-    <COMMA> right = PrimaryRelation() { left = Join.of(",", left, right, null); }
-  | type = JoinType() right = PrimaryRelation() [ <ON> condition = Expression() ]
-    { left = Join.of(type, left, right, condition); condition = null; }
+    <COMMA> right = PrimaryRelation() { left = Join.of(JoinKind.COMMA, left, right, null); }
+  | kind = JoinType() right = PrimaryRelation() [ <ON> condition = Expression() ]
+    { criterion = condition == null ? null : JoinCriterion.on(condition);
+      left = Join.of(kind, left, right, criterion);
+      condition = null; criterion = null; }
   )*
   { return left; }
 }
 
-String JoinType() :
-{ Token kind; String type; boolean outer = false; }
+JoinKind JoinType() :
+{ Token token; }
 {
-  ( kind = <JOIN> { type = kind.image; }
-  | kind = <CROSS> <JOIN> { type = kind.image + " JOIN"; }
-  | kind = <INNER> <JOIN> { type = kind.image + " JOIN"; }
-  | (kind = <LEFT> | kind = <RIGHT> | kind = <FULL>)
-    [ <OUTER> { outer = true; } ] <JOIN>
-    { type = kind.image + (outer ? " OUTER JOIN" : " JOIN"); }
+  ( <JOIN> { return JoinKind.INNER; }
+  | <CROSS> <JOIN> { return JoinKind.CROSS; }
+  | <INNER> <JOIN> { return JoinKind.INNER; }
+  | (token = <LEFT> | token = <RIGHT> | token = <FULL>)
+    [ <OUTER> ] <JOIN>
+    { return token.kind == LEFT ? JoinKind.LEFT
+        : token.kind == RIGHT ? JoinKind.RIGHT : JoinKind.FULL; }
   )
-  { return type.toUpperCase(Locale.ROOT); }
 }
 
 Relation PrimaryRelation() :

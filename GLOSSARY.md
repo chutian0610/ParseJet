@@ -32,6 +32,8 @@ Shared vocabulary for the parser API, benchmarks and agent reviews. Add a term w
 | Untrusted SQL boundary | ParseJet's bounded syntactic handling of input whose origin and intent are unknown; it validates and positions syntax, while authorization and danger policy belong to the caller. |
 | Statement boundary | The source range from a statement's first semantic token through its last semantic token, excluding a terminating semicolon and insignificant comments. |
 | Source range | Inclusive start and exclusive end offsets in UTF-16 code units. |
+| Join kind | Typed join shape: `COMMA`, `INNER`, `CROSS`, `LEFT`, `RIGHT`, or `FULL`; optional `OUTER` spelling is not part of the model. |
+| Join criterion | The `ON` condition or non-empty `USING` column list attached to a qualified join; comma and CROSS joins have no criterion. |
 | Statement kind | Stable classification of a strict-core statement as `SELECT`, `INSERT`, `UPDATE`, or `DELETE`. |
 | Unsupported statement family | A recognized family outside the strict core, such as DDL or transaction control, returned without an AST. |
 | Caller policy | The service's authorization, danger, cost, and operational rules applied to a parsed AST before generation or execution. |

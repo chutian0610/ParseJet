@@ -162,6 +162,11 @@ Generation rejects null ASTs with `IllegalArgumentException`, returns a stable
 not emit SQL in those cases. `constructPath()` is unmodifiable and describes
 the failing AST area without depending on parser internals.
 
+Relation joins are typed by `JoinKind` and carry at most one `JoinCriterion`.
+PostgreSQL rejects a bare qualified join while parsing. MySQL accepts it as a
+cartesian product. Generation remains the dialect-aware final defense for a
+manually built PostgreSQL bare qualified join.
+
 Dialect clause checks run before structural traversal. A clause the selected
 dialect does not support therefore wins over a later structural failure; all
 other failures use the same structured `GenerationError` contract.

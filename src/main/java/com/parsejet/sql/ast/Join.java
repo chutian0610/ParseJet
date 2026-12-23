@@ -1,32 +1,30 @@
 package com.parsejet.sql.ast;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 public final class Join extends Relation {
-    private final String type;
+    private final JoinKind kind;
     private Relation left;
     private Relation right;
-    private Expression condition;
-    private final List<String> usingColumns = new ArrayList<>();
+    private JoinCriterion criterion;
 
-    public static Join of(String type, Relation left, Relation right, Expression condition) {
-        require(type, "type");
+    public static Join of(
+            JoinKind kind, Relation left, Relation right, JoinCriterion criterion) {
+        require(kind, "kind");
         require(left, "left");
         require(right, "right");
-        return new Join(type, left, right, condition);
+        return new Join(kind, left, right, criterion);
     }
 
-    Join(String type, Relation left, Relation right, Expression condition) {
-        this.type = type;
+    Join(JoinKind kind, Relation left, Relation right, JoinCriterion criterion) {
+        this.kind = kind;
         this.left = left;
         this.right = right;
-        this.condition = condition;
+        setCriterion(criterion);
     }
 
-    public String type() {
-        return type;
+    public JoinKind kind() {
+        return kind;
     }
 
     public Relation left() {
@@ -37,21 +35,12 @@ public final class Join extends Relation {
         return right;
     }
 
-    public Optional<Expression> condition() {
-        return Optional.ofNullable(condition);
+    public Optional<JoinCriterion> criterion() {
+        return Optional.ofNullable(criterion);
     }
 
-    public List<String> usingColumns() {
-        return List.copyOf(usingColumns);
-    }
-
-    public void addUsingColumn(String column) {
-        usingColumns.add(AstRequirements.required(column, "column"));
-    }
-
-    public void addAllUsingColumns(List<String> newColumns) {
-        AstRequirements.requiredList(newColumns, "columns");
-        newColumns.forEach(this::addUsingColumn);
+    public void criterion(JoinCriterion criterion) {
+        setCriterion(criterion);
     }
 
     public void left(Relation left) {
@@ -64,11 +53,21 @@ public final class Join extends Relation {
         this.right = right;
     }
 
-    public void condition(Expression condition) {
-        this.condition = condition;
-    }
-
     private static void require(Object value, String name) {
         AstRequirements.required(value, name);
+    }
+
+    private void setCriterion(JoinCriterion criterion) {
+        if (kind == JoinKind.COMMA || kind == JoinKind.CROSS) {
+            if (criterion != null) {
+                throw new IllegalArgumentException(kind.label() + " join must not have a criterion");
+            }
+            this.criterion = null;
+            return;
+        }
+        if (kind != JoinKind.INNER && criterion == null) {
+            throw new IllegalArgumentException(kind.label() + " join requires a criterion");
+        }
+        this.criterion = criterion;
     }
 }

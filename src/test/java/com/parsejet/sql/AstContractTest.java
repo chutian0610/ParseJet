@@ -22,6 +22,8 @@ import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.DerivedTable;
 import com.parsejet.sql.ast.InsertStatement;
 import com.parsejet.sql.ast.Join;
+import com.parsejet.sql.ast.JoinCriterion;
+import com.parsejet.sql.ast.JoinKind;
 import com.parsejet.sql.ast.OrderItem;
 import com.parsejet.sql.ast.Query;
 import com.parsejet.sql.ast.QueryBody;
@@ -377,14 +379,23 @@ class AstContractTest {
     void joinFactoryAndSettersRejectNullRequiredReferences() {
         Table left = Table.of("left_table", null);
         Table right = Table.of("right_table", null);
-        assertThrows(IllegalArgumentException.class, () -> Join.of(null, left, right, null));
-        assertThrows(IllegalArgumentException.class, () -> Join.of("JOIN", null, right, null));
-        assertThrows(IllegalArgumentException.class, () -> Join.of("JOIN", left, null, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> Join.of(null, left, right, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> Join.of(JoinKind.INNER, null, right, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> Join.of(JoinKind.INNER, left, null, null));
+        assertThrows(IllegalArgumentException.class, () -> Join.of(JoinKind.COMMA,
+                left, right, JoinCriterion.on(Expression.booleanLiteral(true))));
+        assertThrows(IllegalArgumentException.class, () -> Join.of(JoinKind.CROSS,
+                left, right, JoinCriterion.using(List.of("id"))));
+        assertThrows(IllegalArgumentException.class, () -> Join.of(JoinKind.LEFT,
+                left, right, null));
 
-        Join join = Join.of("JOIN", left, right, null);
+        Join join = Join.of(JoinKind.INNER, left, right, null);
         assertThrows(IllegalArgumentException.class, () -> join.left(null));
         assertThrows(IllegalArgumentException.class, () -> join.right(null));
-        join.condition(Expression.booleanLiteral(true));
+        join.criterion(JoinCriterion.on(Expression.booleanLiteral(true)));
         assertEquals("left_table JOIN right_table ON true", TestResultFactory.relation(join));
     }
 

@@ -1,0 +1,28 @@
+src/test/java/com/parsejet/sql/RelationJoinContractCharacterizationTest.java
+  s_09b7d0d8ca18fb::t_d41915847fdbf8 68
+  s_09b7d0d8ca18fb::t_430ed290a5841d 69
+  s_09b7d0d8ca18fb::t_d03f6afc801ab5 62,64-67
+  s_09b7d0d8ca18fb::t_770d6b2ae8ed3f 1-61,63,70-113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "0cf81ced0f6b7418273ab04079758d5609495be0",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_430ed290a5841d": 78,
+    "t_770d6b2ae8ed3f": 78,
+    "t_d03f6afc801ab5": 78,
+    "t_d41915847fdbf8": 78
+  }
+}

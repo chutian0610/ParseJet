@@ -1,0 +1,22 @@
+src/test/java/com/parsejet/sql/InsertValuesOwnershipCharacterizationTest.java
+  s_09b7d0d8ca18fb::t_85b77699d65c1a 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "991c8519a61f8d79ac0bd64b34f879141821d758",
+  "prompts": {},
+  "sessions": {
+    "s_09b7d0d8ca18fb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2972a-7172-7003-a4c3-877ab8febd36",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_85b77699d65c1a": 83
+  }
+}

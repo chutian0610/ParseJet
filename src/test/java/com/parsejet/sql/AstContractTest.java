@@ -576,6 +576,8 @@ class AstContractTest {
         assertThrows(UnsupportedOperationException.class, () -> insert.columns().add("id"));
         assertThrows(UnsupportedOperationException.class,
                 () -> insert.values().add(List.of(Expression.numericLiteral("2"))));
+        assertThrows(UnsupportedOperationException.class,
+                () -> insert.values().get(0).add(Expression.numericLiteral("3")));
         assertThrows(IllegalArgumentException.class, () -> insert.setColumn(0, null));
         assertThrows(IllegalArgumentException.class, () -> insert.setValueRow(0, null));
 

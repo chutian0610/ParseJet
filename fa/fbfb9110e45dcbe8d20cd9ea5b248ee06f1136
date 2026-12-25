@@ -1,0 +1,72 @@
+src/main/java/com/parsejet/sql/ast/SetOperation.java
+  s_7d7b1b3058e834::t_a0fbb93b7d76d7 41,47,51-66
+  s_7d7b1b3058e834::t_b52221447f99c8 67
+src/main/java/com/parsejet/sql/ast/UpdateStatement.java
+  s_7d7b1b3058e834::t_75f973d25e7750 86-88
+  s_7d7b1b3058e834::t_cd7f550ecf1a05 59-68
+src/test/java/com/parsejet/sql/AstShapeOwnershipTest.java
+  s_7d7b1b3058e834::t_a156f21b87e35b 16,29,31
+  s_7d7b1b3058e834::t_922dc09d594074 70-79
+  s_7d7b1b3058e834::t_347b51f5bbfa77 80,82-90,92-98
+  s_7d7b1b3058e834::t_7ec4b70fabba5d 100-112
+  s_7d7b1b3058e834::t_26dd939e069275 8,91
+  s_7d7b1b3058e834::t_fdc51b7359ffd4 7
+  s_7d7b1b3058e834::t_15a8271b855a49 36-39,42
+  s_7d7b1b3058e834::t_d7e695ed30dd72 5,13,15,26,28,30,33,44,46-56,59-69,99,113-161
+src/main/java/com/parsejet/sql/ast/WindowSpecification.java
+  s_7d7b1b3058e834::t_347b51f5bbfa77 105-109
+src/main/java/com/parsejet/sql/ast/QueryBody.java
+  s_7d7b1b3058e834::t_a0fbb93b7d76d7 7-13
+docs/reference/security.md
+  s_7d7b1b3058e834::t_2718fa85a7c958 136-138,162-167,174-177
+src/main/java/com/parsejet/sql/ast/InsertStatement.java
+  s_7d7b1b3058e834::t_fc56b7deba228c 49,54,68-69,122
+  s_7d7b1b3058e834::t_75f973d25e7750 87-121,123-133
+  s_7d7b1b3058e834::t_3b0ca79e4b6db8 134
+src/main/java/com/parsejet/sql/Ast.java
+  s_7d7b1b3058e834::t_a0fbb93b7d76d7 20-28
+src/test/java/com/parsejet/sql/AstContractTest.java
+  s_7d7b1b3058e834::t_4d220681dca787 452-453
+  s_7d7b1b3058e834::t_7ee69cb12e0973 484-485,487
+GLOSSARY.md
+  s_7d7b1b3058e834::t_2718fa85a7c958 11
+src/main/java/com/parsejet/sql/ast/SelectStatement.java
+  s_7d7b1b3058e834::t_a0fbb93b7d76d7 21-27
+AGENTS.md
+  s_7d7b1b3058e834::t_2718fa85a7c958 28
+src/main/java/com/parsejet/sql/ast/InsertValueRow.java
+  s_7d7b1b3058e834::t_75f973d25e7750 11-13
+docs/adr/0004-ast-shape-ownership.md
+  s_7d7b1b3058e834::t_2718fa85a7c958 1-53
+src/main/java/com/parsejet/sql/ast/SelectBody.java
+  s_7d7b1b3058e834::t_347b51f5bbfa77 99-126
+  s_7d7b1b3058e834::t_a0fbb93b7d76d7 88-98,127
+src/main/java/com/parsejet/sql/ast/Expression.java
+  s_7d7b1b3058e834::t_4d220681dca787 647,691,731-734
+  s_7d7b1b3058e834::t_347b51f5bbfa77 16-18,295-302,404-417,526-530,546-550,585-590,640-646
+  s_7d7b1b3058e834::t_0895d72191762a 98-100,112-114,735-737
+  s_7d7b1b3058e834::t_f7383bb9c22c2b 700-702,738
+  s_7d7b1b3058e834::t_67c1ad74bd5fb7 648
+src/test/java/com/parsejet/sql/GenerationTraversalContractTest.java
+  s_7d7b1b3058e834::t_71489f0cd9f54b 16,18,29,31-32
+src/main/java/com/parsejet/sql/ast/Query.java
+  s_7d7b1b3058e834::t_347b51f5bbfa77 99-105
+  s_7d7b1b3058e834::t_922dc09d594074 28-32
+  s_7d7b1b3058e834::t_a0fbb93b7d76d7 75,90-98,106-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fafbfb9110e45dcbe8d20cd9ea5b248ee06f1136",
+  "prompts": {},
+  "sessions": {
+    "s_7d7b1b3058e834": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ac1d-040a-7453-938e-3f3aa5f6aaef",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

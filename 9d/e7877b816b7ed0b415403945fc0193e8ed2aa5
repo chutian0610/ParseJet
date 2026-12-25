@@ -1,0 +1,43 @@
+src/main/java/com/parsejet/sql/ast/InsertValueRow.java
+  s_7d7b1b3058e834::t_2e702df9f89a84 1-28
+src/test/java/com/parsejet/sql/benchmark/DmlCorpusEquivalenceValidator.java
+  s_7d7b1b3058e834::t_941982a3560c60 10
+  s_7d7b1b3058e834::t_2e702df9f89a84 84
+src/test/java/com/parsejet/sql/InsertValuesOwnershipTest.java
+  s_7d7b1b3058e834::t_5bf08a13c0c990 43-53
+  s_7d7b1b3058e834::t_8135007e16941e 8,15,19,23,25,27,30,41
+  s_7d7b1b3058e834::t_90eade5b6e3d39 21
+  s_7d7b1b3058e834::t_45e89350162d06 42
+GLOSSARY.md
+  s_7d7b1b3058e834::t_2e702df9f89a84 14
+docs/adr/0003-ast-container-ownership.md
+  s_7d7b1b3058e834::t_2e702df9f89a84 8-9
+src/main/java/com/parsejet/sql/ast/InsertStatement.java
+  s_7d7b1b3058e834::t_2e702df9f89a84 10,44-45,49,53
+src/test/java/com/parsejet/sql/AstContractTest.java
+  s_7d7b1b3058e834::t_2e702df9f89a84 24,579-580,582
+src/main/java/com/parsejet/sql/SqlGenerationTraversal.java
+  s_7d7b1b3058e834::t_941982a3560c60 8
+  s_7d7b1b3058e834::t_2e702df9f89a84 226-227,232-233
+src/test/java/com/parsejet/sql/AstContainerOwnershipTest.java
+  s_7d7b1b3058e834::t_5bf08a13c0c990 88-89
+  s_7d7b1b3058e834::t_ec1073893dd5ee 87
+  s_7d7b1b3058e834::t_8135007e16941e 13,32-33,59-86,90-99
+  s_7d7b1b3058e834::t_32e779e66e3e3a 100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9de7877b816b7ed0b415403945fc0193e8ed2aa5",
+  "prompts": {},
+  "sessions": {
+    "s_7d7b1b3058e834": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ac1d-040a-7453-938e-3f3aa5f6aaef",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

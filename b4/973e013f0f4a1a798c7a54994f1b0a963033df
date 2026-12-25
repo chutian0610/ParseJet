@@ -1,0 +1,19 @@
+src/test/java/com/parsejet/sql/AstShapeOwnershipCharacterizationTest.java
+  s_7d7b1b3058e834::t_09364820a7856a 1-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b4973e013f0f4a1a798c7a54994f1b0a963033df",
+  "prompts": {},
+  "sessions": {
+    "s_7d7b1b3058e834": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ac1d-040a-7453-938e-3f3aa5f6aaef",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

@@ -88,6 +88,22 @@ class AstContainerOwnershipTest {
     }
 
     @Test
+    void nestedCollectionGetterGuardUnderstandsGenericContainerShapes() {
+        assertTrue(getterExposesNestedContainer(
+                genericFieldType("NESTED_LIST"), new HashSet<>()));
+        assertTrue(getterExposesNestedContainer(
+                genericFieldType("UPPER_WILDCARD_NESTED"), new HashSet<>()));
+        assertTrue(getterExposesNestedContainer(
+                genericFieldType("LOWER_WILDCARD_NESTED"), new HashSet<>()));
+        assertFalse(getterExposesNestedContainer(
+                genericFieldType("FLAT_LIST"), new HashSet<>()));
+        assertFalse(getterExposesNestedContainer(
+                genericFieldType("FLAT_SET"), new HashSet<>()));
+        assertFalse(getterExposesNestedContainer(
+                genericFieldType("FLAT_MAP"), new HashSet<>()));
+    }
+
+    @Test
     void insertValueRowOwnsOrderedExpressions() {
         InsertValueRow row = InsertValueRow.of(List.of(Expression.numericLiteral("1")));
 
@@ -212,7 +228,7 @@ class AstContainerOwnershipTest {
         return classes;
     }
 
-    private static boolean getterExposesNestedContainer(Type returnType, Set<Type> visited) {
+    static boolean getterExposesNestedContainer(Type returnType, Set<Type> visited) {
         if (!(returnType instanceof ParameterizedType parameterizedType)) {
             return false;
         }
@@ -263,4 +279,24 @@ class AstContainerOwnershipTest {
         }
         return false;
     }
+
+    private static Type genericFieldType(String shape) {
+        try {
+            return AstContainerOwnershipTest.class.getDeclaredField(shape).getGenericType();
+        } catch (NoSuchFieldException e) {
+            throw new IllegalStateException("Missing generic shape " + shape, e);
+        }
+    }
+
+    private static final List<String> FLAT_LIST = null;
+
+    private static final List<List<String>> NESTED_LIST = null;
+
+    private static final List<? extends Map<String, Set<String>>> UPPER_WILDCARD_NESTED = null;
+
+    private static final List<? super List<Set<String>>> LOWER_WILDCARD_NESTED = null;
+
+    private static final Set<String> FLAT_SET = null;
+
+    private static final Map<String, String> FLAT_MAP = null;
 }

@@ -15,10 +15,13 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 Infer the repository from `git remote -v`; `gh` does this automatically inside this clone. File issues only into `chutian0610/ParseJet`.
 
-If a Git or GitHub network operation fails with SSL or HTTP/2 framing errors, retry through the local proxy:
+If a Git or GitHub network operation fails with SSL or HTTP/2 framing errors, or hangs for about
+30 seconds with no output, retry through the local proxy:
 
 ```bash
+git -c http.proxy=http://127.0.0.1:13678 -c https.proxy=http://127.0.0.1:13678 fetch origin
 git -c http.proxy=http://127.0.0.1:13678 pull --ff-only origin main
+git -c http.proxy=http://127.0.0.1:13678 -c https.proxy=http://127.0.0.1:13678 push -u origin "$(git branch --show-current)"
 HTTPS_PROXY=http://127.0.0.1:13678 gh issue list
 ```
 

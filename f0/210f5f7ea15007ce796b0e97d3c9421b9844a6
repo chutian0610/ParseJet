@@ -1,0 +1,36 @@
+docs/agents/code-review.md
+  s_7d7b1b3058e834::t_6581bea66cecf8 1-13
+AGENTS.md
+  s_7d7b1b3058e834::t_6581bea66cecf8 12
+docs/agents/issue-tracker.md
+  s_7d7b1b3058e834::t_6581bea66cecf8 18-19,22,24
+src/test/java/com/parsejet/sql/AstContainerOwnershipTest.java
+  s_7d7b1b3058e834::t_4e61b5c98c1eaf 287,289,291,293
+  s_7d7b1b3058e834::t_6581bea66cecf8 91-92,94,96,98,100-101,227,278,285-286,288,290,292
+  s_7d7b1b3058e834::t_528c155da1dbb8 93,95,97,99,279-284
+  s_c227ae851c23a2::t_666c71c789bede 90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f0210f5f7ea15007ce796b0e97d3c9421b9844a6",
+  "prompts": {},
+  "sessions": {
+    "s_7d7b1b3058e834": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ac1d-040a-7453-938e-3f3aa5f6aaef",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    },
+    "s_c227ae851c23a2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a857-7914-7560-8b6a-79ebfd45da9a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}

@@ -88,6 +88,18 @@ class AstContainerOwnershipTest {
     }
 
     @Test
+    void nestedCollectionGetterGuardUnderstandsGenericContainerShapes() {
+        assertTrue(getterExposesNestedContainer(
+                rootType("NESTED_LIST_SHAPE"), new HashSet<>()));
+        assertTrue(getterExposesNestedContainer(
+                rootType("UPPER_WILDCARD_NESTED_SHAPE"), new HashSet<>()));
+        assertTrue(getterExposesNestedContainer(
+                rootType("LOWER_WILDCARD_NESTED_SHAPE"), new HashSet<>()));
+        assertFalse(getterExposesNestedContainer(
+                rootType("FLAT_LIST_SHAPE"), new HashSet<>()));
+    }
+
+    @Test
     void insertValueRowOwnsOrderedExpressions() {
         InsertValueRow row = InsertValueRow.of(List.of(Expression.numericLiteral("1")));
 
@@ -212,7 +224,7 @@ class AstContainerOwnershipTest {
         return classes;
     }
 
-    private static boolean getterExposesNestedContainer(Type returnType, Set<Type> visited) {
+    static boolean getterExposesNestedContainer(Type returnType, Set<Type> visited) {
         if (!(returnType instanceof ParameterizedType parameterizedType)) {
             return false;
         }
@@ -263,4 +275,20 @@ class AstContainerOwnershipTest {
         }
         return false;
     }
+
+    private static Type rootType(String shape) {
+        try {
+            return AstContainerOwnershipTest.class.getDeclaredField(shape).getGenericType();
+        } catch (NoSuchFieldException e) {
+            throw new IllegalStateException("Missing generic shape " + shape, e);
+        }
+    }
+
+    private static final List<String> FLAT_LIST_SHAPE = null;
+
+    private static final List<List<String>> NESTED_LIST_SHAPE = null;
+
+    private static final List<? extends Map<String, Set<String>>> UPPER_WILDCARD_NESTED_SHAPE = null;
+
+    private static final List<? super List<Set<String>>> LOWER_WILDCARD_NESTED_SHAPE = null;
 }

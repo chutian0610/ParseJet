@@ -11,6 +11,7 @@ Shared vocabulary for the parser API, benchmarks and agent reviews. Add a term w
 | Ownership policy | The shared rule that each owned `Expression` child has one owning `Expression`; container-owned scalar values and non-expression child nodes reject null but do not create an `Expression` parent chain. |
 | SelectStatement | `Statement` wrapper around a SELECT `Query`. |
 | InsertStatement | `Statement` for an INSERT target, optional column list, VALUES rows or source query, and optional `RETURNING`. |
+| InsertValueRow | Named container for one ordered VALUES row; its expressions are validated by the row and exposed as an immutable snapshot. |
 | UpdateStatement | `Statement` for an UPDATE target, ordered assignments that preserve duplicate columns, and optional `WHERE`, `LIMIT` or `RETURNING`. |
 | DeleteStatement | `Statement` for a DELETE target and optional `WHERE`, `LIMIT` or `RETURNING`. |
 | Dialect | Immutable parse and generate configuration: PostgreSQL 18 default semantics or MySQL 8.4 default SQL mode. |

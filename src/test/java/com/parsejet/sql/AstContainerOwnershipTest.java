@@ -10,6 +10,7 @@ import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.Join;
 import com.parsejet.sql.ast.JoinCriterion;
 import com.parsejet.sql.ast.JoinKind;
+import com.parsejet.sql.ast.InsertValueRow;
 import com.parsejet.sql.ast.OrderItem;
 import com.parsejet.sql.ast.Query;
 import com.parsejet.sql.ast.SelectBody;
@@ -17,10 +18,21 @@ import com.parsejet.sql.ast.SelectItem;
 import com.parsejet.sql.ast.Table;
 import com.parsejet.sql.ast.WindowSpecification;
 import java.io.IOException;
+import java.lang.reflect.GenericArrayType;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.lang.reflect.WildcardType;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -51,6 +63,48 @@ class AstContainerOwnershipTest {
             assertTrue(violations.isEmpty(), () -> "AST collection getters expose backing fields: "
                     + String.join(", ", violations.stream().map(Object::toString).toList()));
         }
+    }
+
+    @Test
+    void publicCollectionGettersDoNotExposeNestedCollections() throws IOException {
+        List<String> violations = new java.util.ArrayList<>();
+        for (Class<?> type : astClasses()) {
+            for (Method method : type.getDeclaredMethods()) {
+                if (!Modifier.isPublic(method.getModifiers())
+                        || method.getParameterCount() != 0
+                        || !isContainer(method.getReturnType())) {
+                    continue;
+                }
+                Set<Type> visited = java.util.Collections.newSetFromMap(
+                        new java.util.IdentityHashMap<>());
+                if (getterExposesNestedContainer(method.getGenericReturnType(), visited)) {
+                    violations.add(type.getName() + "." + method.getName());
+                }
+            }
+        }
+
+        assertTrue(violations.isEmpty(), () -> "AST collection getters expose nested collections: "
+                + String.join(", ", violations));
+    }
+
+    @Test
+    void insertValueRowOwnsOrderedExpressions() {
+        InsertValueRow row = InsertValueRow.of(List.of(Expression.numericLiteral("1")));
+
+        assertThrows(IllegalArgumentException.class, () -> InsertValueRow.of(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> InsertValueRow.of(java.util.Arrays.asList((Expression) null)));
+        assertThrows(IllegalArgumentException.class, () -> row.addValue(null));
+        assertThrows(IllegalArgumentException.class, () -> row.setValue(0, null));
+        assertThrows(UnsupportedOperationException.class,
+                () -> row.values().add(Expression.numericLiteral("2")));
+
+        row.addValue(Expression.numericLiteral("2"));
+        row.setValue(0, Expression.numericLiteral("3"));
+
+        assertEquals(List.of("3", "2"), row.values().stream()
+                .map(TestResultFactory::expression)
+                .toList());
     }
 
     @Test
@@ -123,5 +177,90 @@ class AstContainerOwnershipTest {
                 .filter(result -> DIRECT_FIELD_RETURN.matcher(result.group(1)).find())
                 .map(result -> path)
                 .toList();
+    }
+
+    private static List<Class<?>> astClasses() throws IOException {
+        ArrayDeque<Class<?>> pending = new ArrayDeque<>();
+        try (Stream<Path> sources = Files.walk(Path.of("src", "main", "java",
+                "com", "parsejet", "sql", "ast"))) {
+            sources.filter(path -> path.toString().endsWith(".java"))
+                    .filter(path -> !path.getFileName().toString().equals("package-info.java"))
+                    .forEach(path -> {
+                        String fileName = path.getFileName().toString();
+                        String className = "com.parsejet.sql.ast."
+                                + fileName.substring(0, fileName.length() - ".java".length());
+                        try {
+                            pending.add(Class.forName(className));
+                        } catch (ClassNotFoundException e) {
+                            throw new IllegalStateException("Failed to load " + className, e);
+                        }
+                    });
+        }
+
+        List<Class<?>> classes = new java.util.ArrayList<>();
+        Set<Class<?>> visited = new HashSet<>();
+        while (!pending.isEmpty()) {
+            Class<?> type = pending.removeFirst();
+            if (!visited.add(type)) {
+                continue;
+            }
+            classes.add(type);
+            for (Class<?> nestedType : type.getDeclaredClasses()) {
+                pending.add(nestedType);
+            }
+        }
+        return classes;
+    }
+
+    private static boolean getterExposesNestedContainer(Type returnType, Set<Type> visited) {
+        if (!(returnType instanceof ParameterizedType parameterizedType)) {
+            return false;
+        }
+        for (Type typeArgument : parameterizedType.getActualTypeArguments()) {
+            if (exposesNestedContainer(typeArgument, visited)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isContainer(Class<?> type) {
+        return Collection.class.isAssignableFrom(type) || Map.class.isAssignableFrom(type);
+    }
+
+    private static boolean exposesNestedContainer(Type type, Set<Type> visited) {
+        if (!visited.add(type)) {
+            return false;
+        }
+        if (type instanceof Class<?> rawType) {
+            return isContainer(rawType);
+        }
+        if (type instanceof ParameterizedType parameterizedType
+                && parameterizedType.getRawType() instanceof Class<?> rawType) {
+            if (isContainer(rawType)) {
+                return true;
+            }
+            for (Type typeArgument : parameterizedType.getActualTypeArguments()) {
+                if (exposesNestedContainer(typeArgument, visited)) {
+                    return true;
+                }
+            }
+        }
+        if (type instanceof WildcardType wildcardType) {
+            for (Type upperBound : wildcardType.getUpperBounds()) {
+                if (exposesNestedContainer(upperBound, visited)) {
+                    return true;
+                }
+            }
+            for (Type lowerBound : wildcardType.getLowerBounds()) {
+                if (exposesNestedContainer(lowerBound, visited)) {
+                    return true;
+                }
+            }
+        }
+        if (type instanceof GenericArrayType genericArrayType) {
+            return exposesNestedContainer(genericArrayType.getGenericComponentType(), visited);
+        }
+        return false;
     }
 }

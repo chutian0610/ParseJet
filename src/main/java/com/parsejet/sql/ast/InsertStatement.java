@@ -7,7 +7,7 @@ import java.util.Optional;
 public final class InsertStatement implements Statement {
     private final Table table;
     private final List<String> columns = new ArrayList<>();
-    private final List<List<Expression>> values = new ArrayList<>();
+    private final List<InsertValueRow> values = new ArrayList<>();
     private Query query;
     private final List<Expression> returning = new ArrayList<>();
 
@@ -41,17 +41,16 @@ public final class InsertStatement implements Statement {
         newColumns.forEach(this::addColumn);
     }
 
-    public List<List<Expression>> values() {
-        return values.stream().map(List::copyOf).toList();
+    public List<InsertValueRow> values() {
+        return List.copyOf(values);
     }
 
     public void addValueRow(List<Expression> row) {
-        values.add(new ArrayList<>(AstRequirements.requiredList(row, "row")));
+        values.add(InsertValueRow.of(row));
     }
 
     public void setValueRow(int index, List<Expression> row) {
-        values.set(index, new ArrayList<>(
-                AstRequirements.requiredList(row, "row")));
+        values.set(index, InsertValueRow.of(row));
     }
 
     public void addAllValueRows(List<List<Expression>> rows) {

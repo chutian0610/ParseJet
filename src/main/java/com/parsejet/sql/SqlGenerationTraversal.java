@@ -5,6 +5,7 @@ import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.DerivedTable;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.InsertStatement;
+import com.parsejet.sql.ast.InsertValueRow;
 import com.parsejet.sql.ast.Join;
 import com.parsejet.sql.ast.JoinCriterion;
 import com.parsejet.sql.ast.JoinKind;
@@ -222,14 +223,14 @@ final class SqlGenerationTraversal {
         if (!statement.values().isEmpty()) {
             List<String> rowSql = new ArrayList<>();
             for (int rowIndex = 0; rowIndex < statement.values().size(); rowIndex++) {
-                List<Expression> row = statement.values().get(rowIndex);
-                if (row == null || row.isEmpty()) {
+                InsertValueRow row = statement.values().get(rowIndex);
+                if (row.values().isEmpty()) {
                     throw failure(indexed(path, "values", rowIndex),
                             "insert VALUES row must not be empty");
                 }
                 List<String> valueSql = new ArrayList<>();
-                for (int columnIndex = 0; columnIndex < row.size(); columnIndex++) {
-                    valueSql.add(expressionSql(row.get(columnIndex),
+                for (int columnIndex = 0; columnIndex < row.values().size(); columnIndex++) {
+                    valueSql.add(expressionSql(row.values().get(columnIndex),
                             indexedExpression(path, "values", rowIndex, columnIndex)));
                 }
                 rowSql.add("(" + String.join(", ", valueSql) + ")");

@@ -19,7 +19,7 @@ If a Git or GitHub network operation fails with SSL or HTTP/2 framing errors, or
 30 seconds with no output, retry through the local proxy:
 
 ```bash
-git -c http.proxy=http://127.0.0.1:13678 -c https.proxy=http://127.0.0.1:13678 fetch --prune origin
+git -c http.proxy=http://127.0.0.1:13678 -c https.proxy=http://127.0.0.1:13678 fetch origin
 git -c http.proxy=http://127.0.0.1:13678 pull --ff-only origin main
 git -c http.proxy=http://127.0.0.1:13678 -c https.proxy=http://127.0.0.1:13678 push -u origin "$(git branch --show-current)"
 HTTPS_PROXY=http://127.0.0.1:13678 gh issue list

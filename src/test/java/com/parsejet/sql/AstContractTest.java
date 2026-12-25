@@ -21,6 +21,7 @@ import com.parsejet.sql.ast.Cte;
 import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.DerivedTable;
 import com.parsejet.sql.ast.InsertStatement;
+import com.parsejet.sql.ast.InsertValueRow;
 import com.parsejet.sql.ast.Join;
 import com.parsejet.sql.ast.JoinCriterion;
 import com.parsejet.sql.ast.JoinKind;
@@ -575,9 +576,10 @@ class AstContractTest {
         insert.addValueRow(List.of(Expression.numericLiteral("1")));
         assertThrows(UnsupportedOperationException.class, () -> insert.columns().add("id"));
         assertThrows(UnsupportedOperationException.class,
-                () -> insert.values().add(List.of(Expression.numericLiteral("2"))));
+                () -> insert.values().add(InsertValueRow.of(List.of(
+                        Expression.numericLiteral("2")))));
         assertThrows(UnsupportedOperationException.class,
-                () -> insert.values().get(0).add(Expression.numericLiteral("3")));
+                () -> insert.values().get(0).values().add(Expression.numericLiteral("3")));
         assertThrows(IllegalArgumentException.class, () -> insert.setColumn(0, null));
         assertThrows(IllegalArgumentException.class, () -> insert.setValueRow(0, null));
 

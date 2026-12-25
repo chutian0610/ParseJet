@@ -7,6 +7,7 @@ import com.parsejet.sql.ParseResult;
 import com.parsejet.sql.SqlParser;
 import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.InsertStatement;
+import com.parsejet.sql.ast.InsertValueRow;
 import com.parsejet.sql.ast.SelectStatement;
 import com.parsejet.sql.ast.Statement;
 import com.parsejet.sql.ast.UpdateStatement;
@@ -80,7 +81,7 @@ public final class DmlCorpusEquivalenceValidator {
         switch (rewrite) {
             case FIRST_INSERT_VALUE -> {
                 InsertStatement statement = (InsertStatement) ast.asStatement();
-                if (statement.values().isEmpty() || statement.values().get(0).isEmpty()) {
+                if (statement.values().isEmpty() || statement.values().get(0).values().isEmpty()) {
                     throw new AssertionError("INSERT VALUES rewrite requires a value");
                 }
                 statement.setValueRow(0, List.of(

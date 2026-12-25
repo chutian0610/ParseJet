@@ -10,6 +10,7 @@ import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.Join;
 import com.parsejet.sql.ast.JoinCriterion;
 import com.parsejet.sql.ast.JoinKind;
+import com.parsejet.sql.ast.InsertValueRow;
 import com.parsejet.sql.ast.OrderItem;
 import com.parsejet.sql.ast.Query;
 import com.parsejet.sql.ast.SelectBody;
@@ -28,6 +29,8 @@ import org.junit.jupiter.api.Test;
 class AstContainerOwnershipTest {
     private static final Pattern PUBLIC_COLLECTION_GETTER = Pattern.compile(
             "public\\s+(?:final\\s+)?(?:List|Map|Set)<[^>]+>\\s+\\w+\\(\\)\\s*\\{(?s)(.*?)\\n\\s*\\}");
+    private static final Pattern NESTED_PUBLIC_COLLECTION_GETTER = Pattern.compile(
+            "public\\s+(?:final\\s+)?(?:List|Map|Set)<[^<>]*(?:List|Map|Set)<");
     private static final Pattern DIRECT_FIELD_RETURN = Pattern.compile(
             "return\\s+(?:this\\.)?[A-Za-z_$][A-Za-z0-9_$]*\\s*;");
 
@@ -51,6 +54,48 @@ class AstContainerOwnershipTest {
             assertTrue(violations.isEmpty(), () -> "AST collection getters expose backing fields: "
                     + String.join(", ", violations.stream().map(Object::toString).toList()));
         }
+    }
+
+    @Test
+    void publicCollectionGettersDoNotExposeNestedCollections() throws IOException {
+        try (Stream<Path> javaSources = Files.walk(Path.of("src", "main", "java",
+                "com", "parsejet", "sql", "ast"))) {
+            List<Path> violations = javaSources
+                    .filter(path -> path.toString().endsWith(".java"))
+                    .filter(path -> {
+                        try {
+                            return NESTED_PUBLIC_COLLECTION_GETTER.matcher(
+                                    Files.readString(path, StandardCharsets.UTF_8)).find();
+                        } catch (IOException e) {
+                            throw new IllegalStateException("Failed to read " + path, e);
+                        }
+                    })
+                    .sorted()
+                    .toList();
+
+            assertTrue(violations.isEmpty(), () -> "AST collection getters expose nested collections: "
+                    + String.join(", ", violations.stream().map(Object::toString).toList()));
+        }
+    }
+
+    @Test
+    void insertValueRowOwnsOrderedExpressions() {
+        InsertValueRow row = InsertValueRow.of(List.of(Expression.numericLiteral("1")));
+
+        assertThrows(IllegalArgumentException.class, () -> InsertValueRow.of(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> InsertValueRow.of(java.util.Arrays.asList((Expression) null)));
+        assertThrows(IllegalArgumentException.class, () -> row.addValue(null));
+        assertThrows(IllegalArgumentException.class, () -> row.setValue(0, null));
+        assertThrows(UnsupportedOperationException.class,
+                () -> row.values().add(Expression.numericLiteral("2")));
+
+        row.addValue(Expression.numericLiteral("2"));
+        row.setValue(0, Expression.numericLiteral("3"));
+
+        assertEquals(List.of("3", "2"), row.values().stream()
+                .map(TestResultFactory::expression)
+                .toList());
     }
 
     @Test

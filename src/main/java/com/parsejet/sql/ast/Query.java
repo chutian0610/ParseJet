@@ -25,7 +25,11 @@ public final class Query {
     }
 
     public void addCte(Cte cte) {
-        ctes.add(AstRequirements.required(cte, "cte"));
+        AstRequirements.required(cte, "cte");
+        if (isShapeComplete() && !cte.query().isShapeComplete()) {
+            throw new IllegalArgumentException("cte query must be shape-complete");
+        }
+        ctes.add(cte);
     }
 
     public void addAllCtes(List<Cte> newCtes) {
@@ -42,7 +46,10 @@ public final class Query {
     }
 
     public void addOrderBy(OrderItem orderItem) {
-        orderBy.add(AstRequirements.required(orderItem, "orderItem"));
+        AstRequirements.required(orderItem, "orderItem");
+        requireCompletedShapeTransition(!orderItem.expression().isShapeComplete(),
+                "order expression");
+        orderBy.add(orderItem);
     }
 
     public void addAllOrderBy(List<OrderItem> newOrderItems) {
@@ -52,6 +59,8 @@ public final class Query {
 
     public void setOrderBy(int index, OrderItem orderItem) {
         AstRequirements.required(orderItem, "orderItem");
+        requireCompletedShapeTransition(!orderItem.expression().isShapeComplete(),
+                "order expression");
         if (index < 0 || index >= orderBy.size()) {
             throw new IndexOutOfBoundsException(index);
         }
@@ -68,18 +77,49 @@ public final class Query {
 
     public void body(QueryBody body) {
         require(body, "body");
+        requireCompletedShapeTransition(!body.isShapeComplete(), "body");
         this.body = body;
     }
 
     public void limit(Expression limit) {
+        requireCompletedShapeTransition(limit != null && !limit.isShapeComplete(), "limit");
         this.limit = limit;
     }
 
     public void offset(Expression offset) {
+        requireCompletedShapeTransition(offset != null && !offset.isShapeComplete(), "offset");
         this.offset = offset;
     }
 
     private static void require(Object value, String name) {
         AstRequirements.required(value, name);
+    }
+
+    boolean isShapeComplete() {
+        return body.isShapeComplete()
+                && ctes.stream().allMatch(cte -> cte.query().isShapeComplete())
+                && orderBy.stream().allMatch(orderItem ->
+                        orderItem.expression().isShapeComplete())
+                && (limit == null || limit.isShapeComplete())
+                && (offset == null || offset.isShapeComplete());
+    }
+
+    void validateShape() {
+        body.validateShape();
+        ctes.forEach(cte -> cte.query().validateShape());
+        orderBy.forEach(orderItem -> orderItem.expression().validateShape());
+        if (limit != null) {
+            limit.validateShape();
+        }
+        if (offset != null) {
+            offset.validateShape();
+        }
+    }
+
+    private void requireCompletedShapeTransition(
+            boolean newShapeIncomplete, String name) {
+        if (isShapeComplete() && newShapeIncomplete) {
+            throw new IllegalArgumentException(name + " must remain shape-complete");
+        }
     }
 }

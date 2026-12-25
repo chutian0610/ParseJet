@@ -16,6 +16,11 @@ public final class Table extends Relation {
         this.alias = alias;
     }
 
+    @Override
+    boolean isShapeComplete() {
+        return true;
+    }
+
     public String name() {
         return name;
     }

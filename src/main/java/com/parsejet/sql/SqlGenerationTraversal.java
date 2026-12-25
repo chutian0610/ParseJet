@@ -109,10 +109,6 @@ final class SqlGenerationTraversal {
     }
 
     private String selectBodySql(SelectBody body, List<String> path) {
-        if (body.items().isEmpty()) {
-            throw failure(append(path, "items"), "select item list must not be empty");
-        }
-
         List<String> itemSql = new ArrayList<>();
         for (int index = 0; index < body.items().size(); index++) {
             SelectItem item = body.items().get(index);
@@ -207,14 +203,6 @@ final class SqlGenerationTraversal {
                         "insert column must not be null");
             }
         }
-        if (statement.values().isEmpty() && statement.query().isEmpty()) {
-            throw failure(path, "insert must define VALUES rows or a source query");
-        }
-        if (!statement.values().isEmpty() && statement.query().isPresent()) {
-            throw failure(append(path, "values-or-query"),
-                    "insert must define either VALUES rows or a source query");
-        }
-
         StringBuilder sql = new StringBuilder("INSERT INTO ")
                 .append(relationSql(statement.table(), path));
         if (!statement.columns().isEmpty()) {
@@ -224,10 +212,6 @@ final class SqlGenerationTraversal {
             List<String> rowSql = new ArrayList<>();
             for (int rowIndex = 0; rowIndex < statement.values().size(); rowIndex++) {
                 InsertValueRow row = statement.values().get(rowIndex);
-                if (row.values().isEmpty()) {
-                    throw failure(indexed(path, "values", rowIndex),
-                            "insert VALUES row must not be empty");
-                }
                 List<String> valueSql = new ArrayList<>();
                 for (int columnIndex = 0; columnIndex < row.values().size(); columnIndex++) {
                     valueSql.add(expressionSql(row.values().get(columnIndex),
@@ -244,19 +228,12 @@ final class SqlGenerationTraversal {
     }
 
     private String updateSql(UpdateStatement statement, List<String> path) {
-        if (statement.assignments().isEmpty()) {
-            throw failure(append(path, "assignments"), "assignment list must not be empty");
-        }
         List<String> assignmentSql = new ArrayList<>();
         for (int index = 0; index < statement.assignments().size(); index++) {
             UpdateStatement.Assignment assignment = statement.assignments().get(index);
             if (assignment == null) {
                 throw failure(indexed(path, "assignments", index),
                         "assignment must not be null");
-            }
-            if (assignment.column().isBlank()) {
-                throw failure(indexed(path, "assignments", index),
-                        "assignment column must not be blank");
             }
             assignmentSql.add(assignment.column() + " = " + expressionSql(
                     assignment.value(), indexed(path, "assignments", index)));
@@ -344,10 +321,6 @@ final class SqlGenerationTraversal {
     }
 
     private String caseSql(Expression.Case caseExpression, List<String> path) {
-        if (caseExpression.whenClauses().isEmpty()) {
-            throw failure(append(path, "whenClauses"), "CASE must define WHEN clauses");
-        }
-
         StringBuilder sql = new StringBuilder("CASE ");
         caseExpression.operand().ifPresent(operand -> sql
                 .append(expressionSql(operand, append(path, "operand"))).append(" "));
@@ -403,10 +376,6 @@ final class SqlGenerationTraversal {
                     yield left + not + " IN (" + querySql(
                             predicate.subquery().orElseThrow(),
                             append(path, "predicate.subquery.query")) + ")";
-                }
-                if (predicate.values().isEmpty()) {
-                    throw failure(append(path, "predicate.values"),
-                            "IN value list must not be empty");
                 }
                 yield left + not + " IN (" + String.join(", ", expressionListSql(
                         predicate.values(), path, "predicate.values")) + ")";

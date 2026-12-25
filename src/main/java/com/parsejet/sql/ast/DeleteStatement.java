@@ -28,6 +28,7 @@ public final class DeleteStatement implements Statement {
     }
 
     public void where(Expression where) {
+        requireCompletedShapeTransition(where != null && !where.isShapeComplete(), "where");
         this.where = where;
     }
 
@@ -36,6 +37,7 @@ public final class DeleteStatement implements Statement {
     }
 
     public void limit(Expression limit) {
+        requireCompletedShapeTransition(limit != null && !limit.isShapeComplete(), "limit");
         this.limit = limit;
     }
 
@@ -44,16 +46,48 @@ public final class DeleteStatement implements Statement {
     }
 
     public void addReturning(Expression expression) {
-        returning.add(AstRequirements.required(expression, "expression"));
+        AstRequirements.required(expression, "expression");
+        requireCompletedShapeTransition(!expression.isShapeComplete(), "returning expression");
+        returning.add(expression);
     }
 
     public void returning(List<Expression> expressions) {
         AstRequirements.requiredList(expressions, "expressions");
+        requireCompletedShapeTransition(expressions.stream()
+                .anyMatch(expression -> !expression.isShapeComplete()),
+                "returning expressions");
         returning.clear();
         returning.addAll(expressions);
     }
 
+    public void validateCompletion() {
+        validateShape();
+    }
+
+    boolean isShapeComplete() {
+        return (where == null || where.isShapeComplete())
+                && (limit == null || limit.isShapeComplete())
+                && returning.stream().allMatch(Expression::isShapeComplete);
+    }
+
+    void validateShape() {
+        if (where != null) {
+            where.validateShape();
+        }
+        if (limit != null) {
+            limit.validateShape();
+        }
+        returning.forEach(Expression::validateShape);
+    }
+
     private static void require(Object value, String name) {
         AstRequirements.required(value, name);
+    }
+
+    private void requireCompletedShapeTransition(
+            boolean newShapeIncomplete, String name) {
+        if (isShapeComplete() && newShapeIncomplete) {
+            throw new IllegalArgumentException(name + " must remain shape-complete");
+        }
     }
 }

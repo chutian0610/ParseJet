@@ -13,8 +13,9 @@ import org.junit.jupiter.api.Test;
 
 class GenerationTraversalContractTest {
     @Test
-    void returningDialectViolationWinsOverInsertShapeViolation() {
+    void returningDialectViolationIsReportedForAValidInsertShape() {
         InsertStatement statement = InsertStatement.of(Table.of("account", null));
+        statement.addValueRow(List.of(Expression.identifier(null, "id")));
         statement.addReturning(Expression.identifier(null, "id"));
 
         GenerationError error = assertInstanceOf(GenerationError.class,
@@ -25,8 +26,10 @@ class GenerationTraversalContractTest {
     }
 
     @Test
-    void unsupportedLimitWinsOverUpdateShapeViolation() {
+    void unsupportedLimitIsReportedForAValidUpdateShape() {
         UpdateStatement statement = UpdateStatement.of(Table.of("account", null));
+        statement.addAssignment(new UpdateStatement.Assignment(
+                "status", Expression.numericLiteral("1")));
         statement.limit(Expression.numericLiteral("1"));
 
         GenerationError error = assertInstanceOf(GenerationError.class,
@@ -34,18 +37,6 @@ class GenerationTraversalContractTest {
 
         assertEquals("LIMIT is only supported by MySQL", error.reason());
         assertEquals(List.of("ast", "statement.update", "limit"), error.constructPath());
-    }
-
-    @Test
-    void postgresAcceptsReturningBeforeValidatingInsertShape() {
-        InsertStatement statement = InsertStatement.of(Table.of("account", null));
-        statement.addReturning(Expression.identifier(null, "id"));
-
-        GenerationError error = assertInstanceOf(GenerationError.class,
-                SqlGenerator.generate(new Ast(Dialect.POSTGRESQL_18, statement)));
-
-        assertEquals("insert must define VALUES rows or a source query", error.reason());
-        assertEquals(List.of("ast", "statement.insert"), error.constructPath());
     }
 
     @Test

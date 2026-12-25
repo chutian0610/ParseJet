@@ -13,6 +13,19 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
     Expression() {
     }
 
+    void validateShape() {
+    }
+
+    boolean isShapeComplete() {
+        return true;
+    }
+
+    void requireCompletedShapeTransition(Expression replacement) {
+        if (replacement != null && isShapeComplete() && !replacement.isShapeComplete()) {
+            throw new IllegalArgumentException("expression must remain shape-complete");
+        }
+    }
+
     Optional<Expression> parent() {
         return Optional.ofNullable(parent);
     }
@@ -92,6 +105,9 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
 
     public static Expression caseExpression(Expression operand, List<WhenClause> whenClauses, Expression defaultValue) {
         requiredList(whenClauses, "whenClauses");
+        if (whenClauses.isEmpty()) {
+            throw new IllegalArgumentException("CASE must define WHEN clauses");
+        }
         return new Case(operand, whenClauses, defaultValue);
     }
 
@@ -103,6 +119,9 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
     public static Expression in(Expression operand, List<Expression> values, boolean negated) {
         required(operand, "operand");
         requiredList(values, "values");
+        if (values.isEmpty()) {
+            throw new IllegalArgumentException("IN value list must not be empty");
+        }
         return new Predicate(PredicateShape.IN, negated, operand, values, null);
     }
 
@@ -276,11 +295,26 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
 
         private Function(String name, List<Expression> arguments, WindowSpecification window) {
             this.name = name;
-            arguments.forEach(this::addArgument);
+            arguments.forEach(argument ->
+                    this.arguments.add(swapChild(null, argument)));
             this.window = window;
             if (window != null) {
                 window.adoptBy(this);
             }
+        }
+
+        @Override
+        void validateShape() {
+            arguments.forEach(Expression::validateShape);
+            if (window != null) {
+                window.validateShape();
+            }
+        }
+
+        @Override
+        boolean isShapeComplete() {
+            return arguments.stream().allMatch(Expression::isShapeComplete)
+                    && (window == null || window.isShapeComplete());
         }
 
         public String name() {
@@ -296,6 +330,7 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         public void addArgument(Expression argument) {
+            requireCompletedShapeTransition(argument);
             arguments.add(swapChild(null, argument));
         }
 
@@ -303,6 +338,7 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
             if (index < 0 || index >= arguments.size()) {
                 throw new IndexOutOfBoundsException(index);
             }
+            requireCompletedShapeTransition(argument);
             arguments.set(index, swapChild(arguments.get(index), argument));
         }
 
@@ -350,8 +386,18 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
             this.typeName = typeName;
         }
 
+        @Override
+        void validateShape() {
+            operand.validateShape();
+        }
+
         public Expression operand() {
             return operand;
+        }
+
+        @Override
+        boolean isShapeComplete() {
+            return operand.isShapeComplete();
         }
 
         public String typeName() {
@@ -359,6 +405,7 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         public void operand(Expression operand) {
+            requireCompletedShapeTransition(operand);
             this.operand = swapChild(this.operand, operand);
         }
 
@@ -380,8 +427,31 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
 
         private Case(Expression operand, List<WhenClause> whenClauses, Expression defaultValue) {
             setOperand(operand);
-            whenClauses.forEach(this::addWhenClause);
+            whenClauses.forEach(this::appendWhenClause);
             setDefaultValue(defaultValue);
+        }
+
+        @Override
+        void validateShape() {
+            if (operand != null) {
+                operand.validateShape();
+            }
+            for (WhenClause clause : whenClauses) {
+                clause.condition().validateShape();
+                clause.result().validateShape();
+            }
+            if (defaultValue != null) {
+                defaultValue.validateShape();
+            }
+        }
+
+        @Override
+        boolean isShapeComplete() {
+            return (operand == null || operand.isShapeComplete())
+                    && whenClauses.stream().allMatch(clause ->
+                            clause.condition().isShapeComplete()
+                                    && clause.result().isShapeComplete())
+                    && (defaultValue == null || defaultValue.isShapeComplete());
         }
 
         public Optional<Expression> operand() {
@@ -397,15 +467,23 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         public void operand(Expression operand) {
+            requireCompletedShapeTransition(operand);
             setOperand(operand);
         }
 
         public void defaultValue(Expression defaultValue) {
+            requireCompletedShapeTransition(defaultValue);
             setDefaultValue(defaultValue);
         }
 
         public void addWhenClause(WhenClause whenClause) {
             required(whenClause, "whenClause");
+            requireCompletedShapeTransition(whenClause.condition());
+            requireCompletedShapeTransition(whenClause.result());
+            appendWhenClause(whenClause);
+        }
+
+        private void appendWhenClause(WhenClause whenClause) {
             OwnershipPolicy.validateParentless(whenClause.condition());
             OwnershipPolicy.validateParentless(whenClause.result());
             whenClauses.add(whenClause);
@@ -418,6 +496,8 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
                 throw new IndexOutOfBoundsException(index);
             }
             required(whenClause, "whenClause");
+            requireCompletedShapeTransition(whenClause.condition());
+            requireCompletedShapeTransition(whenClause.result());
             OwnershipPolicy.validateParentless(whenClause.condition());
             OwnershipPolicy.validateParentless(whenClause.result());
             WhenClause oldClause = whenClauses.set(index, whenClause);
@@ -429,30 +509,38 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
 
         public void setWhenCondition(int index, Expression condition) {
             checkWhenClauseIndex(index);
+            required(condition, "condition");
+            requireCompletedShapeTransition(condition);
             OwnershipPolicy.validateParentless(condition);
             WhenClause oldClause = whenClauses.get(index);
+            whenClauses.set(index, new WhenClause(condition, oldClause.result()));
             OwnershipPolicy.detach(oldClause.condition());
             OwnershipPolicy.detach(oldClause.result());
-            setWhenClause(index, new WhenClause(condition, oldClause.result()));
+            condition.attach(this);
+            oldClause.result().attach(this);
         }
 
         public void setWhenResult(int index, Expression result) {
             checkWhenClauseIndex(index);
+            required(result, "result");
+            requireCompletedShapeTransition(result);
             OwnershipPolicy.validateParentless(result);
             WhenClause oldClause = whenClauses.get(index);
+            whenClauses.set(index, new WhenClause(oldClause.condition(), result));
             OwnershipPolicy.detach(oldClause.condition());
             OwnershipPolicy.detach(oldClause.result());
-            setWhenClause(index, new WhenClause(oldClause.condition(), result));
+            oldClause.condition().attach(this);
+            result.attach(this);
         }
 
         @Override
         protected void replaceChild(Expression child, Expression replacement) {
             if (operand == child) {
-                setOperand(replacement);
+                operand(replacement);
                 return;
             }
             if (defaultValue == child) {
-                setDefaultValue(replacement);
+                defaultValue(replacement);
                 return;
             }
             for (int index = 0; index < whenClauses.size(); index++) {
@@ -492,6 +580,16 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
             this.query = query;
         }
 
+        @Override
+        void validateShape() {
+            query.validateShape();
+        }
+
+        @Override
+        boolean isShapeComplete() {
+            return query.isShapeComplete();
+        }
+
         public Query query() {
             return query;
         }
@@ -507,6 +605,16 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
             this.operand = swapChild(null, operand);
         }
 
+        @Override
+        void validateShape() {
+            operand.validateShape();
+        }
+
+        @Override
+        boolean isShapeComplete() {
+            return operand.isShapeComplete();
+        }
+
         public String operator() {
             return operator;
         }
@@ -516,11 +624,13 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         public void operand(Expression operand) {
+            requireCompletedShapeTransition(operand);
             this.operand = swapChild(this.operand, operand);
         }
 
         @Override
         protected void replaceChild(Expression child, Expression replacement) {
+            requireCompletedShapeTransition(replacement);
             if (child == operand) {
                 operand(replacement);
             } else {
@@ -541,6 +651,17 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
             this.right = swapChild(null, right);
         }
 
+        @Override
+        void validateShape() {
+            left.validateShape();
+            right.validateShape();
+        }
+
+        @Override
+        boolean isShapeComplete() {
+            return left.isShapeComplete() && right.isShapeComplete();
+        }
+
         public Expression left() {
             return left;
         }
@@ -554,10 +675,12 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         public void left(Expression left) {
+            requireCompletedShapeTransition(left);
             this.left = swapChild(this.left, left);
         }
 
         public void right(Expression right) {
+            requireCompletedShapeTransition(right);
             this.right = swapChild(this.right, right);
         }
 
@@ -588,6 +711,22 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
             values.forEach(this::appendValue);
             this.subquery = subquery;
             setOperandInternal(operand);
+        }
+
+        @Override
+        void validateShape() {
+            operand.validateShape();
+            if (subquery != null) {
+                subquery.validateShape();
+            }
+            values.forEach(Expression::validateShape);
+        }
+
+        @Override
+        boolean isShapeComplete() {
+            return operand.isShapeComplete()
+                    && (subquery == null || subquery.isShapeComplete())
+                    && values.stream().allMatch(Expression::isShapeComplete);
         }
 
         public Expression operand() {
@@ -624,6 +763,7 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
 
         public void addValue(Expression value) {
             requireMutableValues();
+            requireCompletedShapeTransition(value);
             appendValue(value);
         }
 
@@ -632,14 +772,19 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         public void setValue(int index, Expression value) {
+            requireNoInSubqueryWithValues();
             if (index < 0 || index >= values.size()) {
                 throw new IndexOutOfBoundsException(index);
             }
+            requireCompletedShapeTransition(value);
             values.set(index, swapChild(values.get(index), value));
         }
 
         public Expression removeValue(int index) {
             requireMutableValues();
+            if (values.size() == 1) {
+                throw new IllegalArgumentException("IN value list must not be empty");
+            }
             Expression value = values.remove(index);
             OwnershipPolicy.detach(value);
             return value;
@@ -647,6 +792,7 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
 
         @Override
         protected void replaceChild(Expression child, Expression replacement) {
+            requireCompletedShapeTransition(replacement);
             if (child == operand) {
                 this.operand = swapChild(this.operand, replacement);
                 return;
@@ -667,6 +813,14 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         private void requireMutableValues() {
             if (predicateShape != PredicateShape.IN) {
                 throw new IllegalArgumentException("fixed-shape predicate values cannot change arity");
+            }
+            requireNoInSubqueryWithValues();
+        }
+
+        private void requireNoInSubqueryWithValues() {
+            if (subquery != null) {
+                throw new IllegalArgumentException(
+                        "IN cannot combine a source query with values");
             }
         }
 

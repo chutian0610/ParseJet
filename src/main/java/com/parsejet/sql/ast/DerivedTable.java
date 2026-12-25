@@ -16,6 +16,11 @@ public final class DerivedTable extends Relation {
         this.alias = alias;
     }
 
+    @Override
+    boolean isShapeComplete() {
+        return query.isShapeComplete();
+    }
+
     public Query query() {
         return query;
     }

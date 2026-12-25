@@ -23,6 +23,7 @@ public final class WindowSpecification {
     public void addPartitionBy(Expression expression) {
         AstRequirements.required(expression, "expression");
         OwnershipPolicy.validateParentless(expression);
+        requireCompletedShapeTransition(expression);
         if (owner != null) {
             expression.attach(owner);
         }
@@ -35,6 +36,7 @@ public final class WindowSpecification {
 
     public void addOrderBy(OrderItem orderItem) {
         AstRequirements.required(orderItem, "orderItem");
+        requireCompletedShapeTransition(orderItem.expression());
         attachOrderExpression(orderItem);
         orderBy.add(orderItem);
     }
@@ -68,6 +70,7 @@ public final class WindowSpecification {
         if (index < 0 || index >= partitionBy.size()) {
             throw new IndexOutOfBoundsException(index);
         }
+        requireCompletedShapeTransition(expression);
         OwnershipPolicy.validateParentless(expression);
         Expression previous = partitionBy.set(index, expression);
         OwnershipPolicy.detach(previous);
@@ -81,6 +84,7 @@ public final class WindowSpecification {
         if (index < 0 || index >= orderBy.size()) {
             throw new IndexOutOfBoundsException(index);
         }
+        requireCompletedShapeTransition(orderItem.expression());
         OwnershipPolicy.validateParentless(orderItem.expression());
         OwnershipPolicy.detach(orderBy.get(index).expression());
         attachOrderExpression(orderItem);
@@ -107,8 +111,24 @@ public final class WindowSpecification {
         orderBy.forEach(orderItem -> orderItem.expression().validateShape());
     }
 
+    boolean isShapeComplete() {
+        return partitionBy.stream().allMatch(Expression::isShapeComplete)
+                && orderBy.stream().allMatch(orderItem ->
+                        orderItem.expression().isShapeComplete());
+    }
+
+    private void requireCompletedShapeTransition(Expression expression) {
+        if (isShapeComplete() && !expression.isShapeComplete()) {
+            throw new IllegalArgumentException("window expression must remain shape-complete");
+        }
+    }
+
     void replaceOrderExpression(Expression child, Expression replacement) {
         AstRequirements.required(replacement, "expression");
+        if (isShapeComplete() && !replacement.isShapeComplete()) {
+            throw new IllegalArgumentException(
+                    "order expression must remain shape-complete");
+        }
         for (int index = 0; index < orderBy.size(); index++) {
             OrderItem orderItem = orderBy.get(index);
             if (orderItem.expression() == child) {

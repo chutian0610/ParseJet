@@ -21,11 +21,29 @@ public final class InsertValueRow {
         return List.copyOf(values);
     }
 
+    boolean isShapeComplete() {
+        return values.stream().allMatch(Expression::isShapeComplete);
+    }
+
     public void addValue(Expression value) {
-        values.add(AstRequirements.required(value, "value"));
+        AstRequirements.required(value, "value");
+        requireCompletedShapeTransition(!value.isShapeComplete(), "value");
+        values.add(value);
     }
 
     public void setValue(int index, Expression value) {
-        values.set(index, AstRequirements.required(value, "value"));
+        AstRequirements.required(value, "value");
+        if (index < 0 || index >= values.size()) {
+            throw new IndexOutOfBoundsException(index);
+        }
+        requireCompletedShapeTransition(!value.isShapeComplete(), "value");
+        values.set(index, value);
+    }
+
+    private void requireCompletedShapeTransition(
+            boolean newShapeIncomplete, String name) {
+        if (isShapeComplete() && newShapeIncomplete) {
+            throw new IllegalArgumentException(name + " must remain shape-complete");
+        }
     }
 }

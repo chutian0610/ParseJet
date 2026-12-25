@@ -3,9 +3,11 @@ package com.parsejet.sql;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.parsejet.sql.ast.Cte;
 import com.parsejet.sql.ast.DerivedTable;
+import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.InsertStatement;
 import com.parsejet.sql.ast.Query;
@@ -79,20 +81,128 @@ class AstShapeOwnershipTest {
     @Test
     void nestedQueryShapesCompleteAtTheAstSeam() {
         var body = SelectBody.of(false);
-        body.addItem(SelectItem.of(Expression.subquery(Query.of(SelectBody.of(false)))));
-
-        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
-                () -> new Ast(Dialect.POSTGRESQL_18, SelectStatement.of(Query.of(body))));
-
-        assertEquals("select item list must not be empty", error.getMessage());
+        body.from(DerivedTable.of(Query.of(SelectBody.of(false)), "source"));
+        body.addItem(SelectItem.of(Expression.numericLiteral("1")));
+        assertThrows(IllegalArgumentException.class, () -> new Ast(Dialect.POSTGRESQL_18,
+                SelectStatement.of(Query.of(body))));
 
         var derivedBody = SelectBody.of(false);
-        derivedBody.addItem(SelectItem.of(Expression.numericLiteral("1")));
         derivedBody.from(DerivedTable.of(Query.of(SelectBody.of(false)), "source"));
+        derivedBody.addItem(SelectItem.of(Expression.numericLiteral("1")));
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> new Ast(Dialect.POSTGRESQL_18,
+                        SelectStatement.of(Query.of(derivedBody))));
+        assertEquals("select item list must not be empty", error.getMessage());
 
         assertThrows(IllegalArgumentException.class,
                 () -> new Ast(Dialect.POSTGRESQL_18,
                         SelectStatement.of(Query.of(derivedBody))));
+    }
+
+    @Test
+    void completedParsedAstRejectsIncompleteAddedSubtrees() {
+        Ast parsedSelect = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
+                .parseSingle("SELECT 1"));
+        SelectBody selectBody = (SelectBody) parsedSelect
+                .asSelectStatement().query().body();
+
+        IllegalArgumentException selectError = assertThrows(IllegalArgumentException.class,
+                () -> selectBody.addItem(SelectItem.of(Expression.subquery(
+                        Query.of(SelectBody.of(false))))));
+        assertEquals("select item must remain shape-complete", selectError.getMessage());
+
+        Ast parsedInsert = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
+                .parseSingle("INSERT INTO account VALUES (1)"));
+        InsertStatement insert = (InsertStatement) parsedInsert.asStatement();
+        IllegalArgumentException insertError = assertThrows(IllegalArgumentException.class,
+                () -> insert.addReturning(Expression.subquery(Query.of(SelectBody.of(false)))));
+        assertEquals("returning expression must remain shape-complete",
+                insertError.getMessage());
+
+        Ast parsedUpdate = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
+                .parseSingle("UPDATE account SET status = 'active' WHERE id = 1"));
+        UpdateStatement update = (UpdateStatement) parsedUpdate.asStatement();
+        IllegalArgumentException updateError = assertThrows(IllegalArgumentException.class,
+                () -> update.setAssignment(0, new UpdateStatement.Assignment("status",
+                        Expression.subquery(Query.of(SelectBody.of(false))))));
+        assertEquals("assignment value must remain shape-complete", updateError.getMessage());
+
+        Ast parsedDelete = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
+                .parseSingle("DELETE FROM account WHERE id = 1"));
+        DeleteStatement delete = (DeleteStatement) parsedDelete.asStatement();
+        IllegalArgumentException deleteError = assertThrows(IllegalArgumentException.class,
+                () -> delete.where(Expression.subquery(Query.of(SelectBody.of(false)))));
+        assertEquals("where must remain shape-complete", deleteError.getMessage());
+    }
+
+    @Test
+    void completedInsertSourceQueryCannotDecay() {
+        Ast parsedInsert = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
+                .parseSingle("INSERT INTO account (id) SELECT id FROM account"));
+        InsertStatement insert = (InsertStatement) parsedInsert.asStatement();
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> insert.query(Query.of(SelectBody.of(false))));
+
+        assertEquals("source query must remain shape-complete", error.getMessage());
+    }
+
+    @Test
+    void replaceWithCannotBypassCompletedExpressionGuards() {
+        Ast parsedCase = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
+                .parseSingle("SELECT CASE WHEN 1 THEN 2 ELSE 3 END"));
+        SelectBody caseBody = (SelectBody) parsedCase
+                .asSelectStatement().query().body();
+        var caseExpression = (Expression.Case)
+                caseBody.items().get(0).expression();
+
+        IllegalArgumentException caseError = assertThrows(IllegalArgumentException.class,
+                () -> caseExpression.defaultValue().orElseThrow().replaceWith(
+                        Expression.subquery(Query.of(SelectBody.of(false)))));
+        assertEquals("expression must remain shape-complete", caseError.getMessage());
+        Expression priorDefaultValue = caseExpression.defaultValue().orElseThrow();
+        assertTrue(priorDefaultValue.isOwnedBy(caseExpression));
+        assertEquals("SELECT CASE WHEN 1 THEN 2 ELSE 3 END",
+                assertInstanceOf(GeneratedSql.class,
+                        SqlGenerator.generate(parsedCase)).text());
+
+        Ast parsedWindow = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
+                .parseSingle("SELECT count(1) OVER (ORDER BY 1) FROM account"));
+        SelectBody windowBody = (SelectBody) parsedWindow
+                .asSelectStatement().query().body();
+        var function = (Expression.Function) windowBody.items().get(0).expression();
+        var orderExpression = function.window().orElseThrow()
+                .orderBy().get(0).expression();
+
+        IllegalArgumentException windowError = assertThrows(IllegalArgumentException.class,
+                () -> orderExpression.replaceWith(
+                        Expression.subquery(Query.of(SelectBody.of(false)))));
+        assertEquals("order expression must remain shape-complete", windowError.getMessage());
+        assertTrue(orderExpression.isOwnedBy(function));
+        assertEquals("SELECT count(1) OVER (ORDER BY 1) FROM account",
+                assertInstanceOf(GeneratedSql.class,
+                        SqlGenerator.generate(parsedWindow)).text());
+    }
+
+    @Test
+    void astCompletionRecursesIntoDmlOwnedExpressions() {
+        SelectBody castBody = SelectBody.of(false);
+        castBody.addItem(SelectItem.of(Expression.cast(
+                Expression.subquery(Query.of(SelectBody.of(false))), "integer")));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Ast(Dialect.POSTGRESQL_18,
+                        SelectStatement.of(Query.of(castBody))));
+
+        InsertStatement insert = InsertStatement.of(Table.of("account", null));
+        insert.addValueRow(List.of(Expression.subquery(Query.of(SelectBody.of(false)))));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Ast(Dialect.POSTGRESQL_18, insert));
+
+        UpdateStatement update = UpdateStatement.of(Table.of("account", null));
+        update.addAssignment(new UpdateStatement.Assignment("status",
+                Expression.subquery(Query.of(SelectBody.of(false)))));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Ast(Dialect.POSTGRESQL_18, update));
     }
 
     @Test

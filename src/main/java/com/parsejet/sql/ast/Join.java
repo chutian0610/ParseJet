@@ -40,16 +40,19 @@ public final class Join extends Relation {
     }
 
     public void criterion(JoinCriterion criterion) {
+        requireCompletedShapeTransition(criterion);
         setCriterion(criterion);
     }
 
     public void left(Relation left) {
         require(left, "left");
+        requireCompletedShapeTransition(left);
         this.left = left;
     }
 
     public void right(Relation right) {
         require(right, "right");
+        requireCompletedShapeTransition(right);
         this.right = right;
     }
 
@@ -69,5 +72,33 @@ public final class Join extends Relation {
             throw new IllegalArgumentException(kind.label() + " join requires a criterion");
         }
         this.criterion = criterion;
+    }
+
+    @Override
+    boolean isShapeComplete() {
+        return left.isShapeComplete() && right.isShapeComplete()
+                && isCriterionShapeComplete(criterion);
+    }
+
+    private boolean isCriterionShapeComplete(JoinCriterion criterion) {
+        if (criterion == null) {
+            return true;
+        }
+        if (criterion instanceof JoinCriterion.On on) {
+            return on.expression().isShapeComplete();
+        }
+        return true;
+    }
+
+    private void requireCompletedShapeTransition(Relation relation) {
+        if (isShapeComplete() && !relation.isShapeComplete()) {
+            throw new IllegalArgumentException("relation must remain shape-complete");
+        }
+    }
+
+    private void requireCompletedShapeTransition(JoinCriterion criterion) {
+        if (isShapeComplete() && !isCriterionShapeComplete(criterion)) {
+            throw new IllegalArgumentException("join criterion must remain shape-complete");
+        }
     }
 }

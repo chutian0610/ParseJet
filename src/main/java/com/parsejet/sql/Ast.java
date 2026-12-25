@@ -26,6 +26,9 @@ public final class Ast implements ParseResult {
         if (statement instanceof UpdateStatement updateStatement) {
             updateStatement.validateCompletion();
         }
+        if (statement instanceof DeleteStatement deleteStatement) {
+            deleteStatement.validateCompletion();
+        }
         this.dialect = dialect;
         this.statement = statement;
     }

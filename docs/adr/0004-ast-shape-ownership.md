@@ -23,12 +23,18 @@ Pure AST shape and arity constraints are owned by the AST node that owns the
 failing collection or references. Owners reject invalid canonical child shape
 close to the mutation and allow intentionally incomplete intermediate state.
 
-`Ast` construction is the public completion seam. When a SELECT, INSERT, or
-UPDATE statement is wrapped with its dialect, each owning statement validates
-its complete shape. DELETE currently has no pure completion shape beyond its
-required target. The completion check reports `IllegalArgumentException` with
+`Ast` construction is the public completion seam. When a statement is wrapped
+with its dialect, its owning statement validates its complete shape. DELETE has
+no source or cardinality completion constraint, but its optional expressions
+still validate nested query shape. The completion check reports
+`IllegalArgumentException` with
 the owning node's stable reason and does not expose a generation construct path
 because generation has not started.
+
+`Ast` and the AST node packages are intentionally separated. Owning statement
+classes expose minimal idempotent completion bridges so `Ast` can call
+package-private owning-node validation without moving the completion rule into a
+central validator.
 
 Completed shape is transition-safe. An owner rejects a mutation that would turn
 completed state into incomplete state or create a forbidden alternative source.

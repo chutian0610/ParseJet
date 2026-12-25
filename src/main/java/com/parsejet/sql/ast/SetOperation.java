@@ -38,13 +38,13 @@ public final class SetOperation extends QueryBody {
 
     public void left(QueryBody left) {
         require(left, "left");
-        requireShapeTransition(this.left, left, "left");
+        requireCompletedShapeTransition(!left.isShapeComplete(), "left");
         this.left = left;
     }
 
     public void right(QueryBody right) {
         require(right, "right");
-        requireShapeTransition(this.right, right, "right");
+        requireCompletedShapeTransition(!right.isShapeComplete(), "right");
         this.right = right;
     }
 
@@ -59,8 +59,9 @@ public final class SetOperation extends QueryBody {
         right.validateShape();
     }
 
-    private void requireShapeTransition(QueryBody oldBody, QueryBody newBody, String name) {
-        if (oldBody.isShapeComplete() && !newBody.isShapeComplete()) {
+    private void requireCompletedShapeTransition(
+            boolean newShapeIncomplete, String name) {
+        if (isShapeComplete() && newShapeIncomplete) {
             throw new IllegalArgumentException(name + " must remain shape-complete");
         }
     }

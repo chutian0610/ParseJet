@@ -25,7 +25,11 @@ public final class Query {
     }
 
     public void addCte(Cte cte) {
-        ctes.add(AstRequirements.required(cte, "cte"));
+        AstRequirements.required(cte, "cte");
+        if (isShapeComplete() && !cte.query().isShapeComplete()) {
+            throw new IllegalArgumentException("cte query must be shape-complete");
+        }
+        ctes.add(cte);
     }
 
     public void addAllCtes(List<Cte> newCtes) {
@@ -68,6 +72,7 @@ public final class Query {
 
     public void body(QueryBody body) {
         require(body, "body");
+        requireShapeTransition(this.body, body);
         this.body = body;
     }
 
@@ -81,5 +86,28 @@ public final class Query {
 
     private static void require(Object value, String name) {
         AstRequirements.required(value, name);
+    }
+
+    boolean isShapeComplete() {
+        return body.isShapeComplete() && ctes.stream().allMatch(
+                cte -> cte.query().isShapeComplete());
+    }
+
+    void validateShape() {
+        body.validateShape();
+        ctes.forEach(cte -> cte.query().validateShape());
+        orderBy.forEach(orderItem -> orderItem.expression().validateShape());
+        if (limit != null) {
+            limit.validateShape();
+        }
+        if (offset != null) {
+            offset.validateShape();
+        }
+    }
+
+    private void requireShapeTransition(QueryBody oldBody, QueryBody newBody) {
+        if (oldBody.isShapeComplete() && !newBody.isShapeComplete()) {
+            throw new IllegalArgumentException("body must remain shape-complete");
+        }
     }
 }

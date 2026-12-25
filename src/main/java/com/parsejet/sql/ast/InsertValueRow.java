@@ -8,6 +8,9 @@ public final class InsertValueRow {
 
     private InsertValueRow(List<Expression> values) {
         this.values.addAll(AstRequirements.requiredList(values, "values"));
+        if (this.values.isEmpty()) {
+            throw new IllegalArgumentException("insert VALUES row must not be empty");
+        }
     }
 
     public static InsertValueRow of(List<Expression> values) {

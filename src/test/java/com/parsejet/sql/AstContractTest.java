@@ -449,8 +449,8 @@ class AstContractTest {
         SetOperation operation = SetOperation.of("UNION", null, left, right);
         assertThrows(IllegalArgumentException.class, () -> operation.left(null));
         assertThrows(IllegalArgumentException.class, () -> operation.right(null));
-        operation.left(SelectBody.of(true));
-        operation.right(SelectBody.of(false));
+        operation.left(selectBody(true));
+        operation.right(selectBody(false));
         operation.left(selectBody(true));
         operation.right(selectBody(false));
         assertEquals("SELECT DISTINCT * UNION SELECT *",
@@ -481,10 +481,10 @@ class AstContractTest {
     void insertQuerySupportsApprovedMutation() {
         InsertStatement statement = InsertStatement.of(Table.of("account", null));
 
-        statement.query(Query.of(SelectBody.of(false)));
-        statement.query(null);
+        assertThrows(IllegalArgumentException.class, () -> statement.query(null));
+        statement.query(Query.of(selectBody(false)));
 
-        assertTrue(statement.query().isEmpty());
+        assertTrue(statement.query().isPresent());
     }
 
     @Test

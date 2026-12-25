@@ -17,6 +17,15 @@ public final class Ast implements ParseResult {
         if (statement == null) {
             throw new IllegalArgumentException("statement must not be null");
         }
+        if (statement instanceof SelectStatement selectStatement) {
+            selectStatement.validateCompletion();
+        }
+        if (statement instanceof InsertStatement insertStatement) {
+            insertStatement.validateCompletion();
+        }
+        if (statement instanceof UpdateStatement updateStatement) {
+            updateStatement.validateCompletion();
+        }
         this.dialect = dialect;
         this.statement = statement;
     }

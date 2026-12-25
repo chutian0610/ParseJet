@@ -13,6 +13,9 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
     Expression() {
     }
 
+    void validateShape() {
+    }
+
     Optional<Expression> parent() {
         return Optional.ofNullable(parent);
     }
@@ -92,6 +95,9 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
 
     public static Expression caseExpression(Expression operand, List<WhenClause> whenClauses, Expression defaultValue) {
         requiredList(whenClauses, "whenClauses");
+        if (whenClauses.isEmpty()) {
+            throw new IllegalArgumentException("CASE must define WHEN clauses");
+        }
         return new Case(operand, whenClauses, defaultValue);
     }
 
@@ -103,6 +109,9 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
     public static Expression in(Expression operand, List<Expression> values, boolean negated) {
         required(operand, "operand");
         requiredList(values, "values");
+        if (values.isEmpty()) {
+            throw new IllegalArgumentException("IN value list must not be empty");
+        }
         return new Predicate(PredicateShape.IN, negated, operand, values, null);
     }
 
@@ -283,6 +292,14 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
             }
         }
 
+        @Override
+        void validateShape() {
+            arguments.forEach(Expression::validateShape);
+            if (window != null) {
+                window.validateShape();
+            }
+        }
+
         public String name() {
             return name;
         }
@@ -382,6 +399,20 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
             setOperand(operand);
             whenClauses.forEach(this::addWhenClause);
             setDefaultValue(defaultValue);
+        }
+
+        @Override
+        void validateShape() {
+            if (operand != null) {
+                operand.validateShape();
+            }
+            for (WhenClause clause : whenClauses) {
+                clause.condition().validateShape();
+                clause.result().validateShape();
+            }
+            if (defaultValue != null) {
+                defaultValue.validateShape();
+            }
         }
 
         public Optional<Expression> operand() {
@@ -492,6 +523,11 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
             this.query = query;
         }
 
+        @Override
+        void validateShape() {
+            query.validateShape();
+        }
+
         public Query query() {
             return query;
         }
@@ -505,6 +541,11 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         private Unary(String operator, Expression operand) {
             this.operator = operator;
             this.operand = swapChild(null, operand);
+        }
+
+        @Override
+        void validateShape() {
+            operand.validateShape();
         }
 
         public String operator() {
@@ -539,6 +580,12 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
             this.left = swapChild(null, left);
             this.operator = operator;
             this.right = swapChild(null, right);
+        }
+
+        @Override
+        void validateShape() {
+            left.validateShape();
+            right.validateShape();
         }
 
         public Expression left() {
@@ -590,6 +637,15 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
             setOperandInternal(operand);
         }
 
+        @Override
+        void validateShape() {
+            operand.validateShape();
+            if (subquery != null) {
+                subquery.validateShape();
+            }
+            values.forEach(Expression::validateShape);
+        }
+
         public Expression operand() {
             return operand;
         }
@@ -632,6 +688,7 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         }
 
         public void setValue(int index, Expression value) {
+            requireNoInSubqueryWithValues();
             if (index < 0 || index >= values.size()) {
                 throw new IndexOutOfBoundsException(index);
             }
@@ -640,6 +697,9 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
 
         public Expression removeValue(int index) {
             requireMutableValues();
+            if (values.size() == 1) {
+                throw new IllegalArgumentException("IN value list must not be empty");
+            }
             Expression value = values.remove(index);
             OwnershipPolicy.detach(value);
             return value;
@@ -667,6 +727,14 @@ public sealed class Expression permits Expression.Literal, Expression.PreservedL
         private void requireMutableValues() {
             if (predicateShape != PredicateShape.IN) {
                 throw new IllegalArgumentException("fixed-shape predicate values cannot change arity");
+            }
+            requireNoInSubqueryWithValues();
+        }
+
+        private void requireNoInSubqueryWithValues() {
+            if (subquery != null) {
+                throw new IllegalArgumentException(
+                        "IN cannot combine a source query with values");
             }
         }
 

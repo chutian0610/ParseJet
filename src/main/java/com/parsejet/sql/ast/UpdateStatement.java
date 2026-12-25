@@ -56,6 +56,16 @@ public final class UpdateStatement implements Statement {
         return List.copyOf(returning);
     }
 
+    public void validateCompletion() {
+        validateShape();
+    }
+
+    void validateShape() {
+        if (assignments.isEmpty()) {
+            throw new IllegalArgumentException("assignment list must not be empty");
+        }
+    }
+
     public void addReturning(Expression expression) {
         returning.add(AstRequirements.required(expression, "expression"));
     }
@@ -73,6 +83,9 @@ public final class UpdateStatement implements Statement {
     public record Assignment(String column, Expression value) {
         public Assignment {
             AstRequirements.required(column, "column");
+            if (column.isBlank()) {
+                throw new IllegalArgumentException("assignment column must not be blank");
+            }
             AstRequirements.required(value, "value");
         }
     }

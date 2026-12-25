@@ -102,6 +102,11 @@ public final class WindowSpecification {
         return orderBy;
     }
 
+    void validateShape() {
+        partitionBy.forEach(Expression::validateShape);
+        orderBy.forEach(orderItem -> orderItem.expression().validateShape());
+    }
+
     void replaceOrderExpression(Expression child, Expression replacement) {
         AstRequirements.required(replacement, "expression");
         for (int index = 0; index < orderBy.size(); index++) {

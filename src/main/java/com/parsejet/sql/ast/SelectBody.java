@@ -85,4 +85,44 @@ public final class SelectBody extends QueryBody {
     public void having(Expression having) {
         this.having = having;
     }
+
+    @Override
+    boolean isShapeComplete() {
+        return !items.isEmpty();
+    }
+
+    @Override
+    void validateShape() {
+        if (items.isEmpty()) {
+            throw new IllegalArgumentException("select item list must not be empty");
+        }
+        for (SelectItem item : items) {
+            if (!item.isStar()) {
+                item.expression().validateShape();
+            }
+        }
+        if (from != null) {
+            validateRelationShape(from);
+        }
+        if (where != null) {
+            where.validateShape();
+        }
+        groupBy.forEach(Expression::validateShape);
+        if (having != null) {
+            having.validateShape();
+        }
+        windows.values().forEach(WindowSpecification::validateShape);
+    }
+
+    private void validateRelationShape(Relation relation) {
+        if (relation instanceof DerivedTable derivedTable) {
+            derivedTable.query().validateShape();
+        } else if (relation instanceof Join join) {
+            validateRelationShape(join.left());
+            validateRelationShape(join.right());
+            if (join.criterion().orElse(null) instanceof JoinCriterion.On on) {
+                on.expression().validateShape();
+            }
+        }
+    }
 }

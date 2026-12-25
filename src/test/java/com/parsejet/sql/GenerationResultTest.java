@@ -7,10 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.parsejet.sql.ast.DeleteStatement;
 import com.parsejet.sql.ast.Expression;
 import com.parsejet.sql.ast.InsertStatement;
-import com.parsejet.sql.ast.Query;
-import com.parsejet.sql.ast.SelectBody;
-import com.parsejet.sql.ast.SelectStatement;
-import com.parsejet.sql.ast.Table;
 import com.parsejet.sql.ast.UpdateStatement;
 import java.util.List;
 import java.util.stream.Stream;
@@ -87,54 +83,4 @@ class GenerationResultTest {
         assertEquals("ast must not be null", error.getMessage());
     }
 
-    @ParameterizedTest
-    @MethodSource("malformedAsts")
-    void returnsStructuredErrorsForMalformedReachableAsts(
-            Ast ast, String reason, List<String> constructPath) {
-        GenerationResult result = SqlGenerator.generate(ast);
-
-        GenerationError error = assertInstanceOf(GenerationError.class, result);
-        assertEquals(reason, error.reason());
-        assertEquals(Dialect.POSTGRESQL_18, error.dialect());
-        assertEquals(constructPath, error.constructPath());
-    }
-
-    private static Stream<Arguments> malformedAsts() {
-        Ast select = new Ast(Dialect.POSTGRESQL_18,
-                SelectStatement.of(Query.of(SelectBody.of(false))));
-        Ast nestedCte = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
-                .parseSingle("WITH c AS (SELECT 1) SELECT * FROM c"));
-        nestedCte.asSelectStatement().query().ctes().get(0)
-                .query().body(SelectBody.of(false));
-        assertThrows(IllegalArgumentException.class, () -> ((SelectBody) select
-                .asSelectStatement().query().body()).setItem(0, null));
-        Ast insert = new Ast(Dialect.POSTGRESQL_18,
-                InsertStatement.of(Table.of("account", null)));
-        Ast insertValuesAndQuery = assertInstanceOf(Ast.class, SqlParser.postgreSql18()
-                .parseSingle("INSERT INTO account (id) VALUES (1)"));
-        ((InsertStatement) insertValuesAndQuery.asStatement()).query(Query.of(SelectBody.of(false)));
-        Ast nullCte = assertInstanceOf(Ast.class,
-                SqlParser.postgreSql18().parseSingle("SELECT 1"));
-        assertThrows(IllegalArgumentException.class, () -> nullCte
-                .asSelectStatement().query().addCte(null));
-        Ast update = new Ast(Dialect.POSTGRESQL_18,
-                UpdateStatement.of(Table.of("account", null)));
-        assertThrows(IllegalArgumentException.class, () -> ((UpdateStatement) update
-                .asStatement()).addAssignment(null));
-
-        return Stream.of(
-                Arguments.arguments(select, "select item list must not be empty",
-                        List.of("ast", "statement.select", "query", "query.body",
-                                "select", "items")),
-                Arguments.arguments(nestedCte, "select item list must not be empty",
-                        List.of("ast", "statement.select", "query",
-                                "query.ctes[0]", "query.body", "select", "items")),
-                Arguments.arguments(insert, "insert must define VALUES rows or a source query",
-                        List.of("ast", "statement.insert")),
-                Arguments.arguments(insertValuesAndQuery,
-                        "insert must define either VALUES rows or a source query",
-                        List.of("ast", "statement.insert", "values-or-query")),
-                Arguments.arguments(update, "assignment list must not be empty",
-                        List.of("ast", "statement.update", "assignments")));
-    }
 }

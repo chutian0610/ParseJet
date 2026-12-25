@@ -18,4 +18,11 @@ public final class SelectStatement implements Statement {
         return query;
     }
 
+    public void validateCompletion() {
+        validateShape();
+    }
+
+    void validateShape() {
+        query.validateShape();
+    }
 }

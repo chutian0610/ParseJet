@@ -133,8 +133,9 @@ Each parse call owns its parse state and limits. One request cannot consume
 another request's nesting or statement budget.
 
 AST nodes are mutable and not thread-safe. If one `Ast` is shared across
-threads, callers own synchronization. Generation validates the AST reachable at
-the time of the call; later mutation is not frozen by a previous validation.
+threads, callers own synchronization. Owning AST nodes validate shape and reject
+mutations that would turn completed structural state into incomplete state.
+Dialect applicability is still evaluated each time generation is called.
 
 ## SQL generation
 
@@ -158,18 +159,22 @@ implementations are the only reachable node shapes, so callers cannot introduce 
 third-party implementation through public mutation.
 
 Generation rejects null ASTs with `IllegalArgumentException`, returns a stable
-`GenerationError` for dialect violations or malformed reachable ASTs, and does
-not emit SQL in those cases. `constructPath()` is unmodifiable and describes
-the failing AST area without depending on parser internals.
+`GenerationError` for dialect violations, and does not emit SQL in those cases.
+Pure structural shape is validated by owning AST nodes before `Ast` completion;
+therefore a publicly constructed malformed shape fails with
+`IllegalArgumentException` instead of becoming a reachable generation input.
+`constructPath()` remains unmodifiable and describes a generation-failing AST
+area without depending on parser internals.
 
 Relation joins are typed by `JoinKind` and carry at most one `JoinCriterion`.
 PostgreSQL rejects a bare qualified join while parsing. MySQL accepts it as a
 cartesian product. Generation remains the dialect-aware final defense for a
 manually built PostgreSQL bare qualified join.
 
-Dialect clause checks run before structural traversal. A clause the selected
-dialect does not support therefore wins over a later structural failure; all
-other failures use the same structured `GenerationError` contract.
+Dialect clause checks run before structural traversal. Generation still retains
+defensive checks for internal or unreachable states, while the public AST API
+owns structural completion and mutation transitions. All generation failures
+use the same structured `GenerationError` contract.
 
 Dialect-sensitive literal forms are preserved during generation so the parser's
 lexical interpretation and the generated SQL stay consistent.

@@ -1,0 +1,21 @@
+docs/agents/issue-tracker.md
+  s_7d7b1b3058e834::t_a513c4135ddb16 22
+src/test/java/com/parsejet/sql/AstContainerOwnershipTest.java
+  s_7d7b1b3058e834::t_a513c4135ddb16 93,95,97,99-103,283,291-295,297,299,301
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "317dc1523d4c009b531b7ebb8a669ffa31633c64",
+  "prompts": {},
+  "sessions": {
+    "s_7d7b1b3058e834": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ac1d-040a-7453-938e-3f3aa5f6aaef",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}
